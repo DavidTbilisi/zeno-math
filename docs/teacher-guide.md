@@ -5,8 +5,8 @@ the teacher's laptop on the left and the student's phone on the right. Click a p
 
 ## 1. Make a class
 
-Sign in with your teacher's account (an admin makes an account a teacher's), open `#/teacher`, name the class and choose what it practises: whole topics, or every
-skill of a grade. The class gets a code, a join link and a QR code to show to the room.
+Sign in with your teacher's account (an admin makes an account a teacher's), open `#/teacher`, name the class and, under More settings, choose what it practises: whole
+topics, or every skill of a grade. The class gets a code, a join link and a QR code to show to the room.
 
 [![Making a class: name, grade, code, join link and QR code](media/workflows/class.png)](media/workflows/class.mp4)
 

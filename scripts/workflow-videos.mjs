@@ -294,7 +294,8 @@ const SCENES = {
     await say(page, "Signed in with your teacher's account, open the teacher page.", 1500);
     await say(page, "Name the new class.", 900);
     await type(page, form.getByLabel("Name"), "Class 7B");
-    await say(page, "Choose what it practises: whole topics, or every skill of a grade.", 600);
+    await say(page, "Under More settings, choose what it practises: whole topics, or every skill of a grade.", 600);
+    await click(page, form.locator(".new-class-more summary"), { hold: 700 });
     await click(page, form.getByRole("button", { name: "Grade 7", exact: true }), { hold: 1100 });
     await say(page, "The class tests one feature. Leave the default unless you run a study.", 1600);
     await say(page, "Create the class.", 300);
@@ -307,7 +308,7 @@ const SCENES = {
     await point(page, page.getByRole("textbox", { name: "Join link" }), 1700);
     await say(page, "In the room, show the QR code: students scan it with their phones.", 200);
     await click(page, page.getByRole("button", { name: "Show to the class" }), { hold: 3200 });
-    await click(page, page.getByRole("button", { name: "Done" }), { hold: 1000 });
+    await click(page, page.getByRole("button", { name: "Show to the class" }), { hold: 1000 }); // a tap on the QR closes it
   },
 
   /** A student joins by the link on a phone; the teacher sees them arrive. */
