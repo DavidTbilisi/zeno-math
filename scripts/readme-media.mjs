@@ -4,6 +4,7 @@
 //   npm run readme-media -- [scene…]   (BASE=http://localhost:8797 by default; scenes: site insert geolab practice solids sort primes)
 import { chromium } from "@playwright/test";
 import { en } from "../src/locales/en.ts";
+import { pickTopic } from "../e2e/helpers.ts";
 import { ALL_SEEN, KEY as SEEN } from "../src/seen.ts";
 import { check, exercise, stepsOf, trapInputs } from "../src/math/practice.ts";
 import { sortNow, sortRun } from "../src/math/beSort.ts";
@@ -31,6 +32,7 @@ async function boardWith(page, name, piece) {
   const game = page.locator(piece);
   await game.waitFor();
   // Fit the piece to the window and hide the board's own menus, so only the piece is filmed.
+  await page.locator(".excalidraw").focus(); // the fit key only reaches a focused board
   await page.keyboard.press("Shift+1");
   await page.addStyleTag({ content: ".excalidraw .layer-ui__wrapper, .excalidraw .App-bottom-bar, .excalidraw .App-menu { visibility: hidden !important; }" });
   await wait(700);
@@ -62,7 +64,7 @@ const SCENES = {
     await wait(1500);
     const lessons = page.locator("section", { has: page.locator(".site-lesson-chips") });
     for (let i = 0; i < 12; i++) { await page.mouse.wheel(0, 90); await wait(60); }
-    await lessons.scrollIntoViewIfNeeded();
+    await lessons.evaluate((el) => el.scrollIntoView({ block: "start", behavior: "smooth" }));
     await wait(1000);
     await lessons.getByRole("button", { name: /School geometry/ }).click();
     await wait(1800);
@@ -123,7 +125,7 @@ const SCENES = {
     await page.getByRole("tab", { name: "Number" }).click();
     await page.evaluate((x) => (Math.random = () => x), r);
     await page.getByRole("radio", { name: "easy" }).click();
-    await page.getByRole("button", { name: "Fractions", exact: true }).click();
+    await pickTopic(page, "Fractions");
     const card = page.locator(".practice-prompt");
     await card.waitFor();
     // The question at the top of the window, the tally just above it.
@@ -155,36 +157,43 @@ const SCENES = {
   },
 
   async solids(page) {
-    await page.goto(BASE + "/#/boards");
-    await page.getByRole("button", { name: /New board/ }).first().click();
-    await page.locator(".excalidraw").waitFor();
-    await page.locator(".insert-btn").click();
-    await page.locator(".insert").getByRole("tab", { name: "Geometry" }).click();
-    await page.locator(".insert").getByRole("button", { name: /3D$/ }).click();
-    const dialog = page.getByRole("dialog");
-    await dialog.waitFor();
-    await dialog.getByRole("radio", { name: "Cylinder", exact: true }).click();
-    await wait(600);
-    startAt = Date.now();
-    await wait(800);
-    // Turn it a little with the mouse, unfold it into its net and back, then the same for a cone.
-    const canvas = dialog.locator("canvas").first();
-    const slider = dialog.locator("input[type=range]").first();
-    const c = await canvas.boundingBox();
-    await glide(page, [c.x + c.width * 0.4, c.y + c.height * 0.5], [c.x + c.width * 0.6, c.y + c.height * 0.5], 20);
-    const [lo, hi] = await slider.evaluate((el) => [Number(el.min), Number(el.max)]);
-    const sweep = async (from, to) => {
-      for (let i = 0; i <= 20; i++) { await slider.fill(String(from + ((to - from) * i) / 20)); await wait(30); }
+    // The Solids piece (#564): a cylinder turned by a drag and opened into its net, then the same for a cone.
+    const piece = await boardWith(page, "Solids: turn, unfold, slice, fill", ".live-solid");
+    const pic = piece.locator("svg").first();
+    // The tray is pressed by its keys: Excalidraw's toolbar may lie over the top of the piece.
+    const tap = async (name) => {
+      await pic.getByRole("button", { name, exact: true }).focus();
+      await page.keyboard.press("Enter");
     };
-    await sweep(lo, hi);
-    await wait(1200);
-    await dialog.getByRole("radio", { name: "Cone", exact: true }).click();
+    const open = async () => {
+      await tap("Unfold");
+      await wait(500);
+      const net = pic.getByRole("slider", { name: /^Open the net/ });
+      await net.focus();
+      for (let i = 0; i < 60 && (await net.getAttribute("aria-valuenow")) !== "100"; i++) {
+        await page.keyboard.press("ArrowUp");
+        await wait(40);
+      }
+      await page.evaluate(() => document.activeElement.blur()); // no focus ring in the film
+      await wait(1800);
+    };
+    const spin = async () => {
+      await tap("Turn");
+      const box = await pic.boundingBox();
+      const k = box.width / 640;
+      await glide(page, [box.x + 120 * k, box.y + 140 * k], [box.x + 40 * k, box.y + 140 * k], 20);
+      await wait(700);
+    };
+    await tap("Cylinder");
+    await wait(800);
+    startAt = Date.now();
+    await spin();
+    await open();
+    await tap("Cone");
     await wait(700);
-    await sweep(lo, hi);
-    await wait(1500);
-    const r = await slider.boundingBox();
-    const box = { x: c.x, y: r.y - 34, width: c.width, height: c.y + c.height - (r.y - 34) };
-    return { box, width: 480, fps: 10 };
+    await spin();
+    await open();
+    return piece;
   },
 
   async sort(page) {
