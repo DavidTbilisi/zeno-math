@@ -401,7 +401,12 @@ export function TeacherPage() {
     <div className="z z-wide">
       {bar}
       <div className="z-page teacher">
-        <div className="help-title">{header}<HelpButton id="teacher" /></div>
+        <div className="help-title">
+          {header}
+          <HelpButton id="teacher" />
+          {admin && <a className="z-btn z-btn-line small" href="#/teacher/people">{w.people.link}</a>}
+          {admin && <a className="z-btn z-btn-line small" href="#/teacher/usage">{t.site.usage.title}</a>}
+        </div>
         {failed && <p className="error" role="alert">{w.loadFailed}</p>}
         <div className="teacher-grid">
           <aside className="teacher-side">
@@ -422,8 +427,6 @@ export function TeacherPage() {
             ) : (
               <p className="muted">{w.noClasses}</p>
             )}
-            {admin && <a className="small" href="#/teacher/people">{w.people.link} →</a>}
-            {admin && <a className="small" href="#/teacher/usage">{t.site.usage.title} →</a>}
             <form
               className="new-class"
               onSubmit={(e) => {
