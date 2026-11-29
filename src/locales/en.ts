@@ -5423,6 +5423,7 @@ export const en = {
       livePercentHand: "Percent bar: shade it by hand",
       liveAreaBlocks: "Multiplying with blocks: the area model",
       liveCounters: "Integer counters",
+      liveTimesNear: "Times facts from 5 and 10: 9 × n = 10 × n − n",
       liveSignArrow: "Minus turns it round: arrows on a line",
       liveSignPattern: "Minus times minus: follow the pattern",
       liveGeoLab: "Geometry lab: any shape, measured",
@@ -6628,6 +6629,11 @@ export const en = {
         cancel: "The zero pairs cancel ({n} of them).",
         cancelDo: "Let the zero pairs cancel: drop each + on a − ({n} of them).",
       },
+    },
+    timesNear: {
+      hint: "Pick the times table and turn n. Tap the dashed column: for 9 × n and 4 × n it crosses out one column of n from 10 × n or 5 × n; for 6 × n it adds one column of n to 5 × n. Tap it again to bring it back.",
+      take: "Take away one column of {n}",
+      add: "Add one column of {n}",
     },
     signArrow: {
       show: "Show it",

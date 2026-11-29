@@ -60,6 +60,7 @@ import { PARTIAL_SUMS_START, type LivePartialSums } from "./partialSums";
 import { SIM_HAND_START, type LiveSimHand } from "./simHand";
 import { AREA_START, type LiveAreaBlocks } from "./areaBlocks";
 import { COUNTERS_START, type LiveCounters } from "./counters";
+import { TIMES_NEAR_START, type LiveTimesNear } from "./timesNear";
 import { SIGN_ARROW_START, SIGN_PATTERN_START, type LiveSignArrow, type LiveSignPattern } from "./signs";
 import { CARDS_START, type LiveCards } from "./cards";
 import { GEO_START, type LiveGeoLab } from "./geoLab";
@@ -672,6 +673,7 @@ export type LiveStates = {
   areaBlocks: LiveAreaBlocks;
   counters: LiveCounters;
   signArrow: LiveSignArrow;
+  timesNear: LiveTimesNear;
   signPattern: LiveSignPattern;
   geoLab: LiveGeoLab;
   space: LiveSpace;
@@ -869,6 +871,7 @@ export const LIVE_SIZES: Record<LiveKind, [number, number]> = {
   areaBlocks: [780, 730],
   counters: [680, 600],
   signArrow: [680, 720],
+  timesNear: [560, 560],
   signPattern: [680, 640],
   geoLab: [990, 790],
   space: [720, 800],
@@ -1068,6 +1071,7 @@ export function initialLive<K extends LiveKind>(kind: K): LiveStates[K] {
     areaBlocks: AREA_START,
     counters: COUNTERS_START,
     signArrow: SIGN_ARROW_START,
+    timesNear: TIMES_NEAR_START,
     signPattern: SIGN_PATTERN_START,
     geoLab: GEO_START,
     space: SPACE_START,
