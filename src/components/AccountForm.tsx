@@ -176,7 +176,7 @@ export function AccountForm({ start = "in", onDone }: { start?: Face; onDone?: (
         <div className="acct-go">
           <button type="button" className="z-btn z-btn-line acct-google" onClick={() => {
             setToGoogle(true);
-            if (!unsaid) account.google(!!mine);
+            if (!unsaid) account.google(!!mine, face === "new" && teach, lang);
           }}>
             <svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true">
               <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z" />
