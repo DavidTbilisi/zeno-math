@@ -1741,6 +1741,7 @@ span.board-home:hover { background: none; }
 .acct-here.bad { border-color: var(--danger); }
 .acct-here legend { padding: 0 6px; font-size: 0.875rem; font-weight: 700; }
 .acct-go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.acct-google { display: inline-flex; align-items: center; gap: 10px; }
 .acct-link { padding: 0; border: 0; background: none; color: var(--z-graphite); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
 .acct-link:hover { color: var(--z-ink); }
 .acct-note { margin: 0; color: var(--z-graphite); }

@@ -99,6 +99,7 @@ Environment variables:
 - `USAGE`: `off` stops the anonymous usage counts; see *Usage counts*.
 - `SMTP_HOST`, `MAIL_FROM` and `PUBLIC_URL`: all three turn on mail for accounts; see *Accounts and mail*.
   `SMTP_PORT` (587 by default), `SMTP_USER` and `SMTP_PASSWORD` go with them.
+- `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`: both turn on "Continue with Google"; see *Sign in with Google*.
 
 The build writes `.br` / `.gz` copies of the assets, and the server sends those to browsers that accept them. Each tool and each
 language is a separate chunk, loaded the first time it is used.
@@ -191,6 +192,21 @@ PUBLIC_URL=https://zeno.example.org docker compose up -d
 Without mail, a forgotten password is yours to fix: `docker compose exec app node server/resetPassword.ts
 someone@example.org` (or `npm run reset-password -- someone@example.org` without Docker) prints a link that sets a new
 password once within the hour. Give it to the account's owner yourself.
+
+### Sign in with Google
+
+Optional, beside the email and password. In the [Google Cloud console](https://console.cloud.google.com/apis/credentials):
+
+1. Set up the OAuth consent screen (External, with the app's name and your email). Only the `openid`, `email` and
+   `profile` scopes are asked for, so Google needs no review.
+2. Create an OAuth client ID of type *Web application*, with this authorised redirect URI:
+   `https://zeno.example.org/api/account/google` (your `PUBLIC_URL` and `/api/account/google`).
+3. Start Zeno with `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` from that client, and `PUBLIC_URL`.
+
+The sign-in form then has a "Continue with Google" button. An address Google has confirmed signs in to its account, or
+makes one, already confirmed. An account made with that address and never confirmed is taken over: its password and
+sessions stop working, since whoever made it may not own the address. An account made with Google has a random
+password; "Forgot your password?" sets one, which deleting the account asks for.
 
 ## Class study
 
