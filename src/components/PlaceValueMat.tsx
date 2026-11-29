@@ -17,6 +17,7 @@ import {
   columnHeight,
   expanded,
   matCounts,
+  matPairs,
   placeDigits,
   PV_CAP,
   PV_KINDS,
@@ -56,7 +57,7 @@ const within = (el: HTMLElement | null, x: number, y: number) => {
  * Blocks laid out in a column's body or zone, with the dividers between fives of ten-rods. In a take-away zone the
  * first `pairs` slots hold cancelled pairs: a block from the column lying on the negative block it met (+1 −1 = 0).
  */
-function Blocks({ kind, n, neg, pairs = 0, onPointerDown }: { kind: MatKind; n: number; neg?: boolean; pairs?: number; onPointerDown: (e: React.PointerEvent) => void }) {
+function Blocks({ kind, n, neg, pairs = 0, onPointerDown }: { kind: MatKind; n: number; neg?: boolean; pairs?: number; onPointerDown?: (e: React.PointerEvent) => void }) {
   const box = (p: { x: number; y: number }) => ({ left: COL_PAD + p.x, top: COL_PAD + p.y, width: BLOCK[kind].w, height: BLOCK[kind].h });
   const pos = blockPositions(kind, pairs + n);
   return (
@@ -92,15 +93,23 @@ function Written({ sum, counts }: { sum: BlockSum; counts: MatCounts }) {
   const has = (n: number, k: MatKind) => k === "o" || n >= PV_VALUE[k];
   const op = sum.op === "add" ? "+" : "−"; // left of b's first digit
   const leadingZero = (i: number) => PV_KINDS.slice(0, i + 1).every((k) => w[k].digit === 0) && PV_KINDS[i] !== "o";
+  // Subtract, then borrow: the columns subtracted first (vinculum digits), then the answer once they are fixed.
+  const diffLead = (i: number) => PV_KINDS[i] !== "o" && PV_KINDS.slice(0, i + 1).every((k) => w[k].diff === 0);
+  const diff = (k: MatKind, i: number) => {
+    const d = w[k].diff;
+    if (d === null || !has(sum.a, k) || diffLead(i)) return "";
+    return d < 0 ? <span className="pv-vin">{-d}</span> : d;
+  };
   return (
-    <div className="pv-written" style={{ gridTemplateColumns: `repeat(${PV_KINDS.length}, ${COL_W}px)` }}>
+    <div className={`pv-written${sum.late ? " late" : ""}`} style={{ gridTemplateColumns: `repeat(${PV_KINDS.length}, ${COL_W}px)` }}>
       {PV_KINDS.map((k, i) => {
-        const struck = sum.op === "sub" && w[k].top !== a[k];
+        const struck = sum.op === "sub" && !sum.late && w[k].top !== a[k];
         return (
           <div key={k} className={`pv-w-col pv-${k}`}>
             <span className="pv-w-mark">{sum.op === "add" ? (w[k].carry > 0 ? w[k].carry : "") : struck ? w[k].top : ""}</span>
             <span className={struck ? "pv-w-struck" : undefined}>{has(sum.a, k) ? a[k] : ""}</span>
             <span>{has(sum.b, k) ? b[k] : PV_KINDS[i + 1] && has(sum.b, PV_KINDS[i + 1]) ? op : ""}</span>
+            {sum.late && <span className="pv-w-diff">{diff(k, i)}</span>}
             <span className="pv-w-answer">{w[k].digit === null || leadingZero(i) ? "" : w[k].digit}</span>
           </div>
         );
@@ -143,7 +152,7 @@ export function PlaceValueMat({ spec, onChange }: { spec: PlaceValueSpec; onChan
   const commitSum = (r: SumMove) => {
     const s = latest.current.sum;
     if (!s) return;
-    const next = { ...s, zone: r.zone, verdict: null };
+    const next = { ...s, zone: r.zone, neg: r.neg, verdict: null };
     latest.current.sum = next;
     setSum(next);
     setCounts(r.counts);
@@ -216,8 +225,8 @@ export function PlaceValueMat({ spec, onChange }: { spec: PlaceValueSpec; onChan
     setChallenge({ ...challenge, verdict: total === challenge.target ? "correct" : total > challenge.target ? "tooMany" : "notEnough" });
   };
 
-  const beginSum = (op: PVOp, a: number, b: number) => {
-    const r = startSum(op, a, b);
+  const beginSum = (op: PVOp, a: number, b: number, late = false) => {
+    const r = startSum(op, a, b, late);
     latest.current.sum = { ...r.sum, verdict: null };
     setSum(latest.current.sum);
     setDraft({ a: String(a), b: String(b) });
@@ -225,16 +234,16 @@ export function PlaceValueMat({ spec, onChange }: { spec: PlaceValueSpec; onChan
     setCounts(r.counts);
     setMessage(null);
   };
-  const newSum = (op: PVOp) => {
+  const newSum = (op: PVOp, late = false) => {
     const { a, b } = randomSum(op);
-    beginSum(op, a, b);
+    beginSum(op, a, b, late);
   };
   const editSum = (part: "a" | "b", value: string) => {
     const next = { ...draft, [part]: value };
     setDraft(next);
     const a = Number(next.a);
     const b = Number(next.b);
-    if (sum && next.a !== "" && next.b !== "" && validSum(sum.op, a, b)) beginSum(sum.op, a, b);
+    if (sum && next.a !== "" && next.b !== "" && validSum(sum.op, a, b)) beginSum(sum.op, a, b, sum.late);
   };
   const draftValid = !!sum && draft.a !== "" && draft.b !== "" && validSum(sum.op, Number(draft.a), Number(draft.b));
 
@@ -249,7 +258,8 @@ export function PlaceValueMat({ spec, onChange }: { spec: PlaceValueSpec; onChan
       <div className="pv-toolbar">
         <button className="btn small" onClick={newChallenge}>🎲 {t.challenge}</button>
         <button className={`btn small${sum?.op === "add" ? " primary" : ""}`} onClick={() => newSum("add")}>＋ {t.pvAdd}</button>
-        <button className={`btn small${sum?.op === "sub" ? " primary" : ""}`} onClick={() => newSum("sub")}>− {t.pvSub}</button>
+        <button className={`btn small${sum?.op === "sub" && !sum.late ? " primary" : ""}`} onClick={() => newSum("sub")}>− {t.pvSub}</button>
+        <button className={`btn small${sum?.late ? " primary" : ""}`} onClick={() => newSum("sub", true)}>− {t.pvLate}</button>
         {challenge && (
           <>
             <span className="pv-target">
@@ -271,7 +281,7 @@ export function PlaceValueMat({ spec, onChange }: { spec: PlaceValueSpec; onChan
           <b>{sum.op === "add" ? "+" : "−"}</b>
           <input className="pv-num" type="number" min={0} max={999} value={draft.b} aria-label={t.pvNumbers[1]} onChange={(e) => editSum("b", e.target.value)} />
           <b>= {sum.verdict === "correct" ? sumAnswer(sum) : "?"}</b>
-          <button className="btn small ghost" title={t.pvNewNumbers} onClick={() => newSum(sum.op)}>🎲</button>
+          <button className="btn small ghost" title={t.pvNewNumbers} onClick={() => newSum(sum.op, sum.late)}>🎲</button>
           <button className="btn small primary" onClick={() => setSum({ ...sum, verdict: sumVerdict(counts, sum) })}>{t.check}</button>
           {!draftValid && <span className="pv-message">{t.pvBadSum}</span>}
           {sum.verdict && <span className={`pv-verdict ${sum.verdict === "correct" ? "correct" : "notEnough"}`}>{t.pvSumVerdict[sum.verdict]}</span>}
@@ -283,7 +293,7 @@ export function PlaceValueMat({ spec, onChange }: { spec: PlaceValueSpec; onChan
           const lower = PV_KINDS[PV_KINDS.indexOf(k) + 1];
           const higher = PV_KINDS[PV_KINDS.indexOf(k) - 1];
           const over = (zone: boolean) => drag?.moved && hover?.kind === k && hover.zone === zone;
-          const short = sum?.op === "sub" && sum.zone[k] > counts[k];
+          const short = sum?.op === "sub" && !sum.late && sum.zone[k] > counts[k];
           return (
             <div
               key={k}
@@ -293,10 +303,19 @@ export function PlaceValueMat({ spec, onChange }: { spec: PlaceValueSpec; onChan
             >
               <div className="pv-head">{labels[k]}</div>
               <div className="pv-body" style={{ padding: COL_PAD }}>
-                <Blocks kind={k} n={shown(k)} onPointerDown={start(k, "mat")} />
+                {/* Below zero (subtract, then borrow) the column holds red blocks; they only leave by meeting borrowed ones. */}
+                <Blocks
+                  kind={k}
+                  n={Math.abs(shown(k))}
+                  neg={counts[k] < 0}
+                  pairs={sum ? matPairs(counts, sum, k) : 0}
+                  onPointerDown={counts[k] < 0 ? undefined : start(k, "mat")}
+                />
               </div>
               <div className="pv-foot">
-                <span className={`pv-digit${!hideDigits && counts[k] >= 10 ? " over10" : ""}`}>{hideDigits ? "?" : counts[k]}</span>
+                <span className={`pv-digit${!hideDigits && (counts[k] >= 10 || counts[k] < 0) ? " over10" : ""}`}>
+                  {hideDigits ? "?" : counts[k] < 0 ? <span className="pv-vin">{-counts[k]}</span> : counts[k]}
+                </span>
                 <span className="pv-trades">
                   {higher && (
                     <button className="btn small ghost" title={t.pvRegroupTitle} disabled={counts[k] < 10} onClick={() => commit(regroup(counts, k))}>
@@ -324,7 +343,7 @@ export function PlaceValueMat({ spec, onChange }: { spec: PlaceValueSpec; onChan
                       kind={k}
                       n={zoneShown(k)}
                       neg={sum.op === "sub"}
-                      pairs={sum.op === "sub" ? target[k] - sum.zone[k] : 0}
+                      pairs={sum.op === "sub" ? target[k] - sum.zone[k] - sum.neg[k] : 0}
                       onPointerDown={start(k, "zone")}
                     />
                   </div>
@@ -361,7 +380,7 @@ export function PlaceValueMat({ spec, onChange }: { spec: PlaceValueSpec; onChan
         {!hideTotal && <span className="pv-total">{expanded(spec)}</span>}
         {message && <span className="pv-message">{message}</span>}
       </div>
-      <small className="hint">{sum ? t.pvSumHint[sum.op] : t.pvHint}</small>
+      <small className="hint">{sum ? t.pvSumHint[sum.late ? "late" : sum.op] : t.pvHint}</small>
       <label className="check inline">
         <input type="checkbox" checked={spec.showTotal} onChange={(e) => onChange({ ...spec, showTotal: e.target.checked })} />
         <span>{t.pvShowTotal}</span>

@@ -376,6 +376,9 @@ input.invalid { border-color: var(--danger); }
 .pv-w-col { display: grid; grid-template-rows: 18px 28px 28px 32px; }
 .pv-w-col > span { display: flex; align-items: center; justify-content: center; }
 .pv-w-answer { border-top: 2px solid #1e1e1e; }
+.pv-written.late .pv-w-col { grid-template-rows: 18px 28px 28px 28px 32px; }
+.pv-w-diff { border-top: 2px solid #1e1e1e; color: #495057; }
+.pv-vin { text-decoration: overline; text-decoration-thickness: 2px; color: var(--danger); }
 .pv-w-mark { font-size: 14px; color: var(--danger); }
 .pv-w-struck { text-decoration: line-through; text-decoration-color: var(--danger); opacity: 0.6; }
 .pv-th .pv-w-answer { color: #6741d9; }
