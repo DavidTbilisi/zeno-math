@@ -14,7 +14,8 @@ const art = (rows: string, x0 = 0, y0 = 0): Block[] =>
   rows.split("/").flatMap((r, y) => [...r].flatMap((ch, x) => (ch === "#" ? [{ x: x0 + x, y: y0 + y }] : []))).map((c, id) => ({ id, ...c, c: 0 }));
 const cellSet = (bs: { x: number; y: number }[]) => bs.map((b) => `${b.x},${b.y}`).sort().join(" ");
 
-test("every number lists a rectangle for each factor pair, steps for a triangle number, and for 3 to 5 every shape", () => {
+test("every number lists a rectangle for each factor pair, steps for a triangle number, and for 3 to 6 every shape", () => {
+  assert.equal(shapesOf(6).length, 35); // 1 × 6, 2 × 3, steps and 32 more as pictures
   const rects = (n: number) => shapesOf(n).filter((c) => c.rect).map((c) => c.rect!.join("x"));
   assert.deepEqual(rects(12), ["1x12", "2x6", "3x4"]);
   assert.deepEqual(rects(16), ["1x16", "2x8", "4x4"]);

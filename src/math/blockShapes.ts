@@ -118,13 +118,13 @@ export function shapeOf(cells: Cell[]): Shape {
 
 /** A chip under the mat: a rectangle a × b (a ≤ b), steps, or another shape drawn as its picture. */
 export type Chip = { key: string; rect?: [number, number]; steps?: boolean; name?: string };
-/** Rectangles for every factor pair, small side first, then steps for a triangle number, then (for 3 to 5 blocks) every
+/** Rectangles for every factor pair, small side first, then steps for a triangle number, then (for 3 to 6 blocks) every
  * other shape too, few enough to show as pictures. */
 export function shapesOf(n: number): Chip[] {
   const out: Chip[] = [];
   for (let a = 1; a * a <= n; a++) if (n % a === 0) out.push({ key: canon(rectCells(a, n / a)), rect: [a, n / a] });
   if (n > 2 && triangleSide(n)) out.push({ key: canon(staircase(triangleSide(n))), steps: true });
-  if (n >= 3 && n <= 5) {
+  if (n >= 3 && n <= 6) {
     const have = new Set(out.map((c) => c.key));
     for (const key of polyominoes(n)!) if (!have.has(key)) out.push({ key, name: NAMED[key] });
   }
