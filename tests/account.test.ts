@@ -621,9 +621,27 @@ test("signing in with Google: a confirmed address signs in to its account or mak
     assert.equal((await fetch(`${BASE}/api/account/google`, { redirect: "manual" })).status, 404);
 
     // A new address makes a confirmed account; the second trip signs in to the same one.
-    const first = await trip("gio");
+    const first = (await trip("gio"))!;
     assert.deepEqual((await me(first)).account, { email: "gio@example.com", name: "Gio M.", verified: true, role: "student", wantsTeach: false });
     assert.equal((await me(await trip("gio"))).account?.email, "gio@example.com");
+
+    // Made through Google, the account has no password: none signs in to it, its email stands in to set one or to delete it.
+    const as = (cookie: string, method: string, body: unknown) =>
+      fetch(`${base}/api/account`, { method, headers: { Cookie: cookie, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    assert.equal(((await (await fetch(`${base}/api/account`, { headers: { Cookie: first } })).json()) as { password: boolean }).password, false);
+    assert.equal((await device(base).call("POST", "/api/account/session", { email: "gio@example.com", password: "" })).status, 401);
+    assert.equal((await as(first, "DELETE", { password: "someone@else.com" })).status, 403);
+    assert.equal((await as(first, "PUT", { current: "gio@example.com", password: "a password now" })).status, 200);
+    assert.equal(((await (await fetch(`${base}/api/account`, { headers: { Cookie: first } })).json()) as { password: boolean }).password, true);
+    assert.equal((await device(base).call("POST", "/api/account/session", { email: "gio@example.com", password: "a password now" })).status, 200);
+    const once = (await trip("gio"))!;
+    assert.equal((await as(once, "DELETE", { password: "gio@example.com" })).status, 403, "with a password, the email no longer stands in");
+
+    // Saying no at Google lands back on the app marked so, with no error to show.
+    const go = await fetch(`${base}/api/account/google`, { redirect: "manual" });
+    const st = new URL(go.headers.get("location")!).searchParams.get("state")!;
+    const no = await fetch(`${base}/api/account/google?error=access_denied&state=${st}`, { redirect: "manual", headers: { Cookie: go.headers.getSetCookie()[0].split(";")[0] } });
+    assert.equal(no.headers.get("location"), "/?google=no#/account");
 
     // A state not from this browser, an address Google hasn't confirmed, a token for another app: nobody.
     assert.equal(await trip("gio", "forged"), null);

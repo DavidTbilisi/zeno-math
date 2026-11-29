@@ -15,9 +15,18 @@ export type Account = { email: string; name: string; verified: boolean; role: Ro
 /**
  * student: the class record the account practises under (#606), null for none or when signed out. mail: whether the
  * server can mail a link for a forgotten password. known: the server has answered on this page. google: the server
- * signs in with Google; googleFailed: a trip to Google just came back without signing anyone in.
+ * signs in with Google; googleFailed: a trip to Google just came back without signing anyone in. password: the account
+ * has one of its own (one made through Google has none until it sets one; its email stands in for it).
  */
-export type AccountState = { account: Account | null; student: Student | null; mail: boolean; known: boolean; google: boolean; googleFailed: boolean };
+export type AccountState = {
+  account: Account | null;
+  student: Student | null;
+  mail: boolean;
+  known: boolean;
+  google: boolean;
+  googleFailed: boolean;
+  password: boolean;
+};
 /** The shortest password the server takes (MIN_PASSWORD in server/accounts.ts). */
 export const MIN_PASSWORD = 8;
 /** What the server takes as an email address, near enough to say so before sending it. */
@@ -34,7 +43,7 @@ function cached(): Account | null {
   }
 }
 
-let state: AccountState = { account: cached(), student: null, mail: false, known: false, google: false, googleFailed: false };
+let state: AccountState = { account: cached(), student: null, mail: false, known: false, google: false, googleFailed: false, password: true };
 const listeners = new Set<() => void>();
 function set(next: Partial<AccountState>, keep = true) {
   state = { ...state, ...next };
@@ -77,9 +86,9 @@ export const whoIsHere = (): { code: string | null } | null => {
 
 /** Asks the server who is signed in and under which class record; signed in, that record is this browser's student. */
 async function refresh() {
-  const r = await req<{ account: Account | null; student: Student | null; mail: boolean; google?: boolean }>("GET", "/api/account");
+  const r = await req<{ account: Account | null; student: Student | null; mail: boolean; google?: boolean; password?: boolean }>("GET", "/api/account");
   if (r.account) saveStudent(r.student);
-  set({ account: r.account, student: r.account ? r.student : null, mail: r.mail, google: !!r.google, known: true });
+  set({ account: r.account, student: r.account ? r.student : null, mail: r.mail, google: !!r.google, password: r.password !== false, known: true });
   return r;
 }
 /**
@@ -89,6 +98,7 @@ async function refresh() {
  * on with the account's own record and progress, and the pages open afresh on them.
  */
 async function settle(mine: boolean) {
+  set({ googleFailed: false });
   const here = loadStudent();
   if (here && mine) {
     try {
@@ -117,18 +127,21 @@ function left() {
  * holds) and where the learner was wait here meanwhile, for this tab only.
  */
 const GOOGLE_KEY = "zeno.google.v1";
-function takeGoogle(): { mine: boolean; hash: string } | null {
+type Trip = { mine: boolean; hash: string; teach?: boolean; lang?: string };
+function takeGoogle(): (Trip & { said: string | null }) | null {
   // Only a landing the server marked (?google) is a return from Google: a trip left by pressing Back there stays unread.
   const url = new URL(location.href);
-  if (!url.searchParams.has("google")) return null;
+  const said = url.searchParams.get("google");
+  if (said === null) return null;
   url.searchParams.delete("google");
   history.replaceState(history.state, "", url);
   try {
-    const trip = JSON.parse(sessionStorage.getItem(GOOGLE_KEY) ?? "null") as { mine: boolean; hash: string } | null;
+    const trip = JSON.parse(sessionStorage.getItem(GOOGLE_KEY) ?? "null") as Trip | null;
     sessionStorage.removeItem(GOOGLE_KEY);
-    return trip;
+    // No trip kept (no storage): as account.google says, the browser's practice is taken as the account's.
+    return { mine: true, hash: "#/account", ...trip, said };
   } catch {
-    return null;
+    return { mine: true, hash: "#/account", said };
   }
 }
 
@@ -146,10 +159,12 @@ export const account = {
     if (trip && me) {
       seen("step", "signed in with Google");
       await settle(trip.mine);
+      // An ask to teach ticked on the "new account" face comes along (a confirmed address, so the admins are mailed).
+      if (trip.teach) await account.askTeach(trip.lang ?? "en").catch(() => undefined);
       location.hash = trip.hash;
-      return me;
+      return state.account ?? me;
     }
-    if (trip) set({ googleFailed: true });
+    if (trip && trip.said !== "no") set({ googleFailed: true });
     if (me) void startSync(me.email).then((news) => news && freshPages());
     else stopSync();
     return me;
@@ -167,9 +182,10 @@ export const account = {
     return settle(mine);
   },
   /** Off to Google and back (server/accounts.ts); account.refresh finishes it as the app starts again. */
-  google: (mine = false) => {
+  google: (mine = false, teach = false, lang = "en") => {
+    set({ googleFailed: false });
     try {
-      sessionStorage.setItem(GOOGLE_KEY, JSON.stringify({ mine, hash: location.hash }));
+      sessionStorage.setItem(GOOGLE_KEY, JSON.stringify({ mine, hash: location.hash, teach, lang } satisfies Trip));
     } catch {
       // No storage, so no trip: back from Google the browser's practice is merged in, unless it goes now.
       if (!mine) clearProgress();
@@ -184,7 +200,12 @@ export const account = {
   },
   askTeach: async (lang: string) => signedIn(await req<Account>("POST", "/api/account/teach", { lang })),
   rename: async (name: string) => signedIn(await req<Account>("PUT", "/api/account", { name })),
-  changePassword: async (current: string, password: string) => signedIn(await req<Account>("PUT", "/api/account", { current, password })),
+  /** current: the password, or for an account without one, its email. */
+  changePassword: async (current: string, password: string) => {
+    const me = signedIn(await req<Account>("PUT", "/api/account", { current, password }));
+    set({ password: true });
+    return me;
+  },
   remove: async (password: string) => {
     await req<void>("DELETE", "/api/account", { password });
     left();

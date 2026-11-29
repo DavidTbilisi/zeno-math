@@ -103,7 +103,8 @@ function NewPassword({ token }: { token: string }) {
 function Profile({ me }: { me: Account }) {
   const { t, lang } = useI18n();
   const w = t.site.account;
-  const { mail } = useAccount();
+  // An account made through Google has no password yet: setting one asks for nothing, deleting asks for the email.
+  const { mail, password: own } = useAccount();
   const [name, setName] = useState(me.name);
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
@@ -167,18 +168,18 @@ function Profile({ me }: { me: Account }) {
         <h2 id="acct-password">{w.changePassword}</h2>
         <form className="acct-form" noValidate onSubmit={(e) => {
           e.preventDefault();
-          if (current && !shortNext)
+          if ((current || !own) && !shortNext)
             void run("password", async () => {
-              await account.changePassword(current, next);
+              await account.changePassword(own ? current : me.email, next);
               setCurrent("");
               setNext("");
             }, w.passwordChanged);
         }}>
-          <PasswordField label={w.currentPassword} value={current} onChange={setCurrent} />
+          {own && <PasswordField label={w.currentPassword} value={current} onChange={setCurrent} />}
           <PasswordField label={w.newPassword} value={next} onChange={setNext} fresh hint={fill(w.passwordHint, { n: MIN_PASSWORD })} />
           {note("password")}
           <div className="acct-go">
-            <button className="z-btn z-btn-ink" type="submit" disabled={busy || !current || shortNext}>{w.save}</button>
+            <button className="z-btn z-btn-ink" type="submit" disabled={busy || (own && !current) || shortNext}>{w.save}</button>
           </div>
         </form>
       </section>
@@ -190,7 +191,13 @@ function Profile({ me }: { me: Account }) {
           if (gone) void run("delete", () => account.remove(gone));
         }}>
           <p className="acct-note">{w.deleteLede}</p>
-          <PasswordField label={w.password} value={gone} onChange={setGone} />
+          {own ? (
+            <PasswordField label={w.password} value={gone} onChange={setGone} />
+          ) : (
+            <Field label={w.deleteByEmail}>
+              {({ id, describedBy }) => <input id={id} type="email" autoComplete="email" value={gone} aria-describedby={describedBy} onChange={(e) => setGone(e.target.value)} />}
+            </Field>
+          )}
           {note("delete")}
           <div className="acct-go">
             <button className="z-btn acct-danger" type="submit" disabled={busy || !gone}>{w.deleteGo}</button>

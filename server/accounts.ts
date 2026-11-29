@@ -38,8 +38,18 @@ const GOOGLE = process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
   ? { id: process.env.GOOGLE_CLIENT_ID.trim(), secret: process.env.GOOGLE_CLIENT_SECRET.trim() }
   : null;
 const GOOGLE_COOKIE = "zeno_google";
-/** Where a code is traded for the account's token; the tests point it at a stand-in. */
-const GOOGLE_TOKEN_URL = process.env.GOOGLE_TOKEN_URL || "https://oauth2.googleapis.com/token";
+/**
+ * Where a code is traded for the account's token; the tests point it at a stand-in on this machine. Only a loopback
+ * one is taken: the token is trusted without a signature check because it comes from Google itself.
+ */
+const GOOGLE_TOKEN_URL = (() => {
+  const google = "https://oauth2.googleapis.com/token";
+  const asked = process.env.GOOGLE_TOKEN_URL?.trim();
+  if (!asked) return google;
+  if (["127.0.0.1", "localhost", "[::1]"].includes(URL.parse(asked)?.hostname ?? "")) return asked;
+  console.error("GOOGLE_TOKEN_URL is not on this machine, so it is ignored");
+  return google;
+})();
 
 /**
  * What an account may do (#687): a student practises, a teacher also makes classes and follows their own, an admin
@@ -338,11 +348,18 @@ function limit(limiter: FailureLimiter, key: string) {
   if (wait) throw new HttpError(429, "too many tries; try again later", { "Retry-After": String(wait) });
 }
 
-/** Checks the account's own password (to change it, or to delete the account); a wrong one counts against the email. */
+/** An account made through Google keeps '' as its password until it sets one: no password signs in to it. */
+const hasPassword = (db: DatabaseSync, id: number) =>
+  (stmt(db, "SELECT password <> '' AS has FROM accounts WHERE id = ?").get(id) as { has: number } | undefined)?.has === 1;
+
+/**
+ * Checks the account's own password (to change it, or to delete the account); a wrong one counts against the email.
+ * An account with none (made through Google) is signed in already, so its email, typed again, stands for it.
+ */
 async function ownPassword(db: DatabaseSync, account: Account, given: unknown) {
   limit(wrongByEmail, account.email);
   const { password } = stmt(db, "SELECT password FROM accounts WHERE id = ?").get(account.id) as { password: string };
-  if (await passwordMatches(String(given ?? ""), password)) return;
+  if (password ? await passwordMatches(String(given ?? ""), password) : String(given ?? "").trim().toLowerCase() === account.email) return;
   wrongByEmail.fail(account.email);
   throw new HttpError(403, "the current password is wrong");
 }
@@ -365,7 +382,7 @@ export async function handleAccount(
     // server can mail a link for a forgotten password.
     if (req.method === "GET") {
       const account = accountOf(req, db);
-      return send(res, 200, { account: account && shown(account), student: account && studentOf(db, account.id), mail: !!MAIL, google: !!GOOGLE });
+      return send(res, 200, { account: account && shown(account), student: account && studentOf(db, account.id), mail: !!MAIL, google: !!GOOGLE, password: !!account && hasPassword(db, account.id) });
     }
     // A new account: { email, name, password, lang?, teach? }. Signed in at once; the mail to confirm the address
     // follows. teach: true asks to be a teacher (#873); an admin still gives the role.
@@ -450,7 +467,7 @@ export async function handleAccount(
       limit(wrongByEmail, email);
       const row = stmt(db, "SELECT id, email, name, verified_at AS verifiedAt, role, wants_teach AS wantsTeach, password FROM accounts WHERE email = ?").get(email) as
         (AccountRow & { password: string }) | undefined;
-      const right = await passwordMatches(String(body.password ?? ""), row?.password ?? (await nobodysHash()));
+      const right = await passwordMatches(String(body.password ?? ""), row?.password || (await nobodysHash()));
       if (!row || !right) {
         wrongByClient.fail(client);
         wrongByEmail.fail(email);
@@ -576,9 +593,10 @@ export async function handleAccount(
 /** The address Google sends the browser back to; it has to be listed on the OAuth client exactly so. */
 const googleReturn = (req: IncomingMessage) =>
   `${(process.env.PUBLIC_URL ?? "").trim().replace(/\/+$/, "") || `${isHttps(req) ? "https" : "http"}://${req.headers.host}`}/api/account/google`;
-// ?google marks the landing as a return from here, so src/account.ts only then finishes the trip it saved.
-const back = (res: ServerResponse, hash: string) => {
-  res.writeHead(302, { Location: `/?google${hash}`, "Cache-Control": "no-store" });
+// ?google marks the landing as a return from here, so src/account.ts only then finishes the trip it saved;
+// ?google=no is someone who said no at Google, which needs no error.
+const back = (res: ServerResponse, hash: string, said = "") => {
+  res.writeHead(302, { Location: `/?google${said && `=${said}`}${hash}`, "Cache-Control": "no-store" });
   res.end();
 };
 
@@ -605,6 +623,7 @@ async function google(req: IncomingMessage, res: ServerResponse, query: URLSearc
   const state = cookieOf(req, GOOGLE_COOKIE);
   res.setHeader("Set-Cookie", cookie("", 0));
   const code = query.get("code");
+  if (query.has("error") && query.get("state") === state) return back(res, "#/account", "no");
   // Someone who said no at Google, or a link not started from this browser (a forged one would sign it in as someone else).
   if (!code || !state || query.get("state") !== state) return back(res, "#/account");
   // A top-level navigation: a limited browser goes back to the app (which says Google failed), not to a JSON page.
@@ -614,7 +633,9 @@ async function google(req: IncomingMessage, res: ServerResponse, query: URLSearc
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({ code, client_id: g.id, client_secret: g.secret, redirect_uri: googleReturn(req), grant_type: "authorization_code" }),
     signal: AbortSignal.timeout(15_000),
-  }).then((r) => (r.ok ? (r.json() as Promise<{ id_token?: string }>) : null), () => null);
+  })
+    .then((r) => (r.ok ? (r.json() as Promise<{ id_token?: string }>) : null))
+    .catch(() => null);
   let who: { aud?: string; iss?: string; email?: string; email_verified?: boolean; name?: string } = {};
   try {
     who = JSON.parse(Buffer.from(String(answer?.id_token ?? "").split(".")[1] ?? "", "base64url").toString());
@@ -632,18 +653,17 @@ async function google(req: IncomingMessage, res: ServerResponse, query: URLSearc
   } catch {
     name = email.split("@")[0].slice(0, MAX_NAME);
   }
-  const hash = await hashPassword(randomBytes(32).toString("hex"));
   const id = transaction(db, () => {
     const row = stmt(db, "SELECT id, verified_at AS verifiedAt FROM accounts WHERE email = ?").get(email) as { id: number; verifiedAt: number | null } | undefined;
     if (!row) {
       signUps.fail(clientOf(req));
-      return Number(stmt(db, "INSERT INTO accounts (email, name, password, verified_at, created_at) VALUES (?, ?, ?, ?, ?)").run(email, name, hash, now, now).lastInsertRowid);
+      return Number(stmt(db, "INSERT INTO accounts (email, name, password, verified_at, created_at) VALUES (?, ?, '', ?, ?)").run(email, name, now, now).lastInsertRowid);
     }
     if (row.verifiedAt !== null) return row.id;
     // An account nobody confirmed may have been made by someone else with this address: Google says whose it is, so
     // whoever made it loses the password, every session, the name and any ask to teach (no admin is mailed for it).
     // The practice and class records stay: most often the maker was the owner, who never opened the mail.
-    stmt(db, "UPDATE accounts SET verified_at = ?, password = ?, name = ?, wants_teach = NULL WHERE id = ?").run(now, hash, name, row.id);
+    stmt(db, "UPDATE accounts SET verified_at = ?, password = '', name = ?, wants_teach = NULL WHERE id = ?").run(now, name, row.id);
     stmt(db, "DELETE FROM sessions WHERE account_id = ?").run(row.id);
     return row.id;
   });

@@ -357,6 +357,7 @@ export const site = {
     signOut: "Sign out",
     delete: "Delete the account",
     deleteLede: "This removes the account and everything saved under it. It can't be undone.",
+    deleteByEmail: "Your email, to be sure",
     deleteGo: "Delete everything",
     resetTitle: "Choose a new password",
     linkDead: "This link was used already or is too old. Ask for a new one.",
