@@ -1,13 +1,13 @@
 // Block shapes worked by hand (src/math/blockShapes.ts): drag blocks out of the colour tray onto a grid mat (or tap the
 // tray for one), drag a block to move it, tap a block to pick up its whole shape, drag round empty mat to pick several,
 // and drag blocks off the mat to the left (or into the bin) to take them away. Blocks snap to the grid's cells and a
-// move that would land on another block is not made. Each shape is named under it; under the mat, the shapes the
-// number of the last one touched (or the one chosen on the wheel) can make, ticked off as they are built; tapping one
-// lays that shape out ready made.
+// move that would land on another block is not made. A picked shape gets two round handles beside it: ↻ turns it a
+// quarter, ⇋ flips it. Each shape is named under it; under the mat, the shapes the number of the last one touched (or
+// the one chosen on the wheel) can make, ticked off as they are built; tapping one lays that shape out ready made.
 import { useState, type PointerEvent as ReactPointerEvent } from "react";
 import {
-  BLOCK_CAP, BLOCK_COLORS, cellsOf, focusGroup, freeCell, GRID, groups, inGrid, isPrime, moveBlocks, placeShape, SHAPE_N, shapeOf, shapesOf, triangleSide, withFound,
-  type Block, type LiveBlockShapes,
+  BLOCK_CAP, BLOCK_COLORS, cellsOf, focusGroup, freeCell, GRID, groups, inGrid, isPrime, moveBlocks, placeShape, polyominoes, SHAPE_N,
+  shapeOf, shapesOf, triangleSide, turnBlocks, withFound, type Block, type Chip, type LiveBlockShapes,
 } from "../math/blockShapes";
 import { Bin, BLUE, GREEN, keyTap, MUTED, NumBox, Pill, RED, useDrag, wrapWords, type DragAt } from "./hand";
 import { fill, FONT, INK, type PieceProps } from "./ui";
@@ -34,6 +34,35 @@ type Drag = DragAt<Grip>;
 const cellX = (x: number) => MAT.x + x * S;
 const cellY = (y: number) => MAT.y + y * S;
 const cellAt = (px: number, py: number) => ({ x: Math.floor((px - MAT.x) / S), y: Math.floor((py - MAT.y) / S) });
+
+const M = 8;
+/** A round handle beside a picked shape. */
+function Handle({ x, y, glyph, title, onTap }: { x: number; y: number; glyph: string; title: string; onTap: () => void }) {
+  return (
+    <g role="button" tabIndex={0} aria-label={title} style={{ cursor: "pointer" }} onPointerDown={(e) => e.stopPropagation()} onClick={onTap}
+      onKeyDown={(e) => keyTap(e, onTap)}>
+      <title>{title}</title>
+      <circle cx={x} cy={y} r={13} fill="#fff" stroke={BLUE} strokeWidth={1.5} />
+      <text x={x} y={y + 6} fontSize={17} fontWeight={700} textAnchor="middle" fill={BLUE} pointerEvents="none">{glyph}</text>
+    </g>
+  );
+}
+
+/** A chip for a shape that is not a rectangle: its picture in small blocks, and its letter. */
+function PictureChip({ x, y, w, chip, ok, title, onTap }: { x: number; y: number; w: number; chip: Chip; ok: boolean; title: string; onTap: () => void }) {
+  const cells = cellsOf(chip.key) ?? [];
+  const rows = Math.max(...cells.map((c) => c.y)) + 1;
+  const top = y + (40 - rows * M) / 2;
+  return (
+    <g role="button" tabIndex={0} aria-label={title} aria-pressed={ok} style={{ cursor: "pointer" }} onPointerDown={(e) => e.stopPropagation()}
+      onClick={onTap} onKeyDown={(e) => keyTap(e, onTap)}>
+      <title>{title}</title>
+      <rect x={x} y={y} width={w} height={40} rx={10} fill={ok ? "#d0ebff" : "#fff"} stroke={ok ? BLUE : "#adb5bd"} strokeWidth={ok ? 2 : 1} />
+      {cells.map((c, i) => <rect key={i} x={x + 8 + c.x * M} y={top + c.y * M} width={M - 1} height={M - 1} rx={1.5} fill={ok ? BLUE : "#868e96"} />)}
+      {chip.name && <text x={x + w - 12} y={y + 26} fontSize={15} fontWeight={700} textAnchor="middle" fill={ok ? BLUE : INK} pointerEvents="none">{chip.name}</text>}
+    </g>
+  );
+}
 
 function Cube({ x, y, c, ring, faint }: { x: number; y: number; c: number; ring?: string; faint?: boolean }) {
   const col = COLORS[c % COLORS.length];
@@ -62,7 +91,7 @@ export function BlockShapes({ state, set, w: words, svgRef }: PieceProps<"blockS
   };
   /** A ready shape of n, laid out apart from the others in the next colour. */
   const lay = (key: string) => {
-    const ready = blocks.length + n <= BLOCK_CAP && placeShape(blocks, key, n, state.next, groups(blocks).length % BLOCK_COLORS);
+    const ready = blocks.length + n <= BLOCK_CAP && placeShape(blocks, key, state.next, groups(blocks).length % BLOCK_COLORS);
     if (ready) put([...blocks, ...ready], { next: state.next + n, last: state.next });
   };
 
@@ -94,6 +123,11 @@ export function BlockShapes({ state, set, w: words, svgRef }: PieceProps<"blockS
     const next = moveBlocks(blocks, d.ids, dx, dy);
     if (next) put(next, { last: d.ids[0] });
   });
+  /** Turn or flip the picked blocks where they lie; nothing happens when they would land on others. */
+  const turn = (how: "turn" | "flip") => {
+    const next = turnBlocks(blocks, picked, how);
+    if (next) put(next, { last: picked[0] });
+  };
   const pressBlock = (e: ReactPointerEvent, b: Block) => begin(e, { from: "mat", ids: picked.includes(b.id) ? picked : [b.id] });
 
   // While blocks are dragged: where they would land, and whether they can.
@@ -107,25 +141,28 @@ export function BlockShapes({ state, set, w: words, svgRef }: PieceProps<"blockS
 
   // The words: each shape named under it, then the checklist for the number chosen or last touched.
   const shapes = groups(blocks).map((g) => ({ g, s: shapeOf(g) }));
-  const nameOf = (s: ReturnType<typeof shapeOf>) => fill(w.kinds[s.kind], { n: s.n, r: s.rows, c: s.cols });
+  const nameOf = (s: ReturnType<typeof shapeOf>) => fill(w.kinds[s.kind], { n: s.n, r: s.rows, c: s.cols, s: s.name ?? "" });
   const all = shapesOf(n);
   // What is on the mat counts too: blocks can come back by undo, not only by hand.
   const got = withFound(state.found, blocks)[n] ?? [];
-  const keyName = (k: string) => (k === "steps" ? w.steps : k.replace("x", " × "));
-  // Only the shapes that fit on the mat count towards "all found"; the rest show greyed.
-  const fits = all.filter((k) => cellsOf(k, n));
-  const k = fits.filter((f) => got.includes(f)).length;
+  const chipName = (c: Chip) => (c.rect ? c.rect.join(" × ") : c.steps ? w.steps : c.name ? fill(w.named, { s: c.name }) : fill(w.kinds.other, { n }));
+  // Only the rectangles that fit on the mat count; the rest show greyed. Up to 8 blocks every shape at all is counted.
+  const rects = all.filter((c) => c.rect && cellsOf(c.key));
+  const kRect = rects.filter((c) => got.includes(c.key)).length;
+  const every = n > 1 ? polyominoes(n) : null;
   const facts = n === 1 ? [w.one]
-    : [isPrime(n) ? fill(w.prime, { n }) : k >= fits.length ? fill(w.allFound, { n, t: fits.length }) : fill(w.found, { k, t: fits.length }),
+    : [isPrime(n) ? fill(w.prime, { n }) : fill(w.rectsFound, { k: kRect, t: rects.length }),
+      ...(every ? [got.length >= every.length ? fill(w.allFound, { n, t: every.length }) : fill(w.allShapes, { k: got.length, t: every.length })] : []),
       ...(Number.isInteger(Math.sqrt(n)) ? [fill(w.squareNum, { n })] : []), ...(n > 2 && triangleSide(n) ? [fill(w.triangleNum, { n })] : [])];
-  // The chips, row after row: each lays its shape out when tapped.
-  const chips: { k: string; x: number; y: number; w: number }[] = [];
+  // The chips, row after row: each lays its shape out when tapped. Rectangles and steps are words, other shapes pictures.
+  const chips: { c: Chip; x: number; y: number; w: number }[] = [];
   let cx = 24;
   let cy = SAY_Y + 52;
-  for (const k of all) {
-    const cw = keyName(k).length * 10 + 40;
-    if (cx + cw > W - 24) [cx, cy] = [24, cy + 40];
-    chips.push({ k, x: cx, y: cy, w: cw });
+  for (const c of all) {
+    const pic = !c.rect && !c.steps;
+    const cw = pic ? Math.max(...(cellsOf(c.key) ?? []).map((p) => p.x)) * M + M + (c.name ? 36 : 16) : chipName(c).length * 10 + 40;
+    if (cx + cw > W - 24) [cx, cy] = [24, cy + 48];
+    chips.push({ c, x: cx, y: cy, w: cw });
     cx += cw + 8;
   }
   const factsY = cy + 58;
@@ -133,7 +170,12 @@ export function BlockShapes({ state, set, w: words, svgRef }: PieceProps<"blockS
   const hintLines = wrapWords(w.hint, 78);
   const hintY = factsY + factLines.length * 20 + 8;
   const H = hintY + hintLines.length * 20 + 8;
-  const label = `${fill(w.shapesOf, { n })} ${all.map((k) => `${got.includes(k) ? "✓" : "○"} ${keyName(k)}`).join(", ")}. ${facts.join(" ")}`;
+  const label = `${fill(w.shapesOf, { n })} ${all.map((c) => `${got.includes(c.key) ? "✓" : "○"} ${chipName(c)}`).join(", ")}. ${facts.join(" ")}`;
+  // The handles for the picked blocks: beside them on the right, or on the left near the mat's right edge.
+  const pickedBlocks = drag?.moved ? [] : blocks.filter((b) => picked.includes(b.id));
+  const hx = pickedBlocks.length ? Math.max(...pickedBlocks.map((b) => cellX(b.x))) + S + 19 : 0;
+  const handleX = hx + 13 > MAT.x + MAT.w ? Math.min(...pickedBlocks.map((b) => cellX(b.x))) - 19 : hx;
+  const handleY = pickedBlocks.length ? Math.min(...pickedBlocks.map((b) => cellY(b.y))) + 14 : 0;
   return (
     <svg ref={svgRef} width={W} height={H} viewBox={`0 0 ${W} ${H}`} className="hand-pic" fontFamily={FONT} role="group" aria-label={label}
       {...svgProps} style={{ touchAction: "none", userSelect: "none" }}>
@@ -157,9 +199,16 @@ export function BlockShapes({ state, set, w: words, svgRef }: PieceProps<"blockS
         const cx = (cellX(Math.min(...xs)) + cellX(Math.max(...xs)) + S) / 2;
         return g.length > 1 && bottom + 1 < GRID.rows && !flying.some((id) => g.some((b) => b.id === id)) ? (
           <text key={g[0].id} x={cx} y={cellY(bottom + 1) + 17} fontSize={13} fontWeight={600} textAnchor="middle"
-            fill={s.key ? INK : MUTED} pointerEvents="none">{nameOf(s)}</text>
+            fill={s.kind === "other" ? MUTED : INK} stroke="#fff" strokeWidth={4} paintOrder="stroke" pointerEvents="none">{nameOf(s)}</text>
         ) : null;
       })}
+
+      {pickedBlocks.length > 0 && (
+        <>
+          <Handle x={handleX} y={handleY} glyph="↻" title={w.turn} onTap={() => turn("turn")} />
+          <Handle x={handleX} y={handleY + 32} glyph="⇋" title={w.flip} onTap={() => turn("flip")} />
+        </>
+      )}
 
       {/* Where dragged blocks would land: outlined green, or red when they can't. */}
       {flying.length > 0 && drag && !offMat(drag) && blocks.filter((b) => flying.includes(b.id)).map((b) => (
@@ -196,11 +245,14 @@ export function BlockShapes({ state, set, w: words, svgRef }: PieceProps<"blockS
         onChange={(v) => set({ ...state, n: v, last: null })} />
       <text x={108} y={SAY_Y + 20} fontSize={17} fontWeight={700} fill={INK}>{fill(w.shapesOf, { n })}</text>
       <text x={108} y={SAY_Y + 40} fontSize={13} fill={MUTED}>{w.layHint}</text>
-      {chips.map(({ k, x, y, w: cw }) => {
-        const ok = got.includes(k);
-        return (
-          <Pill key={k} x={x} y={y} w={cw} h={32} size={16} text={`${ok ? "✓ " : ""}${keyName(k)}`} on={ok}
-            disabled={!cellsOf(k, n) || blocks.length + n > BLOCK_CAP} title={fill(w.lay, { s: keyName(k) })} onTap={() => lay(k)} />
+      {chips.map(({ c, x, y, w: cw }) => {
+        const ok = got.includes(c.key);
+        const title = fill(w.lay, { s: chipName(c) });
+        return c.rect || c.steps ? (
+          <Pill key={c.key} x={x} y={y + 4} w={cw} h={32} size={16} text={`${ok ? "✓ " : ""}${chipName(c)}`} on={ok}
+            disabled={!cellsOf(c.key) || blocks.length + n > BLOCK_CAP} title={title} onTap={() => lay(c.key)} />
+        ) : (
+          <PictureChip key={c.key} x={x} y={y} w={cw} chip={c} ok={ok} title={title} onTap={() => lay(c.key)} />
         );
       })}
       {factLines.map((l, i) => (
