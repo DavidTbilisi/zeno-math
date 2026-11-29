@@ -200,12 +200,24 @@ export function turnBlocks(blocks: Block[], ids: number[], how: "turn" | "flip")
  * ids from `id0`, or null when there is no such room. */
 export function placeShape(blocks: Block[], key: string, id0: number, c: number): Block[] | null {
   const cells = cellsOf(key);
-  if (!cells) return null;
+  return cells && putApart(blocks, cells.map((p) => ({ ...p, c })), id0);
+}
+
+/** A copy of the blocks `ids`, the same way round and the same colours, put apart from the others like a ready shape. */
+export function copyBlocks(blocks: Block[], ids: number[], id0: number): Block[] | null {
+  const mine = blocks.filter((b) => ids.includes(b.id));
+  if (!mine.length) return null;
+  const [x0, y0] = [Math.min(...mine.map((b) => b.x)), Math.min(...mine.map((b) => b.y))];
+  return putApart(blocks, mine.map((b) => ({ x: b.x - x0, y: b.y - y0, c: b.c })), id0);
+}
+
+/** Cells laid out at the first place, row by row, with a free cell all round them; null when there is no such room. */
+function putApart(blocks: Block[], cells: { x: number; y: number; c: number }[], id0: number): Block[] | null {
   const near = new Set(blocks.flatMap((b) => [-1, 0, 1].flatMap((dx) => [-1, 0, 1].map((dy) => at(b.x + dx, b.y + dy)))));
   for (let y = 0; y < GRID.rows; y++)
     for (let x = 0; x < GRID.cols; x++) {
-      const put = cells.map((p) => ({ x: x + p.x, y: y + p.y }));
-      if (put.every((p) => inGrid(p.x, p.y) && !near.has(at(p.x, p.y)))) return put.map((p, i) => ({ id: id0 + i, ...p, c }));
+      const put = cells.map((p) => ({ ...p, x: x + p.x, y: y + p.y }));
+      if (put.every((p) => inGrid(p.x, p.y) && !near.has(at(p.x, p.y)))) return put.map((p, i) => ({ id: id0 + i, ...p }));
     }
   return null;
 }

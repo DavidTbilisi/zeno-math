@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  BLOCKS_START, canon, cellsOf, focusGroup, freeCell, GRID, groups, isPrime, moveBlocks, placeShape, polyominoes, shapeOf, shapesOf,
+  BLOCKS_START, canon, cellsOf, copyBlocks, focusGroup, freeCell, GRID, groups, isPrime, moveBlocks, placeShape, polyominoes, shapeOf, shapesOf,
   triangleSide, turnBlocks, withFound, type Block,
 } from "../src/math/blockShapes.ts";
 
@@ -114,4 +114,17 @@ test("a ready shape is laid out apart from the others, as the shape it names", (
   const tKey = shapesOf(4).find((c) => c.name === "T")!.key;
   assert.equal(shapeOf(placeShape([], tKey, 0, 0)!).name, "T");
   assert.equal(placeShape(rect(GRID.rows, GRID.cols), shapesOf(2)[0].key, 0, 0), null);
+});
+
+test("a copy of a shape keeps its turn and colours and lies apart from the rest", () => {
+  const l = art("#./#./##", 1, 1).map((b, i) => ({ ...b, c: i % 2 }));
+  const copy = copyBlocks(l, l.map((b) => b.id), 50)!;
+  assert.deepEqual(copy.map((b) => b.id), [50, 51, 52, 53]);
+  assert.deepEqual(copy.map((b) => b.c), l.map((b) => b.c));
+  const both = [...l, ...copy];
+  assert.equal(groups(both).length, 2);
+  assert.deepEqual(groups(both).map((g) => shapeOf(g).name), ["L", "L"]);
+  assert.equal(cellSet(copy.map((b) => ({ x: b.x - Math.min(...copy.map((k) => k.x)), y: b.y - Math.min(...copy.map((k) => k.y)) }))),
+    cellSet(art("#./#./##")));
+  assert.equal(copyBlocks(l, [], 50), null);
 });

@@ -6713,10 +6713,11 @@ export const en = {
       one: "1 is just one block.",
       squareNum: "{n} is a square number.",
       triangleNum: "{n} is a triangle number: it makes steps.",
-      hint: "Drag blocks from the tray onto the mat. Drag a block to move it; tap a block to pick up its whole shape, then ↻ turns it and ⇋ flips it. Drag round blocks to pick several. Drag blocks off to the left to take them away. Blocks that touch make one shape: build every shape of a number.",
+      hint: "Drag blocks from the tray onto the mat. Drag a block to move it; tap a block to pick up its whole shape, then ↻ turns it, ⇋ flips it and ⧉ copies it. Drag round blocks to pick several. Drag blocks off to the left to take them away. Blocks that touch make one shape: build every shape of a number.",
       named: "{s} shape",
       turn: "Turn the picked shape a quarter",
       flip: "Flip the picked shape over",
+      duplicate: "Make a copy of the picked shape",
     },
     cubes: {
       colour: "Paint with this colour",

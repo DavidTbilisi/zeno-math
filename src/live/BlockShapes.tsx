@@ -1,13 +1,13 @@
 // Block shapes worked by hand (src/math/blockShapes.ts): drag blocks out of the colour tray onto a grid mat (or tap the
 // tray for one), drag a block to move it, tap a block to pick up its whole shape, drag round empty mat to pick several,
 // and drag blocks off the mat to the left (or into the bin) to take them away. Blocks snap to the grid's cells and a
-// move that would land on another block is not made. A picked shape gets two round handles beside it: ↻ turns it a
-// quarter, ⇋ flips it. Each shape is named under it; under the mat, the shapes the number of the last one touched (or
+// move that would land on another block is not made. A picked shape gets three round handles beside it: ↻ turns it a
+// quarter, ⇋ flips it, ⧉ copies it. Each shape is named under it; under the mat, the shapes the number of the last one touched (or
 // the one chosen on the wheel) can make, ticked off as they are built; tapping one lays that shape out ready made.
 import { useState, type PointerEvent as ReactPointerEvent } from "react";
 import {
   BLOCK_CAP, BLOCK_COLORS, cellsOf, focusGroup, freeCell, GRID, groups, inGrid, isPrime, moveBlocks, placeShape, polyominoes, SHAPE_N,
-  shapeOf, shapesOf, triangleSide, turnBlocks, withFound, type Block, type Chip, type LiveBlockShapes,
+  copyBlocks, shapeOf, shapesOf, triangleSide, turnBlocks, withFound, type Block, type Chip, type LiveBlockShapes,
 } from "../math/blockShapes";
 import { Bin, BLUE, GREEN, keyTap, MUTED, NumBox, Pill, RED, useDrag, wrapWords, type DragAt } from "./hand";
 import { fill, FONT, INK, type PieceProps } from "./ui";
@@ -128,6 +128,13 @@ export function BlockShapes({ state, set, w: words, svgRef }: PieceProps<"blockS
     const next = turnBlocks(blocks, picked, how);
     if (next) put(next, { last: picked[0] });
   };
+  /** A copy of the picked blocks, put apart from the rest and picked in their place, ready to drag. */
+  const duplicate = () => {
+    const copy = blocks.length + picked.length <= BLOCK_CAP && copyBlocks(blocks, picked, state.next);
+    if (!copy) return;
+    put([...blocks, ...copy], { next: state.next + copy.length, last: state.next });
+    setPicked(copy.map((b) => b.id));
+  };
   const pressBlock = (e: ReactPointerEvent, b: Block) => begin(e, { from: "mat", ids: picked.includes(b.id) ? picked : [b.id] });
 
   // While blocks are dragged: where they would land, and whether they can.
@@ -207,6 +214,7 @@ export function BlockShapes({ state, set, w: words, svgRef }: PieceProps<"blockS
         <>
           <Handle x={handleX} y={handleY} glyph="↻" title={w.turn} onTap={() => turn("turn")} />
           <Handle x={handleX} y={handleY + 32} glyph="⇋" title={w.flip} onTap={() => turn("flip")} />
+          <Handle x={handleX} y={handleY + 64} glyph="⧉" title={w.duplicate} onTap={duplicate} />
         </>
       )}
 
