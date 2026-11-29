@@ -576,8 +576,9 @@ export async function handleAccount(
 /** The address Google sends the browser back to; it has to be listed on the OAuth client exactly so. */
 const googleReturn = (req: IncomingMessage) =>
   `${(process.env.PUBLIC_URL ?? "").trim().replace(/\/+$/, "") || `${isHttps(req) ? "https" : "http"}://${req.headers.host}`}/api/account/google`;
+// ?google marks the landing as a return from here, so src/account.ts only then finishes the trip it saved.
 const back = (res: ServerResponse, hash: string) => {
-  res.writeHead(302, { Location: `/${hash}`, "Cache-Control": "no-store" });
+  res.writeHead(302, { Location: `/?google${hash}`, "Cache-Control": "no-store" });
   res.end();
 };
 
@@ -606,7 +607,8 @@ async function google(req: IncomingMessage, res: ServerResponse, query: URLSearc
   const code = query.get("code");
   // Someone who said no at Google, or a link not started from this browser (a forged one would sign it in as someone else).
   if (!code || !state || query.get("state") !== state) return back(res, "#/account");
-  limit(signUps, clientOf(req));
+  // A top-level navigation: a limited browser goes back to the app (which says Google failed), not to a JSON page.
+  if (signUps.retryAfter(clientOf(req))) return back(res, "#/account");
   const answer = await fetch(GOOGLE_TOKEN_URL, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -631,20 +633,20 @@ async function google(req: IncomingMessage, res: ServerResponse, query: URLSearc
     name = email.split("@")[0].slice(0, MAX_NAME);
   }
   const hash = await hashPassword(randomBytes(32).toString("hex"));
-  const { id, confirms } = transaction(db, () => {
+  const id = transaction(db, () => {
     const row = stmt(db, "SELECT id, verified_at AS verifiedAt FROM accounts WHERE email = ?").get(email) as { id: number; verifiedAt: number | null } | undefined;
     if (!row) {
       signUps.fail(clientOf(req));
-      return { id: Number(stmt(db, "INSERT INTO accounts (email, name, password, verified_at, created_at) VALUES (?, ?, ?, ?, ?)").run(email, name, hash, now, now).lastInsertRowid), confirms: false };
+      return Number(stmt(db, "INSERT INTO accounts (email, name, password, verified_at, created_at) VALUES (?, ?, ?, ?, ?)").run(email, name, hash, now, now).lastInsertRowid);
     }
-    if (row.verifiedAt !== null) return { id: row.id, confirms: false };
+    if (row.verifiedAt !== null) return row.id;
     // An account nobody confirmed may have been made by someone else with this address: Google says whose it is, so
-    // whoever made it loses the password and every session they had.
-    stmt(db, "UPDATE accounts SET verified_at = ?, password = ? WHERE id = ?").run(now, hash, row.id);
+    // whoever made it loses the password, every session, the name and any ask to teach (no admin is mailed for it).
+    // The practice and class records stay: most often the maker was the owner, who never opened the mail.
+    stmt(db, "UPDATE accounts SET verified_at = ?, password = ?, name = ?, wants_teach = NULL WHERE id = ?").run(now, hash, name, row.id);
     stmt(db, "DELETE FROM sessions WHERE account_id = ?").run(row.id);
-    return { id: row.id, confirms: true };
+    return row.id;
   });
-  if (confirms) mailAdmins(db, id, mailLang(query.get("lang")));
   startSession(db, req, res, id, now);
   // startSession set the session cookie; the state cookie is cleared alongside it.
   res.setHeader("Set-Cookie", [String(res.getHeader("Set-Cookie")), cookie("", 0)]);
