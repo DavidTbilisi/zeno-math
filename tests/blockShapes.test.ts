@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  BLOCKS_START, focusGroup, freeCell, GRID, groups, isPrime, moveBlocks, shapeOf, shapesOf, triangleSide, withFound, type Block,
+  BLOCKS_START, cellsOf, focusGroup, freeCell, GRID, groups, isPrime, moveBlocks, placeShape, shapeOf, shapesOf, triangleSide, withFound, type Block,
 } from "../src/math/blockShapes.ts";
 
 const rect = (rows: number, cols: number, x0 = 0, y0 = 0, id0 = 0): Block[] =>
@@ -58,4 +58,16 @@ test("a move keeps every block on the mat and in a cell of its own", () => {
   assert.equal(shapeOf(moved).key, "1x12");
   assert.equal(new Set(moved.map((b) => `${b.x},${b.y}`)).size, 12);
   assert.deepEqual(freeCell(rect(1, GRID.cols)), { x: 0, y: 1 });
+});
+
+test("a ready shape is laid out apart from the others, as the shape it names", () => {
+  const blocks = rect(2, 6); // cells x 0–5, y 0–1
+  const ready = placeShape(blocks, "3x4", 12, 100, 2)!;
+  assert.equal(ready.length, 12);
+  assert.equal(shapeOf(ready).key, "3x4");
+  assert.equal(groups([...blocks, ...ready]).length, 2); // not joined to the 2 × 6
+  assert.equal(shapeOf(placeShape([], "steps", 10, 0, 0)!).kind, "steps");
+  assert.equal(cellsOf("1x24", 24), null);
+  assert.equal(shapeOf(cellsOf("1x12", 12)!).rows, 1);
+  assert.equal(placeShape(rect(GRID.rows, GRID.cols), "1x2", 2, 0, 0), null);
 });

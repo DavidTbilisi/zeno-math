@@ -16,15 +16,18 @@ export type LiveBlockShapes = {
   last: number | null;
   /** Per number, the shapes of it built so far (keys from shapeOf). */
   found: Record<string, string[]>;
+  /** The number whose shapes the checklist lists: set by touching a shape, or chosen to lay ready shapes out. */
+  n: number;
 };
 
 export const GRID = { cols: 16, rows: 10 };
 export const BLOCK_COLORS = 5;
 export const BLOCK_CAP = 100;
+export const SHAPE_N: [number, number] = [1, 36];
 
 const row = (n: number, y: number, c: number, id0: number): Block[] => Array.from({ length: n }, (_, i) => ({ id: id0 + i, x: 1 + i, y, c }));
 /** Twelve blocks in two rows of six: a rectangle to rearrange into its other shapes. */
-export const BLOCKS_START: LiveBlockShapes = { blocks: [...row(6, 1, 0, 0), ...row(6, 2, 0, 6)], next: 12, last: 0, found: { 12: ["2x6"] } };
+export const BLOCKS_START: LiveBlockShapes = { blocks: [...row(6, 1, 0, 0), ...row(6, 2, 0, 6)], next: 12, last: 0, found: { 12: ["2x6"] }, n: 12 };
 
 const at = (x: number, y: number) => `${x},${y}`;
 
@@ -128,4 +131,30 @@ export function freeCell(blocks: Block[]): { x: number; y: number } | null {
 export function focusGroup(blocks: Block[], last: number | null): Block[] | null {
   const gs = groups(blocks);
   return gs.find((g) => g.some((b) => b.id === last)) ?? gs.sort((p, q) => q.length - p.length)[0] ?? null;
+}
+
+/** The cells of a ready shape of n: "AxB" lies B across when it fits the mat, else B down; "steps" is the staircase. */
+export function cellsOf(key: string, n: number): { x: number; y: number }[] | null {
+  if (key === "steps") {
+    const k = triangleSide(n);
+    return k ? Array.from({ length: k }, (_, y) => Array.from({ length: k - y }, (_, x) => ({ x, y }))).flat() : null;
+  }
+  const [a, b] = key.split("x").map(Number);
+  const [rows, cols] = b <= GRID.cols && a <= GRID.rows ? [a, b] : [b, a];
+  if (rows > GRID.rows || cols > GRID.cols || a * b !== n) return null;
+  return Array.from({ length: n }, (_, i) => ({ x: i % cols, y: Math.floor(i / cols) }));
+}
+
+/** A ready shape of n put where it fits with a free cell all round (so it stays a shape of its own): the new blocks,
+ * ids from `id0`, or null when there is no such room. */
+export function placeShape(blocks: Block[], key: string, n: number, id0: number, c: number): Block[] | null {
+  const cells = cellsOf(key, n);
+  if (!cells) return null;
+  const near = new Set(blocks.flatMap((b) => [-1, 0, 1].flatMap((dx) => [-1, 0, 1].map((dy) => at(b.x + dx, b.y + dy)))));
+  for (let y = 0; y < GRID.rows; y++)
+    for (let x = 0; x < GRID.cols; x++) {
+      const put = cells.map((p) => ({ x: x + p.x, y: y + p.y }));
+      if (put.every((p) => inGrid(p.x, p.y) && !near.has(at(p.x, p.y)))) return put.map((p, i) => ({ id: id0 + i, ...p, c }));
+    }
+  return null;
 }

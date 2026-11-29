@@ -6688,6 +6688,9 @@ export const en = {
       },
     },
     blockShapes: {
+      number: "Number of blocks",
+      layHint: "Tap a shape to lay it out ready made.",
+      lay: "Lay out {s}",
       tray: "Drag a block onto the mat, or tap for one",
       bin: "Take off",
       binTitle: "Drag blocks here to take them off; tap to clear the mat",
@@ -6708,7 +6711,6 @@ export const en = {
       one: "1 is just one block.",
       squareNum: "{n} is a square number.",
       triangleNum: "{n} is a triangle number: it makes steps.",
-      empty: "Drag blocks onto the mat to build a shape.",
       hint: "Drag blocks from the tray onto the mat. Drag a block to move it; tap a block to pick up its whole shape, or drag round blocks to pick several. Drag blocks off to the left to take them away. Blocks that touch make one shape: build every shape of a number.",
     },
     cubes: {
