@@ -128,7 +128,7 @@ export function tenDividers(n: number): { x: number; y: number; h: number }[] {
 /** Height a column's blocks need. */
 export function columnHeight(kind: MatKind, n: number): number {
   if (n === 0) return 0;
-  const pos = blockPositions(kind, n);
+  const pos = blockPositions(kind, Math.abs(n)); // a column below zero (subtract, then borrow) holds red blocks
   return Math.max(...pos.map((p) => p.y)) + BLOCK[kind].h;
 }
 
@@ -140,11 +140,12 @@ export const matCounts = (s: Counts & { th?: number }): MatCounts => ({ th: s.th
 
 export const pvTotal = (s: Counts & { th?: number }) => (s.th ?? 0) * 1000 + s.h * 100 + s.t * 10 + s.o;
 
-/** "125 = 100 + 10 + 15" — shows un-regrouped columns honestly. */
+/** "125 = 100 + 10 + 15" — shows un-regrouped columns honestly, and a column below zero as "25 = 30 − 5". */
 export function expanded(s: Counts & { th?: number }): string {
-  const parts = [(s.th ?? 0) * 1000, s.h * 100, s.t * 10, s.o].filter((v) => v > 0);
+  const parts = [(s.th ?? 0) * 1000, s.h * 100, s.t * 10, s.o].filter((v) => v !== 0);
   const total = pvTotal(s);
-  return parts.length > 1 ? `${total} = ${parts.join(" + ")}` : String(total);
+  const terms = parts.map((v, i) => (i === 0 ? String(v).replace("-", "−") : v < 0 ? `− ${-v}` : `+ ${v}`));
+  return parts.length > 1 ? `${total} = ${terms.join(" ")}` : String(total).replace("-", "−");
 }
 
 // ---------- Trading rules ----------
@@ -207,10 +208,12 @@ export type PVOp = "add" | "sub";
 /**
  * An exercise on the mat: a's blocks start on the mat, and the zone under each column holds b's blocks still to move
  * up: positive when adding, negative when taking away (a negative block cancels one positive block of its place).
- * Trading on the mat works as always.
+ * Trading on the mat works as always. `late` takes away first and borrows later (vinculum digits): a negative block
+ * with nothing to cancel goes onto the mat anyway, so 52 − 27 reads 3 tens and −5 ones until 1 ten is broken.
+ * `neg` counts those blocks per column, so the pairs they make with the borrowed blocks stay visible.
  */
-export type BlockSum = { op: PVOp; a: number; b: number; zone: MatCounts };
-export type SumVerdict = "correct" | "placeAll" | "takeExact" | "regroup" | "restart";
+export type BlockSum = { op: PVOp; a: number; b: number; zone: MatCounts; late: boolean; neg: MatCounts };
+export type SumVerdict = "correct" | "placeAll" | "takeExact" | "negative" | "regroup" | "restart";
 export const SUM_MAX = 999;
 
 /** n as one block per unit of each digit: 1234 → 1 thousand, 2 hundreds, 3 tens, 4 ones. */
@@ -229,11 +232,14 @@ export function randomSum(op: PVOp, rnd: () => number = Math.random): { a: numbe
   return { a, b };
 }
 
-export function startSum(op: PVOp, a: number, b: number): { counts: MatCounts; sum: BlockSum } {
-  return { counts: placeDigits(a), sum: { op, a, b, zone: placeDigits(b) } };
+export function startSum(op: PVOp, a: number, b: number, late = false): { counts: MatCounts; sum: BlockSum } {
+  return { counts: placeDigits(a), sum: { op, a, b, zone: placeDigits(b), late: op === "sub" && late, neg: placeDigits(0) } };
 }
 
-export type SumMove = { counts: MatCounts; zone: MatCounts; message?: "full" | "short" };
+export type SumMove = { counts: MatCounts; zone: MatCounts; neg: MatCounts; message?: "full" | "short" };
+
+/** Cancelled pairs on the mat: negative blocks that went up with nothing to cancel and met a borrowed block since. */
+export const matPairs = (counts: MatCounts, sum: BlockSum, k: MatKind) => sum.neg[k] - Math.max(0, -counts[k]);
 
 /**
  * Moves one of b's blocks from the zone up into its column. Adding puts it on the mat; taking away, it is a negative
@@ -242,23 +248,30 @@ export type SumMove = { counts: MatCounts; zone: MatCounts; message?: "full" | "
 export function sumMove(counts: MatCounts, sum: BlockSum, kind: MatKind): SumMove {
   const c = { ...counts };
   const z = { ...sum.zone };
-  if (z[kind] < 1) return { counts: c, zone: z };
-  if (sum.op === "sub" && c[kind] < 1) return { counts: c, zone: z, message: "short" };
-  if (sum.op === "add" && c[kind] >= PV_CAP[kind]) return { counts: c, zone: z, message: "full" };
+  const n = { ...sum.neg };
+  if (z[kind] < 1) return { counts: c, zone: z, neg: n };
+  if (sum.op === "sub" && c[kind] < 1 && !sum.late) return { counts: c, zone: z, neg: n, message: "short" };
+  if (sum.op === "add" && c[kind] >= PV_CAP[kind]) return { counts: c, zone: z, neg: n, message: "full" };
+  if (sum.op === "sub" && c[kind] < 1) n[kind]++; // late: nothing to cancel, so it stays on the mat below zero
   c[kind] += sum.op === "add" ? 1 : -1;
   z[kind]--;
-  return { counts: c, zone: z };
+  return { counts: c, zone: z, neg: n };
 }
 
 /** Done when every block of b has moved up (put in or cancelled) and no column holds 10 or more. */
 export function sumVerdict(counts: MatCounts, sum: BlockSum): SumVerdict {
   if (PV_KINDS.some((k) => sum.zone[k] > 0)) return sum.op === "add" ? "placeAll" : "takeExact";
+  if (PV_KINDS.some((k) => counts[k] < 0)) return "negative";
   if (PV_KINDS.some((k) => counts[k] >= 10)) return "regroup";
   return pvTotal(counts) === sumAnswer(sum) ? "correct" : "restart";
 }
 
-/** One column of the written sum: what a trade wrote above it, and its answer digit once the column is finished. */
-export type WrittenCol = { carry: number; top: number; digit: number | null };
+/**
+ * One column of the written sum: what a trade wrote above it, and its answer digit once the column is finished.
+ * Taking away late, `diff` is the column subtracted before any borrowing (a_k − b_k, a vinculum digit when negative),
+ * once all its blocks are moved.
+ */
+export type WrittenCol = { carry: number; top: number; digit: number | null; diff: number | null };
 
 /**
  * The written column method, read off the mat. The trades are not stored: column k holds
@@ -276,8 +289,9 @@ export function writtenSum(counts: MatCounts, sum: BlockSum): Record<MatKind, Wr
   for (const k of [...PV_KINDS].reverse()) {
     const moved = (b[k] - sum.zone[k]) * (sum.op === "add" ? 1 : -1);
     const outUp = (a[k] + moved + up - counts[k]) / 10;
-    done &&= sum.zone[k] === 0 && counts[k] < 10;
-    out[k] = { carry: up, top: a[k] + up - 10 * outUp, digit: done ? counts[k] : null };
+    done &&= sum.zone[k] === 0 && counts[k] >= 0 && counts[k] < 10;
+    const diff = sum.late && sum.zone[k] === 0 ? a[k] - b[k] : null;
+    out[k] = { carry: up, top: a[k] + up - 10 * outUp, digit: done ? counts[k] : null, diff };
     up = outUp;
   }
   return out;
@@ -308,17 +322,20 @@ export function renderPlaceValue(spec: PlaceValueSpec): RenderedSvg {
     parts.push(`<rect x="${x + 6}" y="${PAD + 6}" width="${COL_W - 12}" height="${HEAD - 10}" rx="6" fill="${c.fill}" opacity="0.6"/>`);
     parts.push(`<text x="${x + COL_W / 2}" y="${PAD + 24}" text-anchor="middle" font-size="15" font-weight="600" fill="${c.stroke}" ${font}>${esc(labels[i])}</text>`);
     if (k === "t")
-      for (const d of tenDividers(spec.t)) {
+      for (const d of tenDividers(Math.abs(spec.t))) {
         const lx = x + COL_PAD + d.x;
         const ly = PAD + HEAD + COL_PAD + d.y;
         parts.push(`<line x1="${lx}" y1="${ly}" x2="${lx}" y2="${ly + d.h}" stroke="${c.stroke}" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.6"/>`);
       }
-    for (const p of blockPositions(k, counts[k])) {
-      parts.push(blockSvg(k).replace("<svg ", `<svg x="${x + COL_PAD + p.x}" y="${PAD + HEAD + COL_PAD + p.y}" `));
+    const n = counts[k];
+    for (const p of blockPositions(k, Math.abs(n))) {
+      parts.push(blockSvg(k, n < 0).replace("<svg ", `<svg x="${x + COL_PAD + p.x}" y="${PAD + HEAD + COL_PAD + p.y}" `));
     }
     parts.push(
-      `<text x="${x + COL_W / 2}" y="${PAD + matH - 11}" text-anchor="middle" font-size="22" font-weight="700" fill="${counts[k] >= 10 ? "#e03131" : "#1e1e1e"}" ${font}>${counts[k]}</text>`,
+      `<text x="${x + COL_W / 2}" y="${PAD + matH - 11}" text-anchor="middle" font-size="22" font-weight="700" fill="${n >= 10 || n < 0 ? "#e03131" : "#1e1e1e"}" ${font}>${Math.abs(n)}</text>`,
     );
+    // A column below zero is written as a vinculum digit: the digit with a bar over it.
+    if (n < 0) parts.push(`<line x1="${x + COL_W / 2 - 7}" y1="${PAD + matH - 31}" x2="${x + COL_W / 2 + 7}" y2="${PAD + matH - 31}" stroke="#e03131" stroke-width="2"/>`);
   });
   if (spec.showTotal)
     parts.push(`<text x="${PAD + 4}" y="${PAD + matH + 32}" font-size="22" font-weight="700" fill="#1e1e1e" ${font}>${expanded(spec)}</text>`);

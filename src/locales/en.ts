@@ -456,6 +456,7 @@ export const en = {
   },
   pvAdd: "Add",
   pvSub: "Subtract",
+  pvLate: "Subtract, then borrow",
   pvNumbers: ["First number", "Second number"],
   pvNewNumbers: "New numbers",
   pvBadSum: "Use numbers from 0 to 999, and don't take away more than there is",
@@ -463,11 +464,13 @@ export const en = {
   pvSumHint: {
     add: "Move the second number's blocks up into their columns (drag or click them). When a column has 10 or more, trade 10 for 1 of the next column. Then press Check.",
     sub: "Take away with negative blocks: the second number waits in the strip as red −blocks. Click or drag each one up to its column: a block from the column comes down onto it, and the pair stays in the strip, crossed out, because +1 and −1 make 0. If a column runs short, break 1 block from the column on its left into 10 (1→10). Then press Check.",
+    late: "Subtract first, borrow later (vinculum): click or drag every red block up to its column. Where the column has no block left to cancel, the red block stays in the column and the column goes below zero: 2 − 7 leaves 5̄ (−5). Then break 1 block from the column on its left into 10 (1→10): its blocks cancel the red ones. Then press Check.",
   },
   pvSumVerdict: {
     correct: "Correct! 🎉",
     placeAll: "Put all of the second number's blocks in first",
     takeExact: "Cancel every negative block first",
+    negative: "A column is below zero — break 1 from the column on its left (1→10)",
     regroup: "A column has 10 or more — trade 10 for 1",
     restart: "The blocks no longer match the sum — press 🎲 for a new one",
   },

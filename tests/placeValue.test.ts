@@ -13,6 +13,7 @@ import {
   COL_W,
   expanded,
   matCounts,
+  matPairs,
   type MatCounts,
   type MatKind,
   placeDigits,
@@ -150,7 +151,7 @@ test("a negative block cancels one positive block of its place, and needs one th
   const r = sumMove(counts, sum, "o");
   assert.deepEqual([r.counts.o, r.zone.o], [4, 0]);
   assert.equal(sumMove({ th: 0, h: 0, t: 8, o: 0 }, sum, "o").message, "short");
-  assert.deepEqual(sumMove(r.counts, { ...sum, zone: r.zone }, "o"), { counts: r.counts, zone: r.zone }); // none left
+  assert.deepEqual(sumMove(r.counts, { ...sum, zone: r.zone }, "o"), { counts: r.counts, zone: r.zone, neg: sum.neg }); // none left
   const add = startSum("add", 12, 30);
   assert.equal(sumMove({ th: 0, h: 0, t: PV_CAP.t, o: 0 }, add.sum, "t").message, "full");
 });
@@ -186,4 +187,52 @@ test("the written sum reads carries, borrows and finished digits off the mat", (
   assert.deepEqual([broken.t.top, broken.o.top, broken.h.top], [6, 10, 3]);
   const taken = writtenSum({ th: 0, h: 1, t: 3, o: 6 }, { ...sub.sum, zone: placeDigits(0) });
   assert.deepEqual(PV_KINDS.map((k) => taken[k].digit), [0, 1, 3, 6]);
+});
+
+/** Subtract, then borrow: every negative block goes up first, columns may go below zero, then borrow from the left. */
+function solveLate(a: number, b: number): { counts: MatCounts; sum: BlockSum } {
+  let { counts, sum } = startSum("sub", a, b, true);
+  for (const k of PV_KINDS)
+    while (sum.zone[k] > 0) {
+      const r = sumMove(counts, sum, k);
+      assert.equal(r.message, undefined);
+      counts = r.counts;
+      sum = { ...sum, zone: r.zone, neg: r.neg };
+    }
+  // Fix from the ones up, borrowing from further left when the next column has nothing to give (1000 − 1).
+  const borrow = (i: number): void => {
+    if (counts[PV_KINDS[i - 1]] < 1) borrow(i - 1);
+    counts = breakDown(counts, PV_KINDS[i - 1]).counts;
+  };
+  for (let i = PV_KINDS.length - 1; i > 0; i--) while (counts[PV_KINDS[i]] < 0) borrow(i);
+  return { counts, sum };
+}
+
+test("subtract, then borrow: columns go below zero first, borrowing fixes them, the answer is the same", () => {
+  // 52 − 27: 3 tens and 5̄ ones before any borrowing; breaking a ten leaves 2 tens, 5 ones and 5 cancelled pairs.
+  let { counts, sum } = startSum("sub", 52, 27, true);
+  for (const k of ["t", "o", "o", "o", "o", "o", "o", "o", "t"] as const) {
+    const r = sumMove(counts, sum, k);
+    counts = r.counts;
+    sum = { ...sum, zone: r.zone, neg: r.neg };
+  }
+  assert.deepEqual([counts.t, counts.o, sum.neg.o], [3, -5, 5]);
+  assert.equal(sumVerdict(counts, sum), "negative");
+  assert.equal(expanded(counts), "25 = 30 − 5");
+  const w = writtenSum(counts, sum);
+  assert.deepEqual([w.t.diff, w.o.diff, w.o.digit], [3, -5, null]);
+  const fixed = breakDown(counts, "t").counts;
+  assert.deepEqual([fixed.t, fixed.o, matPairs(fixed, sum, "o")], [2, 5, 5]);
+  assert.equal(sumVerdict(fixed, sum), "correct");
+  // The same sum taken away the usual way never goes below zero.
+  assert.deepEqual(startSum("sub", 52, 27).sum.late, false);
+
+  for (let a = 0; a <= 999; a += 7)
+    for (let b = 0; b <= a; b += 13) {
+      const late = solveLate(a, b);
+      assert.equal(sumVerdict(late.counts, late.sum), "correct", `${a} − ${b}`);
+      assert.deepEqual(late.counts, placeDigits(a - b));
+    }
+  // A column below zero draws as red blocks without breaking the picture.
+  assert.ok(renderPlaceValue({ type: "placeValue", th: 0, h: 0, t: 3, o: -5, showTotal: true }).svg.includes("#e03131"));
 });
