@@ -844,7 +844,7 @@ export const LIVE_SIZES: Record<LiveKind, [number, number]> = {
   growing: [600, 660],
   numberShapes: [640, 740],
   algebraTiles: [680, 640],
-  baseTen: [830, 660],
+  baseTen: [830, 770],
   cubes: [720, 700],
   rekenrek: [660, 590],
   rods: [720, 520],

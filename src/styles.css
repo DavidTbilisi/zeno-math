@@ -371,6 +371,17 @@ input.invalid { border-color: var(--danger); }
 .pv-tray { display: flex; flex-direction: column; gap: 6px; }
 .pv-sum { font-size: 18px; }
 .pv-num { width: 72px; font-size: 18px; font-weight: 600; text-align: center; }
+/* The written sum, one column under each place of the mat. */
+.pv-written { display: grid; align-self: center; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pv-w-col { display: grid; grid-template-rows: 18px 28px 28px 32px; }
+.pv-w-col > span { display: flex; align-items: center; justify-content: center; }
+.pv-w-answer { border-top: 2px solid #1e1e1e; }
+.pv-w-mark { font-size: 14px; color: var(--danger); }
+.pv-w-struck { text-decoration: line-through; text-decoration-color: var(--danger); opacity: 0.6; }
+.pv-th .pv-w-answer { color: #6741d9; }
+.pv-h .pv-w-answer { color: #1971c2; }
+.pv-t .pv-w-answer { color: #2f9e44; }
+.pv-o .pv-w-answer { color: #e8590c; }
 .pv-zone { border-top: 1.5px dashed #adb5bd; background: #f8f9fa; transition: background 0.15s; }
 .pv-zone.over { background: #e7f5ff; }
 .pv-zone-head { display: flex; align-items: flex-start; gap: 6px; height: 34px; padding: 4px 8px 0; font-size: 12px; }

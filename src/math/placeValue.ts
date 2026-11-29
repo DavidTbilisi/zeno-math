@@ -264,6 +264,32 @@ export function sumVerdict(counts: MatCounts, sum: BlockSum): SumVerdict {
   return pvTotal(counts) === sumAnswer(sum) ? "correct" : "restart";
 }
 
+/** One column of the written sum: what a trade wrote above it, and its answer digit once the column is finished. */
+export type WrittenCol = { carry: number; top: number; digit: number | null };
+
+/**
+ * The written column method, read off the mat. The trades are not stored: column k holds
+ * a_k ± (b's blocks moved so far) + (net trades up from the column on its right) − 10 · (net trades up out of it),
+ * so the net trade over each boundary follows from the counts, ones first. Adding writes a carry over the column it
+ * reaches; taking away writes the regrouped top digit (`top` ≠ a's digit). A column's digit shows once its blocks are
+ * all moved, it holds under 10, and every column to its right is finished too.
+ */
+export function writtenSum(counts: MatCounts, sum: BlockSum): Record<MatKind, WrittenCol> {
+  const a = placeDigits(sum.a);
+  const b = placeDigits(sum.b);
+  const out = {} as Record<MatKind, WrittenCol>;
+  let up = 0; // net trades into this column from the one on its right
+  let done = true;
+  for (const k of [...PV_KINDS].reverse()) {
+    const moved = sum.op === "add" ? b[k] - sum.zone[k] : -sum.zone[k];
+    const outUp = (a[k] + moved + up - counts[k]) / 10;
+    done &&= (sum.op === "add" ? sum.zone[k] === 0 : sum.zone[k] === b[k]) && counts[k] < 10;
+    out[k] = { carry: up, top: a[k] + up - 10 * outUp, digit: done ? counts[k] : null };
+    up = outUp;
+  }
+  return out;
+}
+
 // ---------- Board image ----------
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

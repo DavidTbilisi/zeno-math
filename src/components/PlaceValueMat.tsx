@@ -30,6 +30,7 @@ import {
   sumVerdict,
   tenDividers,
   validSum,
+  writtenSum,
   type BlockSum,
   type DropResult,
   type MatCounts,
@@ -70,6 +71,35 @@ function Blocks({ kind, n, onPointerDown }: { kind: MatKind; n: number; onPointe
         </span>
       ))}
     </>
+  );
+}
+
+/**
+ * The written column method under the mat, one column under each place: carries (adding) or the regrouped top digit
+ * (taking away) appear as blocks are traded, and each answer digit once its column is finished.
+ */
+function Written({ sum, counts }: { sum: BlockSum; counts: MatCounts }) {
+  const w = writtenSum(counts, sum);
+  const a = placeDigits(sum.a);
+  const b = placeDigits(sum.b);
+  // No leading zeros: a place shows once the number reaches it (ones always).
+  const has = (n: number, k: MatKind) => k === "o" || n >= PV_VALUE[k];
+  const op = sum.op === "add" ? "+" : "−"; // left of b's first digit
+  const leadingZero = (i: number) => PV_KINDS.slice(0, i + 1).every((k) => w[k].digit === 0) && PV_KINDS[i] !== "o";
+  return (
+    <div className="pv-written" style={{ gridTemplateColumns: `repeat(${PV_KINDS.length}, ${COL_W}px)` }}>
+      {PV_KINDS.map((k, i) => {
+        const struck = sum.op === "sub" && w[k].top !== a[k];
+        return (
+          <div key={k} className={`pv-w-col pv-${k}`}>
+            <span className="pv-w-mark">{sum.op === "add" ? (w[k].carry > 0 ? w[k].carry : "") : struck ? w[k].top : ""}</span>
+            <span className={struck ? "pv-w-struck" : undefined}>{has(sum.a, k) ? a[k] : ""}</span>
+            <span>{has(sum.b, k) ? b[k] : PV_KINDS[i + 1] && has(sum.b, PV_KINDS[i + 1]) ? op : ""}</span>
+            <span className="pv-w-answer">{w[k].digit === null || leadingZero(i) ? "" : w[k].digit}</span>
+          </div>
+        );
+      })}
+    </div>
   );
 }
 
@@ -299,6 +329,8 @@ export function PlaceValueMat({ spec, onChange }: { spec: PlaceValueSpec; onChan
           );
         })}
       </div>
+
+      {sum && <Written sum={sum} counts={counts} />}
 
       {!sum && (
         <div className="pv-tray">

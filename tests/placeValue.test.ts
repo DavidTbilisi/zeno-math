@@ -28,6 +28,7 @@ import {
   sumVerdict,
   tenDividers,
   validSum,
+  writtenSum,
 } from "../src/math/placeValue.ts";
 
 test("regrouping and breaking down between every pair of neighbours keeps the total", () => {
@@ -166,4 +167,24 @@ test("random exercises are valid two- and three-digit sums", () => {
   assert.equal(validSum("sub", 5, 6), false);
   assert.equal(validSum("add", 1000, 1), false);
   assert.equal(validSum("add", 2.5, 1), false);
+});
+
+test("the written sum reads carries, borrows and finished digits off the mat", () => {
+  // 467 + 620: all blocks in, 10 hundreds traded for a thousand → carry 1 over thousands, answer 1087.
+  const add = startSum("add", 467, 620);
+  const sum = { ...add.sum, zone: { th: 0, h: 0, t: 0, o: 0 } };
+  const before = writtenSum({ th: 0, h: 10, t: 8, o: 7 }, sum);
+  assert.deepEqual([before.o.digit, before.t.digit, before.h.digit, before.th.carry], [7, 8, null, 0]);
+  const after = writtenSum({ th: 1, h: 0, t: 8, o: 7 }, sum);
+  assert.deepEqual(PV_KINDS.map((k) => after[k].digit), [1, 0, 8, 7]);
+  assert.equal(after.th.carry, 1);
+  // A column still waiting for b's blocks leaves it and every column left of it blank.
+  assert.deepEqual(PV_KINDS.map((k) => writtenSum(add.counts, add.sum)[k].digit), [null, null, null, 7]);
+
+  // 370 − 234: a ten broken into ones → tens top 7 becomes 6, ones top 0 becomes 10.
+  const sub = startSum("sub", 370, 234);
+  const broken = writtenSum(breakDown(sub.counts, "t").counts, sub.sum);
+  assert.deepEqual([broken.t.top, broken.o.top, broken.h.top], [6, 10, 3]);
+  const taken = writtenSum({ th: 0, h: 1, t: 3, o: 6 }, { ...sub.sum, zone: placeDigits(234) });
+  assert.deepEqual(PV_KINDS.map((k) => taken[k].digit), [0, 1, 3, 6]);
 });
