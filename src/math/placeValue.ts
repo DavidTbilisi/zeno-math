@@ -26,6 +26,9 @@ export const PV_COLORS: Record<MatKind, { fill: string; stroke: string }> = {
   o: { fill: "#ffd8a8", stroke: "#e8590c" },
 };
 
+/** Negative blocks (taking away): red, whatever their place, so a +1 and a −1 read as a pair that makes 0. */
+export const PV_NEG = { fill: "#ffc9c9", stroke: "#e03131" };
+
 // ---------- Blocks ----------
 
 export const BLOCK: Record<MatKind, { w: number; h: number }> = {
@@ -38,9 +41,8 @@ export const BLOCK: Record<MatKind, { w: number; h: number }> = {
 const r2 = (v: number) => Math.round(v * 100) / 100;
 
 /** The thousand cube: a 10 × 10 front face, with top and side faces shaded and ruled into tenths along the edges. */
-function cubeSvg(): string {
+function cubeSvg(c: { fill: string; stroke: string }): string {
   const { w } = BLOCK.th;
-  const c = PV_COLORS.th;
   const o = 0.75;
   const d = 12; // depth offset of the back faces
   const f = w - d - 2 * o; // front face side
@@ -67,11 +69,11 @@ function cubeSvg(): string {
   );
 }
 
-/** Standalone SVG for one block (also used inline by the interactive mat). */
-export function blockSvg(kind: MatKind): string {
-  if (kind === "th") return cubeSvg();
+/** Standalone SVG for one block (also used inline by the interactive mat); `neg` draws the negative block. */
+export function blockSvg(kind: MatKind, neg = false): string {
+  const c = neg ? PV_NEG : PV_COLORS[kind];
+  if (kind === "th") return cubeSvg(c);
   const { w, h } = BLOCK[kind];
-  const c = PV_COLORS[kind];
   const lines: string[] = [];
   if (kind === "h") for (let i = 1; i < 10; i++) lines.push(`M${i * 5},0V50M0,${i * 5}H50`);
   if (kind === "t") for (let i = 1; i < 10; i++) lines.push(`M0,${i * 8}H8`);
@@ -203,14 +205,13 @@ export function regroup(counts: MatCounts, kind: MatKind): DropResult {
 
 export type PVOp = "add" | "sub";
 /**
- * An exercise on the mat: a's blocks start on the mat, and the zone under each column holds b's blocks still to put
- * in (adding) or the blocks taken away so far (subtracting). Trading on the mat works as always.
+ * An exercise on the mat: a's blocks start on the mat, and the zone under each column holds b's blocks still to move
+ * up: positive when adding, negative when taking away (a negative block cancels one positive block of its place).
+ * Trading on the mat works as always.
  */
 export type BlockSum = { op: PVOp; a: number; b: number; zone: MatCounts };
 export type SumVerdict = "correct" | "placeAll" | "takeExact" | "regroup" | "restart";
 export const SUM_MAX = 999;
-
-const NONE: MatCounts = { th: 0, h: 0, t: 0, o: 0 };
 
 /** n as one block per unit of each digit: 1234 → 1 thousand, 2 hundreds, 3 tens, 4 ones. */
 export const placeDigits = (n: number): MatCounts => ({ th: Math.floor(n / 1000) % 10, h: Math.floor(n / 100) % 10, t: Math.floor(n / 10) % 10, o: n % 10 });
@@ -229,37 +230,29 @@ export function randomSum(op: PVOp, rnd: () => number = Math.random): { a: numbe
 }
 
 export function startSum(op: PVOp, a: number, b: number): { counts: MatCounts; sum: BlockSum } {
-  return { counts: placeDigits(a), sum: { op, a, b, zone: op === "add" ? placeDigits(b) : { ...NONE } } };
+  return { counts: placeDigits(a), sum: { op, a, b, zone: placeDigits(b) } };
 }
 
-export type SumMove = { counts: MatCounts; zone: MatCounts; message?: "full" | "enough" };
+export type SumMove = { counts: MatCounts; zone: MatCounts; message?: "full" | "short" };
 
 /**
- * Moves one block between a column and its zone. Adding only moves zone → mat. Taking away moves mat → zone, never
- * more than b has in that place, and a block taken by mistake can go back.
+ * Moves one of b's blocks from the zone up into its column. Adding puts it on the mat; taking away, it is a negative
+ * block and cancels one positive block there (+1 and −1 make 0), so a column with none left has to break 1 from the left.
  */
-export function sumMove(counts: MatCounts, sum: BlockSum, kind: MatKind, toZone: boolean): SumMove {
+export function sumMove(counts: MatCounts, sum: BlockSum, kind: MatKind): SumMove {
   const c = { ...counts };
   const z = { ...sum.zone };
-  if (toZone) {
-    if (sum.op === "add" || c[kind] < 1) return { counts: c, zone: z };
-    if (z[kind] >= placeDigits(sum.b)[kind]) return { counts: c, zone: z, message: "enough" };
-    c[kind]--;
-    z[kind]++;
-  } else {
-    if (z[kind] < 1) return { counts: c, zone: z };
-    if (c[kind] >= PV_CAP[kind]) return { counts: c, zone: z, message: "full" };
-    z[kind]--;
-    c[kind]++;
-  }
+  if (z[kind] < 1) return { counts: c, zone: z };
+  if (sum.op === "sub" && c[kind] < 1) return { counts: c, zone: z, message: "short" };
+  if (sum.op === "add" && c[kind] >= PV_CAP[kind]) return { counts: c, zone: z, message: "full" };
+  c[kind] += sum.op === "add" ? 1 : -1;
+  z[kind]--;
   return { counts: c, zone: z };
 }
 
-/** Done when every block of b is in (or exactly b is taken away) and no column holds 10 or more. */
+/** Done when every block of b has moved up (put in or cancelled) and no column holds 10 or more. */
 export function sumVerdict(counts: MatCounts, sum: BlockSum): SumVerdict {
-  const target = placeDigits(sum.b);
-  if (sum.op === "add" && PV_KINDS.some((k) => sum.zone[k] > 0)) return "placeAll";
-  if (sum.op === "sub" && PV_KINDS.some((k) => sum.zone[k] !== target[k])) return "takeExact";
+  if (PV_KINDS.some((k) => sum.zone[k] > 0)) return sum.op === "add" ? "placeAll" : "takeExact";
   if (PV_KINDS.some((k) => counts[k] >= 10)) return "regroup";
   return pvTotal(counts) === sumAnswer(sum) ? "correct" : "restart";
 }
@@ -281,9 +274,9 @@ export function writtenSum(counts: MatCounts, sum: BlockSum): Record<MatKind, Wr
   let up = 0; // net trades into this column from the one on its right
   let done = true;
   for (const k of [...PV_KINDS].reverse()) {
-    const moved = sum.op === "add" ? b[k] - sum.zone[k] : -sum.zone[k];
+    const moved = (b[k] - sum.zone[k]) * (sum.op === "add" ? 1 : -1);
     const outUp = (a[k] + moved + up - counts[k]) / 10;
-    done &&= (sum.op === "add" ? sum.zone[k] === 0 : sum.zone[k] === b[k]) && counts[k] < 10;
+    done &&= sum.zone[k] === 0 && counts[k] < 10;
     out[k] = { carry: up, top: a[k] + up - 10 * outUp, digit: done ? counts[k] : null };
     up = outUp;
   }

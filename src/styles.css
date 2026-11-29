@@ -389,7 +389,13 @@ input.invalid { border-color: var(--danger); }
 .pv-zone-tag.done { color: var(--ok); }
 .pv-zone-short { color: var(--danger); font-weight: 600; line-height: 1.2; }
 .pv-zone-body { position: relative; }
-.pv-zone.sub .pv-placed { opacity: 0.4; filter: grayscale(0.6); }
+/* Taking away: a red negative block slides onto a positive one of its place, and the pair (+1 −1 = 0) vanishes. */
+.pv-zone.sub .pv-zone-tag { color: var(--danger); }
+.pv-pop { position: absolute; pointer-events: none; z-index: 2; animation: pv-pop-out 1s ease-in forwards; }
+.pv-pop > .pv-block { position: absolute; inset: 0; display: block; }
+.pv-pop > .pv-block + .pv-block { animation: pv-pop-in 0.35s ease-out; }
+@keyframes pv-pop-in { from { transform: translateY(60px); opacity: 0.4; } }
+@keyframes pv-pop-out { 0%, 45% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(0.2) rotate(20deg); } }
 .pv-sources { display: flex; gap: 12px; align-items: flex-end; }
 .pv-source {
   display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 12px;

@@ -45,7 +45,7 @@ type Drag = { kind: MatKind; from: "tray" | "mat" | "zone"; x: number; y: number
 type Challenge = { target: number; verdict: null | "correct" | "tooMany" | "notEnough" };
 type Sum = BlockSum & { verdict: SumVerdict | null };
 
-const Block = ({ kind }: { kind: MatKind }) => <span className="pv-block" dangerouslySetInnerHTML={{ __html: blockSvg(kind) }} />;
+const Block = ({ kind, neg }: { kind: MatKind; neg?: boolean }) => <span className="pv-block" dangerouslySetInnerHTML={{ __html: blockSvg(kind, neg) }} />;
 
 const within = (el: HTMLElement | null, x: number, y: number) => {
   const r = el?.getBoundingClientRect();
@@ -53,7 +53,7 @@ const within = (el: HTMLElement | null, x: number, y: number) => {
 };
 
 /** Blocks laid out in a column's body or zone, with the dividers between fives of ten-rods. */
-function Blocks({ kind, n, onPointerDown }: { kind: MatKind; n: number; onPointerDown: (e: React.PointerEvent) => void }) {
+function Blocks({ kind, n, neg, onPointerDown }: { kind: MatKind; n: number; neg?: boolean; onPointerDown: (e: React.PointerEvent) => void }) {
   return (
     <>
       {kind === "t" &&
@@ -67,7 +67,7 @@ function Blocks({ kind, n, onPointerDown }: { kind: MatKind; n: number; onPointe
           style={{ left: COL_PAD + p.x, top: COL_PAD + p.y, width: BLOCK[kind].w, height: BLOCK[kind].h }}
           onPointerDown={onPointerDown}
         >
-          <Block kind={kind} />
+          <Block kind={kind} neg={neg} />
         </span>
       ))}
     </>
@@ -111,6 +111,7 @@ export function PlaceValueMat({ spec, onChange }: { spec: PlaceValueSpec; onChan
   const [challenge, setChallenge] = useState<Challenge | null>(null);
   const [sum, setSum] = useState<Sum | null>(null);
   const [draft, setDraft] = useState({ a: "", b: "" });
+  const [pops, setPops] = useState<{ id: number; kind: MatKind; at: { x: number; y: number } }[]>([]); // +1 −1 = 0 flashes
   const cols = useRef<Record<MatKind, HTMLDivElement | null>>({ th: null, h: null, t: null, o: null });
   const zones = useRef<Record<MatKind, HTMLDivElement | null>>({ th: null, h: null, t: null, o: null });
   const latest = useRef({ spec, onChange, sum });
@@ -118,7 +119,7 @@ export function PlaceValueMat({ spec, onChange }: { spec: PlaceValueSpec; onChan
 
   const labels: Record<MatKind, string> = { th: t.thousands, h: t.hundreds, t: t.tens, o: t.ones };
   const counts = matCounts(spec);
-  const messages = { wrong: t.pvWrong, need10: t.pvNeed10, full: t.pvFull, enough: t.pvEnough };
+  const messages = { wrong: t.pvWrong, need10: t.pvNeed10, full: t.pvFull, short: t.pvShort };
 
   const setCounts = (c: MatCounts) => {
     const { spec: s, onChange: set } = latest.current;
@@ -137,6 +138,9 @@ export function PlaceValueMat({ spec, onChange }: { spec: PlaceValueSpec; onChan
   const commitSum = (r: SumMove) => {
     const s = latest.current.sum;
     if (!s) return;
+    const before = matCounts(latest.current.spec);
+    const k = PV_KINDS.find((q) => r.counts[q] < before[q]); // taking away: a negative block cancelled a positive one here
+    if (k) setPops((p) => [...p, { id: Date.now() + Math.random(), kind: k, at: blockPositions(k, before[k])[before[k] - 1] }]);
     const next = { ...s, zone: r.zone, verdict: null };
     latest.current.sum = next;
     setSum(next);
@@ -175,21 +179,17 @@ export function PlaceValueMat({ spec, onChange }: { spec: PlaceValueSpec; onChan
       const counts = matCounts(latest.current.spec);
       const s = latest.current.sum;
       if (!(d.moved || Math.hypot(ev.clientX - d.sx, ev.clientY - d.sy) > 4)) {
-        // A click on a tray block adds one to its column; during a sum, a click moves a block between mat and zone.
+        // A click on a tray block adds one to its column; during a sum, a click moves a zone block up into its column.
         if (d.from === "tray") commit(applyDrop(counts, d.kind, "tray", d.kind));
-        else if (s && d.from === "zone") commitSum(sumMove(counts, s, d.kind, false));
-        else if (s?.op === "sub") commitSum(sumMove(counts, s, d.kind, true));
+        else if (s && d.from === "zone") commitSum(sumMove(counts, s, d.kind));
         return;
       }
       if (!s) return commit(applyDrop(counts, d.kind, d.from === "zone" ? "mat" : d.from, columnAt(ev.clientX, ev.clientY)));
       const z = zoneAt(ev.clientX, ev.clientY);
       const c = z ? null : columnAt(ev.clientX, ev.clientY);
       if (d.from === "zone") {
-        if (c === d.kind) commitSum(sumMove(counts, s, d.kind, false));
+        if (c === d.kind) commitSum(sumMove(counts, s, d.kind));
         else if (c || (z && z !== d.kind)) setMessage(t.pvWrong);
-      } else if (z) {
-        if (z === d.kind) commitSum(sumMove(counts, s, d.kind, true));
-        else setMessage(t.pvWrong);
       } else if (c) commit(applyDrop(counts, d.kind, "mat", c)); // trades still work; nothing leaves the mat mid-sum
     };
     window.addEventListener("pointermove", move);
@@ -281,7 +281,7 @@ export function PlaceValueMat({ spec, onChange }: { spec: PlaceValueSpec; onChan
           const lower = PV_KINDS[PV_KINDS.indexOf(k) + 1];
           const higher = PV_KINDS[PV_KINDS.indexOf(k) - 1];
           const over = (zone: boolean) => drag?.moved && hover?.kind === k && hover.zone === zone;
-          const short = sum?.op === "sub" && target && target[k] - sum.zone[k] > counts[k];
+          const short = sum?.op === "sub" && sum.zone[k] > counts[k];
           return (
             <div
               key={k}
@@ -292,6 +292,19 @@ export function PlaceValueMat({ spec, onChange }: { spec: PlaceValueSpec; onChan
               <div className="pv-head">{labels[k]}</div>
               <div className="pv-body" style={{ padding: COL_PAD }}>
                 <Blocks kind={k} n={shown(k)} onPointerDown={start(k, "mat")} />
+                {pops
+                  .filter((p) => p.kind === k)
+                  .map((p) => (
+                    <span
+                      key={p.id}
+                      className="pv-pop"
+                      style={{ left: COL_PAD + p.at.x, top: COL_PAD + p.at.y, width: BLOCK[k].w, height: BLOCK[k].h }}
+                      onAnimationEnd={(e) => e.target === e.currentTarget && setPops((all) => all.filter((q) => q.id !== p.id))}
+                    >
+                      <Block kind={k} />
+                      <Block kind={k} neg />
+                    </span>
+                  ))}
               </div>
               <div className="pv-foot">
                 <span className={`pv-digit${!hideDigits && counts[k] >= 10 ? " over10" : ""}`}>{hideDigits ? "?" : counts[k]}</span>
@@ -315,13 +328,10 @@ export function PlaceValueMat({ spec, onChange }: { spec: PlaceValueSpec; onChan
                 >
                   <div className="pv-zone-head">
                     {short && <span className="pv-zone-short">{t.pvShort}</span>}
-                    {sum.op === "add" && sum.zone[k] > 0 && <span className="pv-zone-tag">+{sum.zone[k]}</span>}
-                    {sum.op === "sub" && target[k] > 0 && (
-                      <span className={`pv-zone-tag${sum.zone[k] === target[k] ? " done" : ""}`}>−{sum.zone[k]}/{target[k]}</span>
-                    )}
+                    {sum.zone[k] > 0 && <span className="pv-zone-tag">{sum.op === "add" ? "+" : "−"}{sum.zone[k]}</span>}
                   </div>
                   <div className="pv-zone-body" style={{ height: zoneH }}>
-                    <Blocks kind={k} n={zoneShown(k)} onPointerDown={start(k, "zone")} />
+                    <Blocks kind={k} n={zoneShown(k)} neg={sum.op === "sub"} onPointerDown={start(k, "zone")} />
                   </div>
                 </div>
               )}
@@ -366,7 +376,7 @@ export function PlaceValueMat({ spec, onChange }: { spec: PlaceValueSpec; onChan
       {drag?.moved &&
         createPortal(
           <span className="pv-ghost" style={{ left: drag.x - BLOCK[drag.kind].w / 2, top: drag.y - BLOCK[drag.kind].h / 2 }}>
-            <Block kind={drag.kind} />
+            <Block kind={drag.kind} neg={sum?.op === "sub" && drag.from === "zone"} />
           </span>,
           document.body,
         )}
