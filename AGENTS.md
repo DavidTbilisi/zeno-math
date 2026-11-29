@@ -8,6 +8,7 @@ of `docs/development.md` for what each file does. This file is the short list of
 
 ```bash
 npm run dev            # web on :5173 (Vite), API on :8787 (node --watch server/index.ts)
+npm run check          # the local check in one go: typecheck, lint on changed files, tests touching the change
 npm run typecheck      # tsc over src AND tests (plain `npx tsc -p .` skips the tests)
 npm run lint
 npm run test:changed   # only the test files that import something changed since main
@@ -16,8 +17,8 @@ npm run snapshot       # every skill's questions against the fixture; `-- --writ
 npm run build && npm run e2e   # Playwright against the built app; build first or e2e tests the old bundle
 ```
 
-Locally run typecheck, lint and the tests you touched; CI (`check`, `docker`, `e2e`) runs the full suite. The whole
-e2e suite takes over 30 minutes, so run single specs: `npx playwright test e2e/<name>.spec.ts`.
+Locally `npm run check` is enough (typecheck, lint and the tests you touched); CI (`check`, `docker`, `e2e`) runs
+the full suite. The whole e2e suite takes over 30 minutes, so run single specs: `npx playwright test e2e/<name>.spec.ts`.
 
 ## Recipes
 
@@ -35,6 +36,14 @@ e2e suite takes over 30 minutes, so run single specs: `npx playwright test e2e/<
 - **Text**: every string lives in `src/locales/en.ts`, `ka.ts` and `ru.ts`; a test fails if their keys differ.
 - **Server code** imports only from `src/model` (and import-free `src/math` files) with explicit `.ts` extensions,
   or the docker build fails.
+
+## Seeing it run
+
+- On a board in a dev build, `window.__zeno` skips the clicking: `__zeno.insert("baseTen")` puts a piece in the view
+  and returns its id, `__zeno.pieces()` lists `{ id, kind, state }`, `__zeno.setState(id, state)` sets one (saved and
+  undoable like a user's change). Production builds don't have it.
+- `.mcp.json` declares the Playwright MCP server, so an MCP-capable agent can open http://localhost:5173 and drive it.
+- `.claude/settings.json` pre-allows the read-only and check commands above for Claude Code.
 
 ## Things that bite
 
