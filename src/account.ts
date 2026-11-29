@@ -118,6 +118,11 @@ function left() {
  */
 const GOOGLE_KEY = "zeno.google.v1";
 function takeGoogle(): { mine: boolean; hash: string } | null {
+  // Only a landing the server marked (?google) is a return from Google: a trip left by pressing Back there stays unread.
+  const url = new URL(location.href);
+  if (!url.searchParams.has("google")) return null;
+  url.searchParams.delete("google");
+  history.replaceState(history.state, "", url);
   try {
     const trip = JSON.parse(sessionStorage.getItem(GOOGLE_KEY) ?? "null") as { mine: boolean; hash: string } | null;
     sessionStorage.removeItem(GOOGLE_KEY);
@@ -166,7 +171,8 @@ export const account = {
     try {
       sessionStorage.setItem(GOOGLE_KEY, JSON.stringify({ mine, hash: location.hash }));
     } catch {
-      // private mode: back from Google, the browser's practice is taken as the account's
+      // No storage, so no trip: back from Google the browser's practice is merged in, unless it goes now.
+      if (!mine) clearProgress();
     }
     location.assign("/api/account/google");
   },

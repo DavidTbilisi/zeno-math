@@ -611,7 +611,7 @@ test("signing in with Google: a confirmed address signs in to its account or mak
       const sent = state ?? to.searchParams.get("state")!;
       const back = await fetch(`${base}/api/account/google?code=${code}&state=${sent}`, { redirect: "manual", headers: { Cookie: kept } });
       assert.equal(back.status, 302);
-      assert.equal(back.headers.get("location"), "/#/account");
+      assert.equal(back.headers.get("location"), "/?google#/account");
       return back.headers.getSetCookie().find((c) => c.startsWith("zeno_session=") && !/Max-Age=0/.test(c))?.split(";")[0] ?? null;
     };
     const me = async (cookie: string | null) => (await (await fetch(`${base}/api/account`, { headers: cookie ? { Cookie: cookie } : {} })).json()) as { account: { email: string; name: string; verified: boolean } | null; google: boolean };
@@ -632,9 +632,9 @@ test("signing in with Google: a confirmed address signs in to its account or mak
 
     // Someone made an account with this address and never confirmed it: Google's sign-in takes it from them.
     const squatter = device(base);
-    assert.equal((await squatter.call("POST", "/api/account", { email: "pre@example.com", name: "Squatter", password: "long enough" })).status, 201);
+    assert.equal((await squatter.call("POST", "/api/account", { email: "pre@example.com", name: "Squatter", password: "long enough", teach: true })).status, 201);
     const owner = await trip("pre");
-    assert.deepEqual((await me(owner)).account, { email: "pre@example.com", name: "Squatter", verified: true, role: "student", wantsTeach: false });
+    assert.deepEqual((await me(owner)).account, { email: "pre@example.com", name: "Pre", verified: true, role: "student", wantsTeach: false }, "Google's name, no ask to teach");
     assert.equal(await squatter.me(), null, "the squatter's session is gone");
     assert.equal((await device(base).call("POST", "/api/account/session", { email: "pre@example.com", password: "long enough" })).status, 401, "and so is their password");
 
