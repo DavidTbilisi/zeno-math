@@ -460,15 +460,14 @@ export const en = {
   pvNewNumbers: "New numbers",
   pvBadSum: "Use numbers from 0 to 999, and don't take away more than there is",
   pvShort: "Not enough — break 1 from the left (1→10)",
-  pvEnough: "That's all of this place to take away",
   pvSumHint: {
     add: "Move the second number's blocks up into their columns (drag or click them). When a column has 10 or more, trade 10 for 1 of the next column. Then press Check.",
-    sub: "Take away the second number: drag blocks from each column down into the strip below it (or click them). If a column runs short, break 1 block from the column on its left into 10 (1→10). Then press Check.",
+    sub: "Take away with negative blocks: the second number waits in the strip as red −blocks. Click or drag each one up to its column: a block from the column comes down onto it, and the pair stays in the strip, crossed out, because +1 and −1 make 0. If a column runs short, break 1 block from the column on its left into 10 (1→10). Then press Check.",
   },
   pvSumVerdict: {
     correct: "Correct! 🎉",
     placeAll: "Put all of the second number's blocks in first",
-    takeExact: "Take away exactly the second number in each column",
+    takeExact: "Cancel every negative block first",
     regroup: "A column has 10 or more — trade 10 for 1",
     restart: "The blocks no longer match the sum — press 🎲 for a new one",
   },

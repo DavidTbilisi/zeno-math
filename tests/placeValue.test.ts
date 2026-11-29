@@ -28,6 +28,7 @@ import {
   sumVerdict,
   tenDividers,
   validSum,
+  writtenSum,
 } from "../src/math/placeValue.ts";
 
 test("regrouping and breaking down between every pair of neighbours keeps the total", () => {
@@ -81,12 +82,12 @@ test("ten-rods split into fives, with a divider only in rows that reach a sixth 
   assert.ok(d.x > pos[4].x + BLOCK.t.w && d.x < pos[5].x, "divider is not in the gap");
 });
 
-/** A pupil working from the ones up: puts b's blocks in (or takes them away, breaking from the left when short) and
+/** A pupil working from the ones up: puts b's blocks in (or cancels them, breaking from the left when short) and
  * trades 10 for 1 whenever a column reaches ten. Returns the mat and the exercise when they press Check. */
 function solve(op: "add" | "sub", a: number, b: number): { counts: MatCounts; sum: BlockSum } {
   let { counts, sum } = startSum(op, a, b);
-  const step = (kind: MatKind, toZone: boolean) => {
-    const r = sumMove(counts, sum, kind, toZone);
+  const step = (kind: MatKind) => {
+    const r = sumMove(counts, sum, kind);
     assert.equal(r.message, undefined, `${a} ${op} ${b}: ${r.message} moving ${kind}`);
     counts = r.counts;
     sum = { ...sum, zone: r.zone };
@@ -96,19 +97,18 @@ function solve(op: "add" | "sub", a: number, b: number): { counts: MatCounts; su
     if (counts[higher] === 0) breakFrom(i - 1);
     counts = breakDown(counts, higher).counts;
   };
-  const target = placeDigits(b);
   for (let i = PV_KINDS.length - 1; i >= 0; i--) {
     const k = PV_KINDS[i];
     if (op === "add") {
       while (sum.zone[k] > 0) {
         if (counts[k] >= PV_CAP[k]) counts = regroup(counts, k).counts;
-        step(k, false);
+        step(k);
       }
       while (counts[k] >= 10) counts = regroup(counts, k).counts;
     } else
-      while (sum.zone[k] < target[k]) {
+      while (sum.zone[k] > 0) {
         if (counts[k] === 0) breakFrom(i);
-        step(k, true);
+        step(k);
       }
   }
   return { counts, sum };
@@ -132,27 +132,27 @@ test("adding and subtracting with blocks ends on the answer, with every column u
 test("Check says what is still missing", () => {
   const add = startSum("add", 234, 158);
   assert.equal(sumVerdict(add.counts, add.sum), "placeAll");
-  let r = sumMove(add.counts, add.sum, "o", false);
-  for (let i = 0; i < 7; i++) r = sumMove(r.counts, { ...add.sum, zone: r.zone }, "o", false);
-  for (let i = 0; i < 5; i++) r = sumMove(r.counts, { ...add.sum, zone: r.zone }, "t", false);
-  r = sumMove(r.counts, { ...add.sum, zone: r.zone }, "h", false);
+  let r = sumMove(add.counts, add.sum, "o");
+  for (let i = 0; i < 7; i++) r = sumMove(r.counts, { ...add.sum, zone: r.zone }, "o");
+  for (let i = 0; i < 5; i++) r = sumMove(r.counts, { ...add.sum, zone: r.zone }, "t");
+  r = sumMove(r.counts, { ...add.sum, zone: r.zone }, "h");
   assert.equal(sumVerdict(r.counts, { ...add.sum, zone: r.zone }), "regroup"); // 3 h, 8 t, 12 o
   assert.equal(sumVerdict(regroup(r.counts, "o").counts, { ...add.sum, zone: r.zone }), "correct");
 
   const sub = startSum("sub", 52, 17);
   assert.equal(sumVerdict(sub.counts, sub.sum), "takeExact");
-  assert.equal(sumVerdict({ th: 0, h: 0, t: 3, o: 0 }, { ...sub.sum, zone: placeDigits(17) }), "restart");
+  assert.equal(sumVerdict({ th: 0, h: 0, t: 3, o: 0 }, { ...sub.sum, zone: placeDigits(0) }), "restart");
 });
 
-test("taking away stops at b's digit in each place, and adding never takes blocks back off the mat", () => {
+test("a negative block cancels one positive block of its place, and needs one there", () => {
   const { counts, sum } = startSum("sub", 85, 31);
-  const r = sumMove(counts, { ...sum, zone: { th: 0, h: 0, t: 0, o: 1 } }, "o", true);
-  assert.equal(r.message, "enough");
-  const back = sumMove({ th: 0, h: 0, t: 8, o: 4 }, { ...sum, zone: { th: 0, h: 0, t: 0, o: 1 } }, "o", false);
-  assert.deepEqual([back.counts.o, back.zone.o], [5, 0]);
+  assert.deepEqual(sum.zone, placeDigits(31)); // b's blocks wait in the zone, as negatives
+  const r = sumMove(counts, sum, "o");
+  assert.deepEqual([r.counts.o, r.zone.o], [4, 0]);
+  assert.equal(sumMove({ th: 0, h: 0, t: 8, o: 0 }, sum, "o").message, "short");
+  assert.deepEqual(sumMove(r.counts, { ...sum, zone: r.zone }, "o"), { counts: r.counts, zone: r.zone }); // none left
   const add = startSum("add", 12, 30);
-  assert.deepEqual(sumMove(add.counts, add.sum, "o", true), { counts: add.counts, zone: add.sum.zone });
-  assert.equal(sumMove({ th: 0, h: 0, t: 0, o: PV_CAP.o }, { ...add.sum, zone: { th: 0, h: 0, t: 0, o: 1 } }, "o", false).message, "full");
+  assert.equal(sumMove({ th: 0, h: 0, t: PV_CAP.t, o: 0 }, add.sum, "t").message, "full");
 });
 
 test("random exercises are valid two- and three-digit sums", () => {
@@ -166,4 +166,24 @@ test("random exercises are valid two- and three-digit sums", () => {
   assert.equal(validSum("sub", 5, 6), false);
   assert.equal(validSum("add", 1000, 1), false);
   assert.equal(validSum("add", 2.5, 1), false);
+});
+
+test("the written sum reads carries, borrows and finished digits off the mat", () => {
+  // 467 + 620: all blocks in, 10 hundreds traded for a thousand → carry 1 over thousands, answer 1087.
+  const add = startSum("add", 467, 620);
+  const sum = { ...add.sum, zone: { th: 0, h: 0, t: 0, o: 0 } };
+  const before = writtenSum({ th: 0, h: 10, t: 8, o: 7 }, sum);
+  assert.deepEqual([before.o.digit, before.t.digit, before.h.digit, before.th.carry], [7, 8, null, 0]);
+  const after = writtenSum({ th: 1, h: 0, t: 8, o: 7 }, sum);
+  assert.deepEqual(PV_KINDS.map((k) => after[k].digit), [1, 0, 8, 7]);
+  assert.equal(after.th.carry, 1);
+  // A column still waiting for b's blocks leaves it and every column left of it blank.
+  assert.deepEqual(PV_KINDS.map((k) => writtenSum(add.counts, add.sum)[k].digit), [null, null, null, 7]);
+
+  // 370 − 234: a ten broken into ones → tens top 7 becomes 6, ones top 0 becomes 10.
+  const sub = startSum("sub", 370, 234);
+  const broken = writtenSum(breakDown(sub.counts, "t").counts, sub.sum);
+  assert.deepEqual([broken.t.top, broken.o.top, broken.h.top], [6, 10, 3]);
+  const taken = writtenSum({ th: 0, h: 1, t: 3, o: 6 }, { ...sub.sum, zone: placeDigits(0) });
+  assert.deepEqual(PV_KINDS.map((k) => taken[k].digit), [0, 1, 3, 6]);
 });

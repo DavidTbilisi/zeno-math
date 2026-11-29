@@ -30,6 +30,7 @@ import {
   sumVerdict,
   tenDividers,
   validSum,
+  writtenSum,
   type BlockSum,
   type DropResult,
   type MatCounts,
@@ -44,32 +45,67 @@ type Drag = { kind: MatKind; from: "tray" | "mat" | "zone"; x: number; y: number
 type Challenge = { target: number; verdict: null | "correct" | "tooMany" | "notEnough" };
 type Sum = BlockSum & { verdict: SumVerdict | null };
 
-const Block = ({ kind }: { kind: MatKind }) => <span className="pv-block" dangerouslySetInnerHTML={{ __html: blockSvg(kind) }} />;
+const Block = ({ kind, neg }: { kind: MatKind; neg?: boolean }) => <span className="pv-block" dangerouslySetInnerHTML={{ __html: blockSvg(kind, neg) }} />;
 
 const within = (el: HTMLElement | null, x: number, y: number) => {
   const r = el?.getBoundingClientRect();
   return !!r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
 };
 
-/** Blocks laid out in a column's body or zone, with the dividers between fives of ten-rods. */
-function Blocks({ kind, n, onPointerDown }: { kind: MatKind; n: number; onPointerDown: (e: React.PointerEvent) => void }) {
+/**
+ * Blocks laid out in a column's body or zone, with the dividers between fives of ten-rods. In a take-away zone the
+ * first `pairs` slots hold cancelled pairs: a block from the column lying on the negative block it met (+1 −1 = 0).
+ */
+function Blocks({ kind, n, neg, pairs = 0, onPointerDown }: { kind: MatKind; n: number; neg?: boolean; pairs?: number; onPointerDown: (e: React.PointerEvent) => void }) {
+  const box = (p: { x: number; y: number }) => ({ left: COL_PAD + p.x, top: COL_PAD + p.y, width: BLOCK[kind].w, height: BLOCK[kind].h });
+  const pos = blockPositions(kind, pairs + n);
   return (
     <>
       {kind === "t" &&
-        tenDividers(n).map((d, i) => (
+        tenDividers(pairs + n).map((d, i) => (
           <span key={`d${i}`} className="pv-divider" style={{ left: COL_PAD + d.x, top: COL_PAD + d.y, height: d.h }} />
         ))}
-      {blockPositions(kind, n).map((p, i) => (
-        <span
-          key={i}
-          className="pv-placed"
-          style={{ left: COL_PAD + p.x, top: COL_PAD + p.y, width: BLOCK[kind].w, height: BLOCK[kind].h }}
-          onPointerDown={onPointerDown}
-        >
+      {pos.slice(0, pairs).map((p, i) => (
+        <span key={`p${i}`} className="pv-pair" style={box(p)}>
+          <Block kind={kind} neg />
           <Block kind={kind} />
         </span>
       ))}
+      {pos.slice(pairs).map((p, i) => (
+        <span key={`n${pairs + i}`} className="pv-placed" style={box(p)} onPointerDown={onPointerDown}>
+          <Block kind={kind} neg={neg} />
+        </span>
+      ))}
     </>
+  );
+}
+
+/**
+ * The written column method under the mat, one column under each place: carries (adding) or the regrouped top digit
+ * (taking away) appear as blocks are traded, and each answer digit once its column is finished.
+ */
+function Written({ sum, counts }: { sum: BlockSum; counts: MatCounts }) {
+  const w = writtenSum(counts, sum);
+  const a = placeDigits(sum.a);
+  const b = placeDigits(sum.b);
+  // No leading zeros: a place shows once the number reaches it (ones always).
+  const has = (n: number, k: MatKind) => k === "o" || n >= PV_VALUE[k];
+  const op = sum.op === "add" ? "+" : "−"; // left of b's first digit
+  const leadingZero = (i: number) => PV_KINDS.slice(0, i + 1).every((k) => w[k].digit === 0) && PV_KINDS[i] !== "o";
+  return (
+    <div className="pv-written" style={{ gridTemplateColumns: `repeat(${PV_KINDS.length}, ${COL_W}px)` }}>
+      {PV_KINDS.map((k, i) => {
+        const struck = sum.op === "sub" && w[k].top !== a[k];
+        return (
+          <div key={k} className={`pv-w-col pv-${k}`}>
+            <span className="pv-w-mark">{sum.op === "add" ? (w[k].carry > 0 ? w[k].carry : "") : struck ? w[k].top : ""}</span>
+            <span className={struck ? "pv-w-struck" : undefined}>{has(sum.a, k) ? a[k] : ""}</span>
+            <span>{has(sum.b, k) ? b[k] : PV_KINDS[i + 1] && has(sum.b, PV_KINDS[i + 1]) ? op : ""}</span>
+            <span className="pv-w-answer">{w[k].digit === null || leadingZero(i) ? "" : w[k].digit}</span>
+          </div>
+        );
+      })}
+    </div>
   );
 }
 
@@ -88,7 +124,7 @@ export function PlaceValueMat({ spec, onChange }: { spec: PlaceValueSpec; onChan
 
   const labels: Record<MatKind, string> = { th: t.thousands, h: t.hundreds, t: t.tens, o: t.ones };
   const counts = matCounts(spec);
-  const messages = { wrong: t.pvWrong, need10: t.pvNeed10, full: t.pvFull, enough: t.pvEnough };
+  const messages = { wrong: t.pvWrong, need10: t.pvNeed10, full: t.pvFull, short: t.pvShort };
 
   const setCounts = (c: MatCounts) => {
     const { spec: s, onChange: set } = latest.current;
@@ -145,21 +181,17 @@ export function PlaceValueMat({ spec, onChange }: { spec: PlaceValueSpec; onChan
       const counts = matCounts(latest.current.spec);
       const s = latest.current.sum;
       if (!(d.moved || Math.hypot(ev.clientX - d.sx, ev.clientY - d.sy) > 4)) {
-        // A click on a tray block adds one to its column; during a sum, a click moves a block between mat and zone.
+        // A click on a tray block adds one to its column; during a sum, a click moves a zone block up into its column.
         if (d.from === "tray") commit(applyDrop(counts, d.kind, "tray", d.kind));
-        else if (s && d.from === "zone") commitSum(sumMove(counts, s, d.kind, false));
-        else if (s?.op === "sub") commitSum(sumMove(counts, s, d.kind, true));
+        else if (s && d.from === "zone") commitSum(sumMove(counts, s, d.kind));
         return;
       }
       if (!s) return commit(applyDrop(counts, d.kind, d.from === "zone" ? "mat" : d.from, columnAt(ev.clientX, ev.clientY)));
       const z = zoneAt(ev.clientX, ev.clientY);
       const c = z ? null : columnAt(ev.clientX, ev.clientY);
       if (d.from === "zone") {
-        if (c === d.kind) commitSum(sumMove(counts, s, d.kind, false));
+        if (c === d.kind) commitSum(sumMove(counts, s, d.kind));
         else if (c || (z && z !== d.kind)) setMessage(t.pvWrong);
-      } else if (z) {
-        if (z === d.kind) commitSum(sumMove(counts, s, d.kind, true));
-        else setMessage(t.pvWrong);
       } else if (c) commit(applyDrop(counts, d.kind, "mat", c)); // trades still work; nothing leaves the mat mid-sum
     };
     window.addEventListener("pointermove", move);
@@ -251,7 +283,7 @@ export function PlaceValueMat({ spec, onChange }: { spec: PlaceValueSpec; onChan
           const lower = PV_KINDS[PV_KINDS.indexOf(k) + 1];
           const higher = PV_KINDS[PV_KINDS.indexOf(k) - 1];
           const over = (zone: boolean) => drag?.moved && hover?.kind === k && hover.zone === zone;
-          const short = sum?.op === "sub" && target && target[k] - sum.zone[k] > counts[k];
+          const short = sum?.op === "sub" && sum.zone[k] > counts[k];
           return (
             <div
               key={k}
@@ -285,13 +317,16 @@ export function PlaceValueMat({ spec, onChange }: { spec: PlaceValueSpec; onChan
                 >
                   <div className="pv-zone-head">
                     {short && <span className="pv-zone-short">{t.pvShort}</span>}
-                    {sum.op === "add" && sum.zone[k] > 0 && <span className="pv-zone-tag">+{sum.zone[k]}</span>}
-                    {sum.op === "sub" && target[k] > 0 && (
-                      <span className={`pv-zone-tag${sum.zone[k] === target[k] ? " done" : ""}`}>−{sum.zone[k]}/{target[k]}</span>
-                    )}
+                    {sum.zone[k] > 0 && <span className="pv-zone-tag">{sum.op === "add" ? "+" : "−"}{sum.zone[k]}</span>}
                   </div>
                   <div className="pv-zone-body" style={{ height: zoneH }}>
-                    <Blocks kind={k} n={zoneShown(k)} onPointerDown={start(k, "zone")} />
+                    <Blocks
+                      kind={k}
+                      n={zoneShown(k)}
+                      neg={sum.op === "sub"}
+                      pairs={sum.op === "sub" ? target[k] - sum.zone[k] : 0}
+                      onPointerDown={start(k, "zone")}
+                    />
                   </div>
                 </div>
               )}
@@ -299,6 +334,8 @@ export function PlaceValueMat({ spec, onChange }: { spec: PlaceValueSpec; onChan
           );
         })}
       </div>
+
+      {sum && <Written sum={sum} counts={counts} />}
 
       {!sum && (
         <div className="pv-tray">
@@ -334,7 +371,7 @@ export function PlaceValueMat({ spec, onChange }: { spec: PlaceValueSpec; onChan
       {drag?.moved &&
         createPortal(
           <span className="pv-ghost" style={{ left: drag.x - BLOCK[drag.kind].w / 2, top: drag.y - BLOCK[drag.kind].h / 2 }}>
-            <Block kind={drag.kind} />
+            <Block kind={drag.kind} neg={sum?.op === "sub" && drag.from === "zone"} />
           </span>,
           document.body,
         )}
