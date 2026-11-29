@@ -52,21 +52,27 @@ const within = (el: HTMLElement | null, x: number, y: number) => {
   return !!r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
 };
 
-/** Blocks laid out in a column's body or zone, with the dividers between fives of ten-rods. */
-function Blocks({ kind, n, neg, onPointerDown }: { kind: MatKind; n: number; neg?: boolean; onPointerDown: (e: React.PointerEvent) => void }) {
+/**
+ * Blocks laid out in a column's body or zone, with the dividers between fives of ten-rods. In a take-away zone the
+ * first `pairs` slots hold cancelled pairs: a block from the column lying on the negative block it met (+1 −1 = 0).
+ */
+function Blocks({ kind, n, neg, pairs = 0, onPointerDown }: { kind: MatKind; n: number; neg?: boolean; pairs?: number; onPointerDown: (e: React.PointerEvent) => void }) {
+  const box = (p: { x: number; y: number }) => ({ left: COL_PAD + p.x, top: COL_PAD + p.y, width: BLOCK[kind].w, height: BLOCK[kind].h });
+  const pos = blockPositions(kind, pairs + n);
   return (
     <>
       {kind === "t" &&
-        tenDividers(n).map((d, i) => (
+        tenDividers(pairs + n).map((d, i) => (
           <span key={`d${i}`} className="pv-divider" style={{ left: COL_PAD + d.x, top: COL_PAD + d.y, height: d.h }} />
         ))}
-      {blockPositions(kind, n).map((p, i) => (
-        <span
-          key={i}
-          className="pv-placed"
-          style={{ left: COL_PAD + p.x, top: COL_PAD + p.y, width: BLOCK[kind].w, height: BLOCK[kind].h }}
-          onPointerDown={onPointerDown}
-        >
+      {pos.slice(0, pairs).map((p, i) => (
+        <span key={`p${i}`} className="pv-pair" style={box(p)}>
+          <Block kind={kind} neg />
+          <Block kind={kind} />
+        </span>
+      ))}
+      {pos.slice(pairs).map((p, i) => (
+        <span key={`n${pairs + i}`} className="pv-placed" style={box(p)} onPointerDown={onPointerDown}>
           <Block kind={kind} neg={neg} />
         </span>
       ))}
@@ -111,7 +117,6 @@ export function PlaceValueMat({ spec, onChange }: { spec: PlaceValueSpec; onChan
   const [challenge, setChallenge] = useState<Challenge | null>(null);
   const [sum, setSum] = useState<Sum | null>(null);
   const [draft, setDraft] = useState({ a: "", b: "" });
-  const [pops, setPops] = useState<{ id: number; kind: MatKind; at: { x: number; y: number } }[]>([]); // +1 −1 = 0 flashes
   const cols = useRef<Record<MatKind, HTMLDivElement | null>>({ th: null, h: null, t: null, o: null });
   const zones = useRef<Record<MatKind, HTMLDivElement | null>>({ th: null, h: null, t: null, o: null });
   const latest = useRef({ spec, onChange, sum });
@@ -138,9 +143,6 @@ export function PlaceValueMat({ spec, onChange }: { spec: PlaceValueSpec; onChan
   const commitSum = (r: SumMove) => {
     const s = latest.current.sum;
     if (!s) return;
-    const before = matCounts(latest.current.spec);
-    const k = PV_KINDS.find((q) => r.counts[q] < before[q]); // taking away: a negative block cancelled a positive one here
-    if (k) setPops((p) => [...p, { id: Date.now() + Math.random(), kind: k, at: blockPositions(k, before[k])[before[k] - 1] }]);
     const next = { ...s, zone: r.zone, verdict: null };
     latest.current.sum = next;
     setSum(next);
@@ -292,19 +294,6 @@ export function PlaceValueMat({ spec, onChange }: { spec: PlaceValueSpec; onChan
               <div className="pv-head">{labels[k]}</div>
               <div className="pv-body" style={{ padding: COL_PAD }}>
                 <Blocks kind={k} n={shown(k)} onPointerDown={start(k, "mat")} />
-                {pops
-                  .filter((p) => p.kind === k)
-                  .map((p) => (
-                    <span
-                      key={p.id}
-                      className="pv-pop"
-                      style={{ left: COL_PAD + p.at.x, top: COL_PAD + p.at.y, width: BLOCK[k].w, height: BLOCK[k].h }}
-                      onAnimationEnd={(e) => e.target === e.currentTarget && setPops((all) => all.filter((q) => q.id !== p.id))}
-                    >
-                      <Block kind={k} />
-                      <Block kind={k} neg />
-                    </span>
-                  ))}
               </div>
               <div className="pv-foot">
                 <span className={`pv-digit${!hideDigits && counts[k] >= 10 ? " over10" : ""}`}>{hideDigits ? "?" : counts[k]}</span>
@@ -331,7 +320,13 @@ export function PlaceValueMat({ spec, onChange }: { spec: PlaceValueSpec; onChan
                     {sum.zone[k] > 0 && <span className="pv-zone-tag">{sum.op === "add" ? "+" : "−"}{sum.zone[k]}</span>}
                   </div>
                   <div className="pv-zone-body" style={{ height: zoneH }}>
-                    <Blocks kind={k} n={zoneShown(k)} neg={sum.op === "sub"} onPointerDown={start(k, "zone")} />
+                    <Blocks
+                      kind={k}
+                      n={zoneShown(k)}
+                      neg={sum.op === "sub"}
+                      pairs={sum.op === "sub" ? target[k] - sum.zone[k] : 0}
+                      onPointerDown={start(k, "zone")}
+                    />
                   </div>
                 </div>
               )}

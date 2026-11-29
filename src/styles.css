@@ -389,13 +389,13 @@ input.invalid { border-color: var(--danger); }
 .pv-zone-tag.done { color: var(--ok); }
 .pv-zone-short { color: var(--danger); font-weight: 600; line-height: 1.2; }
 .pv-zone-body { position: relative; }
-/* Taking away: a red negative block slides onto a positive one of its place, and the pair (+1 −1 = 0) vanishes. */
+/* Taking away: a block from the column comes down onto the red negative block it cancels, and the pair stays (+1 −1 = 0). */
 .pv-zone.sub .pv-zone-tag { color: var(--danger); }
-.pv-pop { position: absolute; pointer-events: none; z-index: 2; animation: pv-pop-out 1s ease-in forwards; }
-.pv-pop > .pv-block { position: absolute; inset: 0; display: block; }
-.pv-pop > .pv-block + .pv-block { animation: pv-pop-in 0.35s ease-out; }
-@keyframes pv-pop-in { from { transform: translateY(60px); opacity: 0.4; } }
-@keyframes pv-pop-out { 0%, 45% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(0.2) rotate(20deg); } }
+.pv-pair { position: absolute; opacity: 0.55; }
+.pv-pair > .pv-block { position: absolute; inset: 0; }
+.pv-pair > .pv-block + .pv-block { left: 20%; top: -20%; animation: pv-pair-in 0.4s ease-out; }
+.pv-pair::after { content: ""; position: absolute; inset: -2px; background: linear-gradient(to top right, transparent calc(50% - 1px), var(--danger) calc(50% - 1px), var(--danger) calc(50% + 1px), transparent calc(50% + 1px)); }
+@keyframes pv-pair-in { from { transform: translateY(-70px); } }
 .pv-sources { display: flex; gap: 12px; align-items: flex-end; }
 .pv-source {
   display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 12px;
