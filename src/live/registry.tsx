@@ -74,6 +74,7 @@ import { PizzaSlice } from "./PizzaSlice";
 import { Balance } from "./Balance";
 import { Machine } from "./Machine";
 import { Growing } from "./Growing";
+import { BlockShapes } from "./BlockShapes";
 import { NumberShapes } from "./NumberShapes";
 import { AlgebraTiles } from "./AlgebraTiles";
 import { BaseTen } from "./BaseTen";
@@ -245,6 +246,7 @@ export const PIECES: { [K in LiveKind]: ComponentType<PieceProps<K>> } = {
   machine: Machine,
   growing: Growing,
   numberShapes: NumberShapes,
+  blockShapes: BlockShapes,
   algebraTiles: AlgebraTiles,
   baseTen: BaseTen,
   cubes: Cubes,

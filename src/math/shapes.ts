@@ -2315,6 +2315,14 @@ function primeSlicePreview(): Piece[] {
   ];
 }
 
+function blockShapesPreview(): Piece[] {
+  // Twelve blocks two ways: a 3 × 4 rectangle and a line of twelve under it.
+  const cube = (x: number, y: number, c: string, s: string) => rect(x, y, 13, 13, { fill: c, color: s, width: 1 }, true);
+  const block = Array.from({ length: 12 }, (_, i) => cube(30 + (i % 4) * 15, 20 + Math.floor(i / 4) * 15, FILL.blue, BLUE));
+  const line = Array.from({ length: 12 }, (_, i) => cube(10 + i * 15, 100, FILL.green, "#2f9e44"));
+  return [...block, ...line, text(140, 50, "12 = 3 × 4", 14), text(100, 135, "12 = 1 × 12", 14)];
+}
+
 function numberShapesPreview(): Piece[] {
   // The triangle number 6 in blue and its turned copy in orange: together 3 rows of 4.
   const disc = (x: number, y: number, copy: boolean) =>
@@ -2921,6 +2929,7 @@ export const SHAPES: readonly ShapeDef[] = [
   { id: "liveMachine", build: machinePreview, live: "machine" },
   { id: "liveGrowing", build: growingPreview, live: "growing" },
   { id: "liveNumberShapes", build: numberShapesPreview, live: "numberShapes" },
+  { id: "liveBlockShapes", build: blockShapesPreview, live: "blockShapes" },
   { id: "liveAlgebraTiles", build: algebraTilesPreview, live: "algebraTiles" },
   { id: "liveBaseTen", build: baseTenPreview, live: "baseTen" },
   { id: "liveCubes", build: cubesPreview, live: "cubes" },

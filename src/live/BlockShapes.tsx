@@ -1,0 +1,225 @@
+// Block shapes worked by hand (src/math/blockShapes.ts): drag blocks out of the colour tray onto a grid mat (or tap the
+// tray for one), drag a block to move it, tap a block to pick up its whole shape, drag round empty mat to pick several,
+// and drag blocks off the mat to the left (or into the bin) to take them away. Blocks snap to the grid's cells and a
+// move that would land on another block is not made. Each shape is named under it; under the mat, the shapes the
+// number of the last one touched can make, ticked off as they are built.
+import { useState, type PointerEvent as ReactPointerEvent } from "react";
+import {
+  BLOCK_CAP, BLOCK_COLORS, focusGroup, freeCell, GRID, groups, inGrid, isPrime, moveBlocks, shapeOf, shapesOf, triangleSide, withFound,
+  type Block, type LiveBlockShapes,
+} from "../math/blockShapes";
+import { Bin, BLUE, GREEN, keyTap, MUTED, RED, TAP, wrapWords } from "./hand";
+import { fill, FONT, INK, svgPoint, type PieceProps } from "./ui";
+
+const W = 640;
+const S = 30;
+const MAT = { x: 130, y: 16, w: GRID.cols * S, h: GRID.rows * S };
+const TX = 52;
+const TRAY_Y = (c: number) => MAT.y + 24 + c * 44;
+const BIN = { x: 14, y: MAT.y + MAT.h - 70, w: 96, h: 66 };
+const SAY_Y = MAT.y + MAT.h + 34;
+const SAY = 25;
+const COLORS = [
+  { fill: "#a5d8ff", stroke: "#1971c2" },
+  { fill: "#b2f2bb", stroke: "#2f9e44" },
+  { fill: "#ffd8a8", stroke: "#e8590c" },
+  { fill: "#d0bfff", stroke: "#6741d9" },
+  { fill: "#ffc9c9", stroke: "#e03131" },
+];
+
+type Drag = { x0: number; y0: number; x: number; y: number; moved: boolean } & ({ from: "mat"; ids: number[] } | { from: "tray"; c: number } | { from: "box" });
+
+const cellX = (x: number) => MAT.x + x * S;
+const cellY = (y: number) => MAT.y + y * S;
+const cellAt = (px: number, py: number) => ({ x: Math.floor((px - MAT.x) / S), y: Math.floor((py - MAT.y) / S) });
+
+function Cube({ x, y, c, ring, faint }: { x: number; y: number; c: number; ring?: string; faint?: boolean }) {
+  const col = COLORS[c % COLORS.length];
+  return (
+    <g opacity={faint ? 0.3 : 1} pointerEvents="none">
+      <rect x={x + 1.5} y={y + 1.5} width={S - 3} height={S - 3} rx={4} fill={col.fill} stroke={ring ?? col.stroke} strokeWidth={ring ? 3 : 1.5} />
+      <rect x={x + 6} y={y + 6} width={8} height={8} rx={2} fill="#fff" opacity={0.5} />
+    </g>
+  );
+}
+
+export function BlockShapes({ state, set, w: words, svgRef }: PieceProps<"blockShapes">) {
+  const w = words.blockShapes;
+  const { blocks } = state;
+  const [drag, setDrag] = useState<Drag | null>(null);
+  const [picked, setPicked] = useState<number[]>([]);
+
+  /** New blocks on the mat: the shapes now on it are ticked off for their numbers. */
+  const put = (next: Block[], patch: Partial<LiveBlockShapes> = {}) =>
+    set({ ...state, ...patch, blocks: next, found: withFound(state.found, next) });
+
+  const point = (e: ReactPointerEvent) => {
+    const el = e.currentTarget as SVGElement;
+    return svgPoint(el.ownerSVGElement ?? (el as SVGSVGElement), e);
+  };
+  const begin = (e: ReactPointerEvent, d: Drag) => {
+    if (e.button !== 0) return;
+    e.stopPropagation();
+    const svg = (e.currentTarget as SVGElement).ownerSVGElement ?? (e.currentTarget as SVGSVGElement);
+    svg.setPointerCapture(e.pointerId);
+    setDrag(d);
+  };
+  const pressBlock = (e: ReactPointerEvent, b: Block) => {
+    const [x, y] = point(e);
+    const ids = picked.includes(b.id) ? picked : [b.id];
+    begin(e, { from: "mat", ids, x0: x, y0: y, x, y, moved: false });
+  };
+  const pressTray = (e: ReactPointerEvent, c: number) => {
+    if (blocks.length >= BLOCK_CAP) return;
+    const [x, y] = point(e);
+    begin(e, { from: "tray", c, x0: x, y0: y, x, y, moved: false });
+  };
+  const pressMat = (e: ReactPointerEvent) => {
+    const [x, y] = point(e);
+    begin(e, { from: "box", x0: x, y0: y, x, y, moved: false });
+  };
+  const move = (e: ReactPointerEvent<SVGSVGElement>) => {
+    if (!drag) return;
+    const [x, y] = svgPoint(e.currentTarget, e);
+    setDrag({ ...drag, x, y, moved: drag.moved || Math.hypot(x - drag.x0, y - drag.y0) > TAP });
+  };
+
+  const shift = (d: Drag) => ({ dx: Math.round((d.x - d.x0) / S), dy: Math.round((d.y - d.y0) / S) });
+  const offMat = (d: Drag) => d.x < MAT.x - 4;
+  const box = drag?.from === "box" && drag.moved
+    ? { x: Math.min(drag.x0, drag.x), y: Math.min(drag.y0, drag.y), w: Math.abs(drag.x - drag.x0), h: Math.abs(drag.y - drag.y0) }
+    : null;
+  const inBox = (b: Block) => !!box && cellX(b.x) + S / 2 >= box.x && cellX(b.x) + S / 2 <= box.x + box.w && cellY(b.y) + S / 2 >= box.y && cellY(b.y) + S / 2 <= box.y + box.h;
+  const addOne = (c: number) => {
+    const f = blocks.length < BLOCK_CAP && freeCell(blocks);
+    if (f) put([...blocks, { id: state.next, ...f, c }], { next: state.next + 1, last: state.next });
+  };
+
+  const up = () => {
+    if (!drag) return;
+    setDrag(null);
+    const d = drag;
+    if (d.from === "box") return setPicked(d.moved ? blocks.filter(inBox).map((b) => b.id) : []);
+    if (d.from === "tray") {
+      if (!d.moved) return addOne(d.c);
+      const cell = cellAt(d.x, d.y);
+      if (!inGrid(cell.x, cell.y) || blocks.some((b) => b.x === cell.x && b.y === cell.y)) return;
+      return put([...blocks, { id: state.next, ...cell, c: d.c }], { next: state.next + 1, last: state.next });
+    }
+    // A tap picks up the whole shape the block is in; a drag off to the left takes the blocks away.
+    if (!d.moved) {
+      const b = blocks.find((k) => k.id === d.ids[0]);
+      setPicked(groups(blocks).find((g) => g.some((k) => k.id === b?.id))?.map((k) => k.id) ?? []);
+      return set({ ...state, last: d.ids[0] });
+    }
+    if (offMat(d)) {
+      setPicked([]);
+      return put(blocks.filter((b) => !d.ids.includes(b.id)), { last: null });
+    }
+    const { dx, dy } = shift(d);
+    const next = moveBlocks(blocks, d.ids, dx, dy);
+    if (next) put(next, { last: d.ids[0] });
+  };
+
+  // While blocks are dragged: where they would land, and whether they can.
+  const flying = drag?.from === "mat" && drag.moved ? drag.ids : [];
+  const { dx, dy } = drag?.moved ? shift(drag) : { dx: 0, dy: 0 };
+  const landing = flying.length && drag && !offMat(drag) ? moveBlocks(blocks, flying, dx, dy) : null;
+  const trayCell = drag?.from === "tray" && drag.moved ? cellAt(drag.x, drag.y) : null;
+  const trayOk = !!trayCell && inGrid(trayCell.x, trayCell.y) && !blocks.some((b) => b.x === trayCell.x && b.y === trayCell.y);
+  const sel = new Set(box ? blocks.filter(inBox).map((b) => b.id) : picked);
+
+  // The words: each shape named under it, then the checklist for the shape last touched.
+  const shapes = groups(blocks).map((g) => ({ g, s: shapeOf(g) }));
+  const nameOf = (s: ReturnType<typeof shapeOf>) => fill(w.kinds[s.kind], { n: s.n, r: s.rows, c: s.cols });
+  const focus = focusGroup(blocks, state.last);
+  const n = focus?.length ?? 0;
+  const all = shapesOf(n);
+  // What is on the mat counts too: blocks can come back by undo, not only by hand.
+  const got = withFound(state.found, blocks)[n] ?? [];
+  const keyName = (k: string) => (k === "steps" ? w.steps : k.replace("x", " × "));
+  const facts = n === 1 ? [w.one]
+    : [isPrime(n) ? fill(w.prime, { n }) : got.length >= all.length ? fill(w.allFound, { n, t: all.length }) : fill(w.found, { k: got.length, t: all.length }),
+      ...(Number.isInteger(Math.sqrt(n)) ? [fill(w.squareNum, { n })] : []), ...(n > 2 && triangleSide(n) ? [fill(w.triangleNum, { n })] : [])];
+  const hintLines = wrapWords(w.hint, 78);
+  const H = SAY_Y + (n ? 2 * SAY : SAY) + hintLines.length * 20 + 12;
+  const label = n ? `${fill(w.shapesOf, { n })} ${all.map((k) => `${got.includes(k) ? "✓" : "○"} ${keyName(k)}`).join(", ")}. ${facts.join(" ")}` : w.empty;
+
+  let chipX = 24 + w.shapesOf.length * 9 + 12;
+  return (
+    <svg ref={svgRef} width={W} height={H} viewBox={`0 0 ${W} ${H}`} className="hand-pic" fontFamily={FONT} role="group" aria-label={label}
+      onPointerMove={move} onPointerUp={up} onPointerCancel={() => setDrag(null)} style={{ touchAction: "none", userSelect: "none" }}>
+      <rect width={W} height={H} fill="#fff" />
+
+      {/* The mat: a grid of cells; drag round empty mat to pick several blocks up. */}
+      <rect x={MAT.x} y={MAT.y} width={MAT.w} height={MAT.h} rx={8} fill="#f8f9fa" stroke="#dee2e6" onPointerDown={pressMat}
+        role="group" aria-label={w.mat} style={{ cursor: "crosshair" }} />
+      <path d={[...Array.from({ length: GRID.cols - 1 }, (_, i) => `M${cellX(i + 1)} ${MAT.y}v${MAT.h}`), ...Array.from({ length: GRID.rows - 1 }, (_, i) => `M${MAT.x} ${cellY(i + 1)}h${MAT.w}`)].join("")}
+        stroke="#e9ecef" pointerEvents="none" />
+
+      {blocks.map((b) => (
+        <g key={b.id} role="button" aria-label={fill(w.block, { x: b.x + 1, y: b.y + 1 })} style={{ cursor: "grab" }} onPointerDown={(e) => pressBlock(e, b)}>
+          <rect x={cellX(b.x)} y={cellY(b.y)} width={S} height={S} fill="transparent" />
+          <Cube x={cellX(b.x)} y={cellY(b.y)} c={b.c} ring={sel.has(b.id) ? BLUE : undefined} faint={flying.includes(b.id)} />
+        </g>
+      ))}
+      {shapes.map(({ g, s }) => {
+        const xs = g.map((b) => b.x);
+        const bottom = Math.max(...g.map((b) => b.y));
+        const cx = (cellX(Math.min(...xs)) + cellX(Math.max(...xs)) + S) / 2;
+        return bottom + 1 < GRID.rows && !flying.some((id) => g.some((b) => b.id === id)) ? (
+          <text key={g[0].id} x={cx} y={cellY(bottom + 1) + 17} fontSize={13} fontWeight={600} textAnchor="middle"
+            fill={s.key ? INK : MUTED} pointerEvents="none">{nameOf(s)}</text>
+        ) : null;
+      })}
+
+      {/* Where dragged blocks would land: outlined green, or red when they can't. */}
+      {flying.length > 0 && drag && !offMat(drag) && blocks.filter((b) => flying.includes(b.id)).map((b) => (
+        <rect key={`to${b.id}`} x={cellX(b.x + dx) + 1} y={cellY(b.y + dy) + 1} width={S - 2} height={S - 2} rx={4} fill="none"
+          stroke={landing ? GREEN : RED} strokeWidth={2} strokeDasharray="4 3" pointerEvents="none" />
+      ))}
+      {flying.length > 0 && drag && blocks.filter((b) => flying.includes(b.id)).map((b) => (
+        <Cube key={`fly${b.id}`} x={cellX(b.x) + drag.x - drag.x0} y={cellY(b.y) + drag.y - drag.y0} c={b.c} />
+      ))}
+      {trayCell && drag?.from === "tray" && (
+        <>
+          {inGrid(trayCell.x, trayCell.y) && <rect x={cellX(trayCell.x) + 1} y={cellY(trayCell.y) + 1} width={S - 2} height={S - 2} rx={4} fill="none"
+            stroke={trayOk ? GREEN : RED} strokeWidth={2} strokeDasharray="4 3" pointerEvents="none" />}
+          <Cube x={drag.x - S / 2} y={drag.y - S / 2} c={drag.c} />
+        </>
+      )}
+      {box && <rect x={box.x} y={box.y} width={box.w} height={box.h} fill="#1971c214" stroke={BLUE} strokeDasharray="5 4" pointerEvents="none" />}
+
+      {/* The tray: a pile of each colour to drag a block from, or tap for one. */}
+      {Array.from({ length: BLOCK_COLORS }, (_, c) => (
+        <g key={c} role="button" tabIndex={0} aria-label={w.tray} opacity={blocks.length >= BLOCK_CAP ? 0.35 : 1} style={{ cursor: "grab" }}
+          onPointerDown={(e) => pressTray(e, c)} onKeyDown={(e) => keyTap(e, () => addOne(c))}>
+          <title>{w.tray}</title>
+          {[2, 1, 0].map((k) => <Cube key={k} x={TX - S / 2 - 3 * k} y={TRAY_Y(c) - S / 2 + 3 * k} c={c} />)}
+        </g>
+      ))}
+      <Bin x={BIN.x} y={BIN.y} w={BIN.w} h={BIN.h} hot={!!drag && drag.from === "mat" && drag.moved && offMat(drag)} label={w.bin} title={w.binTitle}
+        onTap={() => { setPicked([]); set({ ...state, blocks: [], last: null }); }} />
+
+      {/* The checklist: every shape of the number last touched, ticked when built. */}
+      {n > 0 ? (
+        <>
+          <text x={24} y={SAY_Y} fontSize={17} fontWeight={700} fill={INK}>{fill(w.shapesOf, { n })}</text>
+          {all.map((k) => {
+            const ok = got.includes(k);
+            const text = `${ok ? "✓" : "○"} ${keyName(k)}`;
+            const x = chipX;
+            chipX += text.length * 9 + 18;
+            return <text key={k} x={x} y={SAY_Y} fontSize={17} fontWeight={ok ? 700 : 400} fill={ok ? GREEN : MUTED}>{text}</text>;
+          })}
+          <text x={24} y={SAY_Y + SAY} fontSize={15} fill={isPrime(n) ? RED : INK}>{facts.join(" ")}</text>
+        </>
+      ) : (
+        <text x={24} y={SAY_Y} fontSize={16} fill={MUTED}>{w.empty}</text>
+      )}
+      {hintLines.map((l, i) => (
+        <text key={i} x={24} y={SAY_Y + (n ? 2 * SAY : SAY) + i * 20} fontSize={13} fill={MUTED}>{l}</text>
+      ))}
+    </svg>
+  );
+}
