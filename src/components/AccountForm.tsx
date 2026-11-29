@@ -62,7 +62,7 @@ export function PasswordField({ label, value, onChange, fresh, error, hint }: {
 export function AccountForm({ start = "in", onDone }: { start?: Face; onDone?: (a: Account) => void }) {
   const { t, lang } = useI18n();
   const w = t.site.account;
-  const { mail } = useAccount();
+  const { mail, google, googleFailed } = useAccount();
   const [face, setFace] = useState<Face>(start);
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
@@ -75,6 +75,7 @@ export function AccountForm({ start = "in", onDone }: { start?: Face; onDone?: (
   // A browser that already holds someone's practice may be a shared one: whose it is has to be said, not guessed.
   const [here] = useState(whoIsHere);
   const [mine, setMine] = useState<boolean | null>(null);
+  const [toGoogle, setToGoogle] = useState(false);
   const unsaid = face !== "forgot" && !!here && mine === null;
 
   const bad = {
@@ -151,7 +152,7 @@ export function AccountForm({ start = "in", onDone }: { start?: Face; onDone?: (
         </div>
       )}
       {face !== "forgot" && here && (
-        <fieldset className={`acct-here${tried && unsaid ? " bad" : ""}`}>
+        <fieldset className={`acct-here${(tried || toGoogle) && unsaid ? " bad" : ""}`}>
           <legend>{here.code ? fill(w.hereStudent, { code: here.code }) : w.hereAnon}</legend>
           {([true, false] as const).map((v) => (
             <label key={String(v)} className="check inline">
@@ -159,7 +160,7 @@ export function AccountForm({ start = "in", onDone }: { start?: Face; onDone?: (
               {v ? w.hereMine : w.hereOther}
             </label>
           ))}
-          {tried && unsaid && <small className="error" role="alert">{w.hereChoose}</small>}
+          {(tried || toGoogle) && unsaid && <small className="error" role="alert">{w.hereChoose}</small>}
         </fieldset>
       )}
       {error && <p className="error" role="alert">{error}</p>}
@@ -171,6 +172,23 @@ export function AccountForm({ start = "in", onDone }: { start?: Face; onDone?: (
         {face === "in" && <button type="button" className="acct-link" onClick={() => show("forgot")}>{w.forgot}</button>}
         {face === "forgot" && <button type="button" className="acct-link" onClick={() => show("in")}>{w.back}</button>}
       </div>
+      {google && face !== "forgot" && (
+        <div className="acct-go">
+          <button type="button" className="z-btn z-btn-line acct-google" onClick={() => {
+            setToGoogle(true);
+            if (!unsaid) account.google(!!mine);
+          }}>
+            <svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true">
+              <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z" />
+              <path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 7l7.2 5.6c4.2-3.9 7.1-9.6 7.1-17.1z" />
+              <path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.1.8-4.6l-7.9-6.2C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.8l7.9-6.2z" />
+              <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.2-5.6c-2 1.4-4.7 2.3-8.7 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.2C6.6 42.6 14.6 48 24 48z" />
+            </svg>
+            {w.google}
+          </button>
+        </div>
+      )}
+      {googleFailed && <p className="error" role="alert">{w.googleFailed}</p>}
     </form>
   );
 }

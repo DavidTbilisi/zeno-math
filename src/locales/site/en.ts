@@ -330,6 +330,8 @@ export const site = {
     iTeachHint: "An admin of this Zeno checks it and makes the account a teacher's. Until then it works as a student's.",
     show: "Show the password",
     forgot: "Forgot your password?",
+    google: "Continue with Google",
+    googleFailed: "Google did not sign you in. Try again, or use your email and password.",
     forgotLede: "Type your email and we'll send you a link to choose a new password.",
     sendLink: "Send the link",
     linkSent: "If an account has this email, a link is on its way. It works once, for one hour.",

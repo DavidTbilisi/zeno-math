@@ -572,3 +572,75 @@ test("an ask to teach mails the admins, once, and only from a confirmed address 
   assert.equal((await device(base).call("PUT", "/api/account/reset", { token: reset, password: "another long one", lang: "ru" })).status, 200);
   assert.match((await mailTo("boss@school.example", start4)).text, /^Mia \(mia@school\.example\) просит роль учителя в Zeno\./);
 });
+
+test("signing in with Google: a confirmed address signs in to its account or makes one, and takes over an unconfirmed one", async () => {
+  // A stand-in for Google's token endpoint: the code says whose token comes back.
+  const tokens: Record<string, object> = {
+    gio: { aud: "cid", iss: "https://accounts.google.com", email: "Gio@Example.com", email_verified: true, name: "Gio M." },
+    pre: { aud: "cid", iss: "accounts.google.com", email: "pre@example.com", email_verified: true, name: "Pre" },
+    unconfirmed: { aud: "cid", iss: "accounts.google.com", email: "u@example.com", email_verified: false },
+    stranger: { aud: "another app", iss: "accounts.google.com", email: "s@example.com", email_verified: true },
+  };
+  const { createServer: createHttp } = await import("node:http");
+  const google = createHttp((req, res) => {
+    let body = "";
+    req.on("data", (c) => (body += c));
+    req.on("end", () => {
+      const form = new URLSearchParams(body);
+      const claims = form.get("client_secret") === "sec" && form.get("redirect_uri") === "https://zeno.school.example/api/account/google" ? tokens[form.get("code") ?? ""] : undefined;
+      if (!claims) return res.writeHead(400).end("{}");
+      res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ id_token: `h.${Buffer.from(JSON.stringify(claims)).toString("base64url")}.sig` }));
+    });
+  });
+  await new Promise<void>((ok) => google.listen(0, "127.0.0.1", ok));
+  const port = PORT + 3;
+  const base = `http://127.0.0.1:${port}`;
+  try {
+    await start(port, "google", {
+      GOOGLE_CLIENT_ID: "cid", GOOGLE_CLIENT_SECRET: "sec", PUBLIC_URL: "https://zeno.school.example",
+      GOOGLE_TOKEN_URL: `http://127.0.0.1:${(google.address() as { port: number }).port}/token`,
+    });
+    /** The round trip a browser makes; state: what it sends back instead of the one it was given. Returns its session cookie. */
+    const trip = async (code: string, state?: string) => {
+      const go = await fetch(`${base}/api/account/google`, { redirect: "manual" });
+      assert.equal(go.status, 302);
+      const to = new URL(go.headers.get("location")!);
+      assert.equal(to.origin + to.pathname, "https://accounts.google.com/o/oauth2/v2/auth");
+      assert.equal(to.searchParams.get("redirect_uri"), "https://zeno.school.example/api/account/google");
+      const kept = go.headers.getSetCookie()[0].split(";")[0];
+      const sent = state ?? to.searchParams.get("state")!;
+      const back = await fetch(`${base}/api/account/google?code=${code}&state=${sent}`, { redirect: "manual", headers: { Cookie: kept } });
+      assert.equal(back.status, 302);
+      assert.equal(back.headers.get("location"), "/#/account");
+      return back.headers.getSetCookie().find((c) => c.startsWith("zeno_session=") && !/Max-Age=0/.test(c))?.split(";")[0] ?? null;
+    };
+    const me = async (cookie: string | null) => (await (await fetch(`${base}/api/account`, { headers: cookie ? { Cookie: cookie } : {} })).json()) as { account: { email: string; name: string; verified: boolean } | null; google: boolean };
+
+    assert.equal((await me(null)).google, true);
+    assert.equal((await device().call("GET", "/api/account")).body.google, false, "the main test server has no Google client");
+    assert.equal((await fetch(`${BASE}/api/account/google`, { redirect: "manual" })).status, 404);
+
+    // A new address makes a confirmed account; the second trip signs in to the same one.
+    const first = await trip("gio");
+    assert.deepEqual((await me(first)).account, { email: "gio@example.com", name: "Gio M.", verified: true, role: "student", wantsTeach: false });
+    assert.equal((await me(await trip("gio"))).account?.email, "gio@example.com");
+
+    // A state not from this browser, an address Google hasn't confirmed, a token for another app: nobody.
+    assert.equal(await trip("gio", "forged"), null);
+    assert.equal(await trip("unconfirmed"), null);
+    assert.equal(await trip("stranger"), null);
+
+    // Someone made an account with this address and never confirmed it: Google's sign-in takes it from them.
+    const squatter = device(base);
+    assert.equal((await squatter.call("POST", "/api/account", { email: "pre@example.com", name: "Squatter", password: "long enough" })).status, 201);
+    const owner = await trip("pre");
+    assert.deepEqual((await me(owner)).account, { email: "pre@example.com", name: "Squatter", verified: true, role: "student", wantsTeach: false });
+    assert.equal(await squatter.me(), null, "the squatter's session is gone");
+    assert.equal((await device(base).call("POST", "/api/account/session", { email: "pre@example.com", password: "long enough" })).status, 401, "and so is their password");
+
+    // A confirmed account keeps its password and its other sessions.
+    assert.equal((await me(first)).account?.email, "gio@example.com");
+  } finally {
+    await new Promise((ok) => google.close(ok));
+  }
+});

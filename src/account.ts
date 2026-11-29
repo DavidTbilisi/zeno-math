@@ -14,9 +14,10 @@ export type Role = "student" | "teacher" | "admin";
 export type Account = { email: string; name: string; verified: boolean; role: Role; wantsTeach?: boolean };
 /**
  * student: the class record the account practises under (#606), null for none or when signed out. mail: whether the
- * server can mail a link for a forgotten password. known: the server has answered on this page.
+ * server can mail a link for a forgotten password. known: the server has answered on this page. google: the server
+ * signs in with Google; googleFailed: a trip to Google just came back without signing anyone in.
  */
-export type AccountState = { account: Account | null; student: Student | null; mail: boolean; known: boolean };
+export type AccountState = { account: Account | null; student: Student | null; mail: boolean; known: boolean; google: boolean; googleFailed: boolean };
 /** The shortest password the server takes (MIN_PASSWORD in server/accounts.ts). */
 export const MIN_PASSWORD = 8;
 /** What the server takes as an email address, near enough to say so before sending it. */
@@ -33,7 +34,7 @@ function cached(): Account | null {
   }
 }
 
-let state: AccountState = { account: cached(), student: null, mail: false, known: false };
+let state: AccountState = { account: cached(), student: null, mail: false, known: false, google: false, googleFailed: false };
 const listeners = new Set<() => void>();
 function set(next: Partial<AccountState>, keep = true) {
   state = { ...state, ...next };
@@ -76,9 +77,9 @@ export const whoIsHere = (): { code: string | null } | null => {
 
 /** Asks the server who is signed in and under which class record; signed in, that record is this browser's student. */
 async function refresh() {
-  const r = await req<{ account: Account | null; student: Student | null; mail: boolean }>("GET", "/api/account");
+  const r = await req<{ account: Account | null; student: Student | null; mail: boolean; google?: boolean }>("GET", "/api/account");
   if (r.account) saveStudent(r.student);
-  set({ account: r.account, student: r.account ? r.student : null, mail: r.mail, known: true });
+  set({ account: r.account, student: r.account ? r.student : null, mail: r.mail, google: !!r.google, known: true });
   return r;
 }
 /**
@@ -111,6 +112,21 @@ function left() {
   freshPages();
 }
 
+/**
+ * Signing in with Google leaves the page and comes back to it, so what the form was told (whose practice this browser
+ * holds) and where the learner was wait here meanwhile, for this tab only.
+ */
+const GOOGLE_KEY = "zeno.google.v1";
+function takeGoogle(): { mine: boolean; hash: string } | null {
+  try {
+    const trip = JSON.parse(sessionStorage.getItem(GOOGLE_KEY) ?? "null") as { mine: boolean; hash: string } | null;
+    sessionStorage.removeItem(GOOGLE_KEY);
+    return trip;
+  } catch {
+    return null;
+  }
+}
+
 /** The account calls (server/accounts.ts). Each rejects with an ApiError whose status says why. */
 export const account = {
   /**
@@ -119,7 +135,16 @@ export const account = {
    * open afresh on it.
    */
   refresh: async () => {
+    const trip = takeGoogle();
     const me = (await refresh()).account;
+    // Back from Google: settled as a sign-in on the form is, before any progress is sent.
+    if (trip && me) {
+      seen("step", "signed in with Google");
+      await settle(trip.mine);
+      location.hash = trip.hash;
+      return me;
+    }
+    if (trip) set({ googleFailed: true });
     if (me) void startSync(me.email).then((news) => news && freshPages());
     else stopSync();
     return me;
@@ -135,6 +160,15 @@ export const account = {
     await req<Account>("POST", "/api/account/session", { email, password });
     seen("step", "signed in");
     return settle(mine);
+  },
+  /** Off to Google and back (server/accounts.ts); account.refresh finishes it as the app starts again. */
+  google: (mine = false) => {
+    try {
+      sessionStorage.setItem(GOOGLE_KEY, JSON.stringify({ mine, hash: location.hash }));
+    } catch {
+      // private mode: back from Google, the browser's practice is taken as the account's
+    }
+    location.assign("/api/account/google");
   },
   signOut: async () => {
     // The last few seconds of practice go to the account first: signing out takes the progress off this browser.

@@ -33,6 +33,13 @@ const MAX_BODY = 16 * 1024;
 /** A browser's progress in one request: every key at once the first time it signs in. */
 const MAX_STATE_BODY = 4 * 1024 * 1024;
 const MAIL = mailSettings();
+/** Sign in with Google: on when the server has an OAuth client (Google Cloud console, a "Web application" client). */
+const GOOGLE = process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
+  ? { id: process.env.GOOGLE_CLIENT_ID.trim(), secret: process.env.GOOGLE_CLIENT_SECRET.trim() }
+  : null;
+const GOOGLE_COOKIE = "zeno_google";
+/** Where a code is traded for the account's token; the tests point it at a stand-in. */
+const GOOGLE_TOKEN_URL = process.env.GOOGLE_TOKEN_URL || "https://oauth2.googleapis.com/token";
 
 /**
  * What an account may do (#687): a student practises, a teacher also makes classes and follows their own, an admin
@@ -358,7 +365,7 @@ export async function handleAccount(
     // server can mail a link for a forgotten password.
     if (req.method === "GET") {
       const account = accountOf(req, db);
-      return send(res, 200, { account: account && shown(account), student: account && studentOf(db, account.id), mail: !!MAIL });
+      return send(res, 200, { account: account && shown(account), student: account && studentOf(db, account.id), mail: !!MAIL, google: !!GOOGLE });
     }
     // A new account: { email, name, password, lang?, teach? }. Signed in at once; the mail to confirm the address
     // follows. teach: true asks to be a teacher (#873); an admin still gives the role.
@@ -426,6 +433,12 @@ export async function handleAccount(
     const asked = account.role === "student" && stmt(db, "UPDATE accounts SET wants_teach = ? WHERE id = ? AND wants_teach IS NULL").run(now, account.id).changes > 0;
     if (asked) mailAdmins(db, account.id, mailLang(body.lang));
     return send(res, 200, shown(accountById(db, account.id)));
+  }
+
+  if (id === "google") {
+    if (req.method !== "GET") return send(res, 405, { error: "method not allowed" });
+    if (!GOOGLE) return send(res, 404, { error: "this server has no Google sign-in" });
+    return google(req, res, query, db, now);
   }
 
   if (id === "session") {
@@ -556,4 +569,84 @@ export async function handleAccount(
   }
 
   return send(res, 404, { error: "not found" });
+}
+
+// ---------- signing in with Google ----------
+
+/** The address Google sends the browser back to; it has to be listed on the OAuth client exactly so. */
+const googleReturn = (req: IncomingMessage) =>
+  `${(process.env.PUBLIC_URL ?? "").trim().replace(/\/+$/, "") || `${isHttps(req) ? "https" : "http"}://${req.headers.host}`}/api/account/google`;
+const back = (res: ServerResponse, hash: string) => {
+  res.writeHead(302, { Location: `/${hash}`, "Cache-Control": "no-store" });
+  res.end();
+};
+
+/**
+ * GET /api/account/google, twice (the OAuth code flow). Without ?code it sends the browser to Google, with a random
+ * state kept in a short cookie. Google sends it back here with ?code and that state: the code is traded for the
+ * account's ID token straight from Google over TLS (so the token needs no signature check), and an address Google has
+ * confirmed signs in to its account, or makes one. The browser lands on #/account either way; src/account.ts says
+ * what came of it.
+ */
+async function google(req: IncomingMessage, res: ServerResponse, query: URLSearchParams, db: DatabaseSync, now: number) {
+  const g = GOOGLE!;
+  const cookie = (value: string, seconds: number) =>
+    `${GOOGLE_COOKIE}=${value}; Path=/api/account/google; HttpOnly; SameSite=Lax; Max-Age=${seconds}${isHttps(req) ? "; Secure" : ""}`;
+  if (!query.has("code") && !query.has("error")) {
+    const state = newToken();
+    res.setHeader("Set-Cookie", cookie(state, 600));
+    const to = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+    for (const [k, v] of Object.entries({ client_id: g.id, redirect_uri: googleReturn(req), response_type: "code", scope: "openid email profile", state, prompt: "select_account" }))
+      to.searchParams.set(k, v);
+    res.writeHead(302, { Location: to.href, "Cache-Control": "no-store" });
+    return res.end();
+  }
+  const state = cookieOf(req, GOOGLE_COOKIE);
+  res.setHeader("Set-Cookie", cookie("", 0));
+  const code = query.get("code");
+  // Someone who said no at Google, or a link not started from this browser (a forged one would sign it in as someone else).
+  if (!code || !state || query.get("state") !== state) return back(res, "#/account");
+  limit(signUps, clientOf(req));
+  const answer = await fetch(GOOGLE_TOKEN_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ code, client_id: g.id, client_secret: g.secret, redirect_uri: googleReturn(req), grant_type: "authorization_code" }),
+    signal: AbortSignal.timeout(15_000),
+  }).then((r) => (r.ok ? (r.json() as Promise<{ id_token?: string }>) : null), () => null);
+  let who: { aud?: string; iss?: string; email?: string; email_verified?: boolean; name?: string } = {};
+  try {
+    who = JSON.parse(Buffer.from(String(answer?.id_token ?? "").split(".")[1] ?? "", "base64url").toString());
+  } catch {
+    // no token, or not one: nobody is signed in
+  }
+  const email = String(who.email ?? "").trim().toLowerCase();
+  if (who.aud !== g.id || !["accounts.google.com", "https://accounts.google.com"].includes(who.iss ?? "") || who.email_verified !== true || !email || email.length > 254) {
+    console.error("Google sign-in was refused: no confirmed address came back");
+    return back(res, "#/account");
+  }
+  let name: string;
+  try {
+    name = parseName(String(who.name ?? "").slice(0, MAX_NAME));
+  } catch {
+    name = email.split("@")[0].slice(0, MAX_NAME);
+  }
+  const hash = await hashPassword(randomBytes(32).toString("hex"));
+  const { id, confirms } = transaction(db, () => {
+    const row = stmt(db, "SELECT id, verified_at AS verifiedAt FROM accounts WHERE email = ?").get(email) as { id: number; verifiedAt: number | null } | undefined;
+    if (!row) {
+      signUps.fail(clientOf(req));
+      return { id: Number(stmt(db, "INSERT INTO accounts (email, name, password, verified_at, created_at) VALUES (?, ?, ?, ?, ?)").run(email, name, hash, now, now).lastInsertRowid), confirms: false };
+    }
+    if (row.verifiedAt !== null) return { id: row.id, confirms: false };
+    // An account nobody confirmed may have been made by someone else with this address: Google says whose it is, so
+    // whoever made it loses the password and every session they had.
+    stmt(db, "UPDATE accounts SET verified_at = ?, password = ? WHERE id = ?").run(now, hash, row.id);
+    stmt(db, "DELETE FROM sessions WHERE account_id = ?").run(row.id);
+    return { id: row.id, confirms: true };
+  });
+  if (confirms) mailAdmins(db, id, mailLang(query.get("lang")));
+  startSession(db, req, res, id, now);
+  // startSession set the session cookie; the state cookie is cleared alongside it.
+  res.setHeader("Set-Cookie", [String(res.getHeader("Set-Cookie")), cookie("", 0)]);
+  return back(res, "#/account");
 }
