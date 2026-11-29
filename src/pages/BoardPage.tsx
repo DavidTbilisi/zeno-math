@@ -29,7 +29,7 @@ import { ItemPanel, PanelSlot, type Flushes, type ScreenBox } from "../component
 import { SHAPES } from "../math/shapes";
 import { itemAt } from "../live/hit";
 import { freeY, midX, placeOnBoard, showClear, ShapesPanel, SHAPES_TAB, shapesIcon } from "../components/ShapesPanel";
-import { isLiveLink, liveDataOf, liveElement } from "../live/element";
+import { isLiveLink, liveDataOf, liveElement, type LiveData } from "../live/element";
 import { LiveView, type LiveHost } from "../live/LiveView";
 import { isLiveKind, LIVE_SIZES, type LiveKind } from "../math/live";
 import type { RenderedSvg } from "../math/latex";
@@ -703,6 +703,26 @@ export function BoardPage({ id }: { id: string }) {
     excalidraw.current = a;
     setExcalidrawApi(a);
   }, []);
+  // Dev builds only: window.__zeno lets an agent or a test insert live pieces and read or set their state without
+  // clicking by pixel. Runs after every render so it always holds this render's addLive and host.
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    const pieces = () =>
+      (excalidraw.current?.getSceneElements() ?? []).flatMap((el) => {
+        const d = liveDataOf(el);
+        return d ? [{ id: el.id, kind: d.live, state: d.state }] : [];
+      });
+    Object.assign(window, {
+      __zeno: {
+        pieces,
+        insert: (kind: LiveKind) => (addLive(kind), pieces().at(-1)?.id),
+        setState: (id: string, state: object) => {
+          const p = pieces().find((q) => q.id === id);
+          if (p) liveHost.current.update(id, { live: p.kind, state } as LiveData);
+        },
+      },
+    });
+  });
   // In a lesson this board is in a frame beside the host's, and the lesson's page around it hands the host's drawing
   // in: it is copied onto the board here, by the board's own writer, beside what is on it, and saved like any change.
   // A copy is taken once, however often it is offered (the page asks until it is answered).
