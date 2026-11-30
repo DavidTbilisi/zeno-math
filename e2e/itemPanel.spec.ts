@@ -172,3 +172,19 @@ test("one click on a piece reaches its button; its right-click panel holds only 
   await expect(panel).toHaveCount(0);
   await expect(page.locator(".live-numberShapes")).toHaveCount(1);
 });
+
+test("on a phone, a tool's panel closes Insert, which would sit under it; Shapes opens and closes", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 760 });
+  await newBoard(page);
+  await insertGroup(page, /Algebra/);
+  await insertPanel(page).getByRole("button", { name: /Formula/ }).click();
+  await expect(page.locator(".item-panel").getByRole("heading", { name: "Formula" })).toBeVisible();
+  await expect(insertPanel(page)).toHaveCount(0);
+  await page.keyboard.press("Escape");
+
+  const shapes = page.locator(".board-bar .shapes-btn");
+  await shapes.click();
+  await expect(page.locator(".sidebar")).toBeVisible();
+  await shapes.click();
+  await expect(page.locator(".sidebar")).toHaveCount(0);
+});

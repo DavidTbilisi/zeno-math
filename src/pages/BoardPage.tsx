@@ -565,6 +565,8 @@ export function BoardPage({ id }: { id: string }) {
       // Insert stays open; the keyboard goes to the board, where the new piece is selected (Delete, Escape, arrows).
       return document.querySelector<HTMLElement>(".excalidraw-container")?.focus({ preventScroll: true });
     }
+    // On a phone Insert fills the lower half of the screen, under the tool's panel: it closes to give the board back.
+    if (matchMedia("(max-width: 640px)").matches) setInserting(false);
     if (drop && inPanel(it.kind)) return openNew(it.kind, it.start, drop);
     open({ kind: it.kind, start: it.start });
   };
@@ -815,7 +817,8 @@ export function BoardPage({ id }: { id: string }) {
         </span>
         <div className="spacer" />
         <button className="btn search-btn" onClick={openPalette} title={t.searchButton} aria-label={t.searchButton}><BarIcon name="search" /></button>
-        <button className="btn shapes-btn" onClick={() => excalidraw.current?.toggleSidebar({ name: "default", tab: SHAPES_TAB })} title={t.shapes.title}>
+        {/* data-prevent-outside-click: Excalidraw shuts its sidebar on a press outside it, before this click reopens it. */}
+        <button className="btn shapes-btn" data-prevent-outside-click onClick={() => excalidraw.current?.toggleSidebar({ name: "default", tab: SHAPES_TAB })} title={t.shapes.title}>
           <BarIcon name="shapes" /> <span className="btn-label minor">{t.shapes.button}</span>
         </button>
         <button ref={insertBtn} className="btn primary insert-btn" onClick={() => setInserting(!inserting)} title={t.site.insert.title} aria-expanded={inserting}>
