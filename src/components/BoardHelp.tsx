@@ -10,7 +10,9 @@ export function BoardHelp({ onTour }: { onTour: () => void }) {
   const [pos, setPos] = useState({ top: 0, right: 0 });
   const toggle = (e: React.MouseEvent<HTMLButtonElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
-    setPos({ top: r.bottom + 6, right: Math.max(8, window.innerWidth - r.right) });
+    // On a phone the bar wraps and ? can sit at the left edge: keep the whole box on screen.
+    const width = Math.min(320, window.innerWidth - 32); // .board-help's CSS width
+    setPos({ top: r.bottom + 6, right: Math.min(Math.max(8, window.innerWidth - r.right), window.innerWidth - width - 8) });
     setOpen(!open);
   };
   return (

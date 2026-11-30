@@ -34,13 +34,18 @@ test("a first visit shows the welcome card and the board's tour, once", async ({
   await page.locator(".excalidraw").waitFor();
   await expect(page.locator(".board-bar .insert-btn")).toBeVisible();
   await expect(tour).toHaveCount(0);
-  await page.getByRole("button", { name: h.board.title }).click();
-  // The box hangs below the bar, not clipped inside it (the bar scrolls sideways).
-  const seen = await page.locator(".board-help").evaluate((el) => {
+  // The ? box hangs below the bar, not clipped inside it (the bar scrolls sideways), and stays on a phone's screen.
+  const helpShows = () => page.locator(".board-help").evaluate((el) => {
     const r = el.getBoundingClientRect();
-    return el.contains(document.elementFromPoint(r.x + r.width / 2, r.bottom - 10));
+    return r.left >= 0 && r.right <= innerWidth && el.contains(document.elementFromPoint(r.x + r.width / 2, r.bottom - 10));
   });
-  expect(seen).toBe(true);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: h.board.title }).click();
+  expect(await helpShows()).toBe(true);
+  await page.getByRole("button", { name: h.board.title }).click();
+  await page.setViewportSize({ width: 1280, height: 860 });
+  await page.getByRole("button", { name: h.board.title }).click();
+  expect(await helpShows()).toBe(true);
   await page.locator(".board-help").getByRole("button", { name: h.board.tour }).click();
   await expect(tour).toContainText(h.board.steps.insert);
   await tour.getByRole("button", { name: h.tour.skip }).click();
