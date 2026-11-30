@@ -1,6 +1,7 @@
 // The board's ? (#875): what the keys do, and the tour again.
 import { useState } from "react";
 import { useI18n } from "../i18n";
+import { underButton } from "./ShareBox";
 
 export function BoardHelp({ onTour }: { onTour: () => void }) {
   const { t } = useI18n();
@@ -9,10 +10,7 @@ export function BoardHelp({ onTour }: { onTour: () => void }) {
   // The board bar scrolls sideways and so clips anything below it: the box is fixed under the button instead.
   const [pos, setPos] = useState({ top: 0, right: 0 });
   const toggle = (e: React.MouseEvent<HTMLButtonElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    // On a phone the bar wraps and ? can sit at the left edge: keep the whole box on screen.
-    const width = Math.min(320, window.innerWidth - 32); // .board-help's CSS width
-    setPos({ top: r.bottom + 6, right: Math.min(Math.max(8, window.innerWidth - r.right), window.innerWidth - width - 8) });
+    setPos(underButton(e.currentTarget.getBoundingClientRect(), 320)); // .board-help's CSS width
     setOpen(!open);
   };
   return (

@@ -9,6 +9,13 @@ import { useI18n } from "../i18n";
 export const shareLink = (token: string) => `${location.origin}${location.pathname}#/s/${token}`;
 const lessonLink = (token: string) => `${location.origin}${location.pathname}#/l/${token}`;
 
+/** Where a fixed box of `width` px opens under a button: right edges lined up, but never off the screen's left, which
+ * happens on a phone where the bar wraps and the button sits near the left edge. */
+export const underButton = (r: DOMRect, width: number) => ({
+  top: r.bottom + 6,
+  right: Math.min(Math.max(8, window.innerWidth - r.right), window.innerWidth - Math.min(width, window.innerWidth - 32) - 8),
+});
+
 export function ShareBox({ id, token, onChange, lesson, onLesson }: {
   id: string; token: string | null; onChange: (token: string | null) => void;
   /** The lesson the board hosts (null for none), and what to do when it starts or ends. */
@@ -22,7 +29,7 @@ export function ShareBox({ id, token, onChange, lesson, onLesson }: {
   const [pos, setPos] = useState({ top: 0, right: 0 });
   const toggle = () => {
     const r = box.current?.getBoundingClientRect();
-    if (r) setPos({ top: r.bottom + 6, right: Math.max(8, window.innerWidth - r.right) });
+    if (r) setPos(underButton(r, 340)); // .share-box's CSS width
     setOpen((o) => !o);
   };
   useEffect(() => {

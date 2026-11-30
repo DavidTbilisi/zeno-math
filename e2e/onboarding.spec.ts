@@ -34,18 +34,22 @@ test("a first visit shows the welcome card and the board's tour, once", async ({
   await page.locator(".excalidraw").waitFor();
   await expect(page.locator(".board-bar .insert-btn")).toBeVisible();
   await expect(tour).toHaveCount(0);
-  // The ? box hangs below the bar, not clipped inside it (the bar scrolls sideways), and stays on a phone's screen.
-  const helpShows = () => page.locator(".board-help").evaluate((el) => {
-    const r = el.getBoundingClientRect();
-    return r.left >= 0 && r.right <= innerWidth && el.contains(document.elementFromPoint(r.x + r.width / 2, r.bottom - 10));
-  });
-  await page.setViewportSize({ width: 390, height: 844 });
+  // The ? and Share boxes hang below the bar, not clipped inside it (the bar scrolls sideways), and stay on a phone's
+  // screen when the bar wraps and their button sits near the left edge.
+  const boxes = [[page.getByRole("button", { name: h.board.title }), ".board-help"], [page.locator(".board-bar .share > button"), ".share-box"]] as const;
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 860 });
+    for (const [button, box] of boxes) {
+      await button.click();
+      const shows = await page.locator(box).evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return r.left >= 0 && r.right <= innerWidth && el.contains(document.elementFromPoint(r.x + r.width / 2, r.bottom - 10));
+      });
+      expect(shows, `${box} at ${width} px`).toBe(true);
+      await button.click();
+    }
+  }
   await page.getByRole("button", { name: h.board.title }).click();
-  expect(await helpShows()).toBe(true);
-  await page.getByRole("button", { name: h.board.title }).click();
-  await page.setViewportSize({ width: 1280, height: 860 });
-  await page.getByRole("button", { name: h.board.title }).click();
-  expect(await helpShows()).toBe(true);
   await page.locator(".board-help").getByRole("button", { name: h.board.tour }).click();
   await expect(tour).toContainText(h.board.steps.insert);
   await tour.getByRole("button", { name: h.tour.skip }).click();
