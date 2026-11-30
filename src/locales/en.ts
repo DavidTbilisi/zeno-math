@@ -18963,6 +18963,7 @@ export const en = {
       withAnswers: "With answers",
       newSet: "New set",
       answerHere: "Your answer",
+      space: "Space",
       solving: "Working it out…",
       reset: "Reset progress",
       joinClass: "Join a class (for a class study)",

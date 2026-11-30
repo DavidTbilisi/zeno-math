@@ -17,6 +17,7 @@ import {
   type SkillId, type Verdict,
 } from "../math/practice";
 import { renderSolution } from "../math/practiceSolve";
+import { PAD_BASE, PAD_KEYS } from "../math/numberPad";
 import { svgToDataUrl } from "../math/svg";
 import { Countdown } from "./Countdown";
 import { AnswerField, PlayAnswer } from "./PlayAnswer";
@@ -29,7 +30,7 @@ import { account, useAccount } from "../account";
 import { PRACTICE_KEY } from "../model/accountState";
 import { replaceOnSync } from "../sync";
 import { TestRunner } from "./TestRunner";
-import { ChoicePicks, ListPicks, Segmented, SignPicks, startOr, Tabs, TargetPicks, TogglePicks } from "./ui";
+import { ChoicePicks, ListPicks, NumberPad, Segmented, SignPicks, startOr, Tabs, TargetPicks, TogglePicks } from "./ui";
 import { LINE_LETTERS } from "../math/proofs";
 import { WorkInSteps } from "./WorkInSteps";
 import { MarkProblem } from "./MarkProblem";
@@ -1054,6 +1055,21 @@ export function PracticeDialog(props: Props) {
                 </div>
                 )}
               </AnswerField>
+              {/* Keys only add to the end, and the box isn't focused after one, so a phone keeps its own keyboard shut. */}
+              {PAD_KEYS[cur.ex.format] && !cur.ex.play && !done && stepping !== "now" && (
+                <NumberPad
+                  keys={[...PAD_BASE, ...PAD_KEYS[cur.ex.format]!]}
+                  space={w.ui.space}
+                  onKey={(k) => {
+                    setInput((x) => x + k);
+                    setVerdict(null);
+                  }}
+                  onBack={() => {
+                    setInput((x) => x.slice(0, -1));
+                    setVerdict(null);
+                  }}
+                />
+              )}
               {cur.ex.format === "sign" && !done && (
                 <SignPicks
                   onPick={(s) => {
