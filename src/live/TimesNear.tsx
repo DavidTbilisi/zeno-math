@@ -1,7 +1,7 @@
-// Times facts from the easy ones (src/math/timesNear.ts): n rows of dots, one column per group of n. The easy fact's
-// columns come first (10 × n or 5 × n, split after five so they are counted in fives); tapping the last one crosses
-// it out, so 9 × n is 10 × n − n, and tapping the dashed one after five fills it in, so 6 × n is 5 × n + n. A crossed
-// column stays in sight; tapping it again brings it back.
+// Times facts from the easy ones (src/math/timesNear.ts): n rows of dots, one column per group of n. The starting
+// fact's columns come first (split after five so they are counted in fives); tapping the last one crosses it out, so
+// 9 × n is 10 × n − n (and 8 × n is 9 × n − n), and tapping the dashed one after them fills it in, so 6 × n is
+// 5 × n + n (and 7 × n is 6 × n + n). A crossed column stays in sight; tapping it again brings it back.
 import { NEAR_FROM, NEAR_N, NEAR_TABLES, nearLine, type NearTable } from "../math/timesNear";
 import { BLUE, GREEN, keyTap, NumBox, RED, Tabs } from "./hand";
 import { fill, FONT, INK, type PieceProps } from "./ui";
@@ -73,7 +73,7 @@ export function TimesNear({ state, set, w: words, svgRef }: PieceProps<"timesNea
       <svg className="hand-pic" width={W} height={H} viewBox={`0 0 ${W} ${H}`} fontFamily={FONT}
         style={{ touchAction: "none", userSelect: "none" }} role="group" aria-label={line}>
         <rect width={W} height={H} fill="#fff" />
-        <Tabs x={PAD} y={16} keys={KEYS} on={`${table}`} names={{ 9: "9 × n", 6: "6 × n", 4: "4 × n" }}
+        <Tabs x={PAD} y={16} keys={KEYS} on={`${table}`} names={Object.fromEntries(KEYS.map((k) => [k, `${k} × n`])) as Record<`${NearTable}`, string>}
           onPick={(k) => set({ table: Number(k) as NearTable, n, done: false })} />
         <text x={W - PAD - 74} y={37} fontSize={20} fontStyle="italic" textAnchor="end" fill={INK}>n =</text>
         <NumBox x={W - PAD - 66} y={8} w={66} h={42} value={n} min={NEAR_N[0]} max={NEAR_N[1]} label="n" onChange={(v) => set({ ...state, n: v, done: false })} />

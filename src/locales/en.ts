@@ -6631,7 +6631,7 @@ export const en = {
       },
     },
     timesNear: {
-      hint: "Pick the times table and turn n. Tap the dashed column: for 9 × n and 4 × n it crosses out one column of n from 10 × n or 5 × n; for 6 × n it adds one column of n to 5 × n. Tap it again to bring it back.",
+      hint: "Pick the times table and turn n. Tap the dashed column to take away or add one column of n: 9 × n is 10 × n − n, 8 × n is 9 × n − n, 6 × n is 5 × n + n, 7 × n is 6 × n + n, 4 × n is 5 × n − n. Tap it again to bring it back.",
       take: "Take away one column of {n}",
       add: "Add one column of {n}",
     },
