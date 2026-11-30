@@ -2261,9 +2261,10 @@ span.board-home:hover { background: none; }
 .share-box hr { width: 100%; border: 0; border-top: 1px solid var(--border); margin: 4px 0; }
 
 /* The number pad under a practice answer: a calculator's digits, the signs beside them. */
-.number-pad { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-.number-pad-digits { display: grid; grid-template-columns: repeat(3, 3em); gap: 6px; }
+/* Keys narrow rather than wrap: wrapped, the signs fell under the digits and a 320 px phone got a pad taller than its screen. */
+.number-pad { display: flex; gap: 6px; margin-top: 6px; }
+.number-pad-digits { display: grid; grid-template-columns: repeat(3, minmax(2.2em, 3em)); gap: 6px; }
 /* Signs fill columns of four, as tall as the digits, however many the format adds. */
-.number-pad-signs { display: grid; grid-template-rows: repeat(4, auto); grid-auto-flow: column; grid-auto-columns: 3em; gap: 6px; }
-.number-pad .btn { justify-content: center; min-height: 2.6em; font-size: 18px; font-weight: 600; }
+.number-pad-signs { display: grid; grid-template-rows: repeat(4, auto); grid-auto-flow: column; grid-auto-columns: minmax(2.2em, 3em); gap: 6px; }
+.number-pad .btn { justify-content: center; padding-inline: 0; min-height: 2.6em; font-size: 18px; font-weight: 600; }
 .number-pad-digits .btn:last-child { grid-column: 2; }
