@@ -102,6 +102,7 @@ import { SimHand } from "./SimHand";
 import { AreaBlocks } from "./AreaBlocks";
 import { Counters } from "./Counters";
 import { SignArrow } from "./SignArrow";
+import { TimesNear } from "./TimesNear";
 import { SignPattern } from "./SignPattern";
 import { Cards } from "./Cards";
 import { GeoLab } from "./GeoLab";
@@ -273,6 +274,7 @@ export const PIECES: { [K in LiveKind]: ComponentType<PieceProps<K>> } = {
   areaBlocks: AreaBlocks,
   counters: Counters,
   signArrow: SignArrow,
+  timesNear: TimesNear,
   signPattern: SignPattern,
   cards: Cards,
   geoLab: GeoLab,

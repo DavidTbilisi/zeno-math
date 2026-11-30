@@ -44,6 +44,7 @@ export const MENUS: MenuGroup[] = [
           { live: "compare", icon: "⚖" },
           { live: "dots", icon: "⁘" },
           { live: "areaBlocks", icon: "🧱" },
+          { live: "timesNear", icon: "9×" },
           { live: "numberLine", icon: "↔" },
           { live: "counters", icon: "±" },
           { live: "signArrow", icon: "↻" },

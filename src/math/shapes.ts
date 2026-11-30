@@ -2596,6 +2596,13 @@ function countersPreview(): Piece[] {
   ];
 }
 
+function timesNearPreview(): Piece[] {
+  // Three rows of ten dots, split after five; the last column is crossed out: 9 × 3 is 10 × 3 − 3.
+  const at = (c: number, r: number): Pt => [26 + c * 16 + (c >= 5 ? 8 : 0), 40 + r * 16];
+  const dots = [0, 1, 2].flatMap((r) => Array.from({ length: 10 }, (_, c) => ellipse(...at(c, r), 6, 6, c === 9 ? { fill: FILL.red, color: RED, width: 1 } : { fill: FILL.blue, color: BLUE, width: 1 })));
+  return [...dots, seg([at(9, 0)[0] - 8, 28], [at(9, 2)[0] + 8, 84], { color: RED, width: 2 }), text(100, 116, "9 × 3 = 30 − 3", 15)];
+}
+
 function signArrowPreview(): Piece[] {
   // A number line; an arrow to −3 swings over the top of 0, dashed, to +3 on the other side.
   const ticks = [-4, -3, -2, -1, 0, 1, 2, 3, 4].map((n) => seg([100 + n * 20, 76], [100 + n * 20, 84], { color: MUTED, width: n ? 1 : 2 }));
@@ -2953,6 +2960,7 @@ export const SHAPES: readonly ShapeDef[] = [
   { id: "liveAreaBlocks", build: areaBlocksPreview, live: "areaBlocks" },
   { id: "liveCounters", build: countersPreview, live: "counters" },
   { id: "liveSignArrow", build: signArrowPreview, live: "signArrow" },
+  { id: "liveTimesNear", build: timesNearPreview, live: "timesNear" },
   { id: "liveSignPattern", build: signPatternPreview, live: "signPattern" },
   { id: "liveExprMatch", build: exprMatchPreview, live: "exprMatch" },
   { id: "liveGeoLab", build: geoLabPreview, live: "geoLab" },
