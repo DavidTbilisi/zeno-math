@@ -35,6 +35,7 @@ import type { LiveBalance } from "./balance";
 import type { LiveMachine } from "./machine";
 import type { LiveGrow } from "./growing";
 import { SHAPES_START, type LiveNumberShapes } from "./numberShapes";
+import { BLOCKS_START, type LiveBlockShapes } from "./blockShapes";
 import { TILES_START, type LiveAlgebraTiles } from "./algebraTiles";
 import type { PlaceValueSpec } from "./placeValue";
 import { CUBES_START, type LiveCubes } from "./cubes";
@@ -646,6 +647,7 @@ export type LiveStates = {
   machine: LiveMachine;
   growing: LiveGrow;
   numberShapes: LiveNumberShapes;
+  blockShapes: LiveBlockShapes;
   algebraTiles: LiveAlgebraTiles;
   baseTen: PlaceValueSpec;
   cubes: LiveCubes;
@@ -843,6 +845,7 @@ export const LIVE_SIZES: Record<LiveKind, [number, number]> = {
   machine: [600, 610],
   growing: [600, 660],
   numberShapes: [640, 740],
+  blockShapes: [680, 580],
   algebraTiles: [680, 640],
   baseTen: [830, 770],
   cubes: [720, 700],
@@ -1042,6 +1045,7 @@ export function initialLive<K extends LiveKind>(kind: K): LiveStates[K] {
     machine: { mode: "puzzle", stage: 0, level: 1, seed: 1, tried: [], typed: "", misses: 0, done: false, streak: 0, said: null },
     growing: { mode: "puzzle", stage: 0, level: 1, seed: 1, built: [], typed: "", misses: 0, done: false, streak: 0, said: null },
     numberShapes: SHAPES_START,
+    blockShapes: BLOCKS_START,
     algebraTiles: TILES_START,
     baseTen: { type: "placeValue", th: 0, h: 1, t: 2, o: 3, showTotal: true },
     cubes: CUBES_START,

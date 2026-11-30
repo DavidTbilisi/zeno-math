@@ -34,6 +34,7 @@ export const MENUS: MenuGroup[] = [
           { live: "hundred", icon: "💯" },
           { live: "soroban", icon: "🧮" },
           { live: "numberShapes", icon: "⠿" },
+          { live: "blockShapes", icon: "🟦" },
         ], shapes: ["tenFrame", "oneCube", "tenRod", "hundredFlat", "hundredSquare", "placeValue"],
       },
       {
