@@ -18959,6 +18959,7 @@ export const ru: Dict = {
       withAnswers: "С ответами",
       newSet: "Новый набор",
       answerHere: "Ваш ответ",
+      space: "Пробел",
       solving: "Решаю…",
       reset: "Сбросить прогресс",
       joinClass: "Присоединиться к классу (для исследования)",

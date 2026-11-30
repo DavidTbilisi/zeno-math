@@ -148,6 +148,24 @@ export function TargetPicks({ cards, ops, onPick, onBack, disabled }: { cards: n
   );
 }
 
+/** A number pad under a typed answer: the digits as on a calculator, then the signs and one to take the last back. */
+export function NumberPad({ keys, space, onKey, onBack }: { keys: string[]; space: string; onKey: (s: string) => void; onBack: () => void }) {
+  const key = (k: string) => (
+    <button key={k} type="button" className="btn" aria-label={k === " " ? space : undefined} onClick={() => onKey(k)}>
+      {k === "-" ? "−" : k === " " ? "␣" : k}
+    </button>
+  );
+  return (
+    <div className="number-pad">
+      <div className="number-pad-digits">{[..."7894561230"].map(key)}</div>
+      <div className="number-pad-signs">
+        {keys.map(key)}
+        <button type="button" className="btn" aria-label="⌫" onClick={onBack}>⌫</button>
+      </div>
+    </div>
+  );
+}
+
 export function SignPicks({ onPick, disabled }: { onPick: (sign: string) => void; disabled?: boolean }) {
   return (
     <div className="field-row sign-picks">

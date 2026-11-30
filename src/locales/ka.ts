@@ -18959,6 +18959,7 @@ export const ka: Dict = {
       withAnswers: "პასუხებით",
       newSet: "ახალი ნაკრები",
       answerHere: "თქვენი პასუხი",
+      space: "ჰარი",
       solving: "ვხსნი…",
       reset: "პროგრესის განულება",
       joinClass: "კლასთან შეერთება (კვლევისთვის)",
