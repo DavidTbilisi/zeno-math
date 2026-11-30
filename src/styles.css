@@ -839,7 +839,7 @@ input.invalid { border-color: var(--danger); }
 .tour-card p { margin: 0 0 10px; }
 .tour-go { display: flex; align-items: center; gap: 6px; }
 .board-help-wrap { position: relative; }
-.board-help { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; width: 320px; display: grid; gap: 8px; padding: 12px 14px;
+.board-help { position: fixed; z-index: 90; width: min(320px, calc(100vw - 32px)); display: grid; gap: 8px; padding: 12px 14px;
   border-radius: 12px; background: var(--surface); color: var(--text); border: 1px solid var(--border); box-shadow: var(--shadow); }
 .board-help dl { display: grid; gap: 6px; margin: 0; }
 .board-help dl div { display: grid; grid-template-columns: 120px 1fr; gap: 8px; }

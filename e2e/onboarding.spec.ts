@@ -35,6 +35,12 @@ test("a first visit shows the welcome card and the board's tour, once", async ({
   await expect(page.locator(".board-bar .insert-btn")).toBeVisible();
   await expect(tour).toHaveCount(0);
   await page.getByRole("button", { name: h.board.title }).click();
+  // The box hangs below the bar, not clipped inside it (the bar scrolls sideways).
+  const seen = await page.locator(".board-help").evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(r.x + r.width / 2, r.bottom - 10));
+  });
+  expect(seen).toBe(true);
   await page.locator(".board-help").getByRole("button", { name: h.board.tour }).click();
   await expect(tour).toContainText(h.board.steps.insert);
   await tour.getByRole("button", { name: h.tour.skip }).click();
