@@ -9,7 +9,7 @@ of `docs/development.md` for what each file does. This file is the short list of
 ```bash
 npm run dev            # web on :5173 (Vite), API on :8787 (node --watch server/index.ts)
 npm run check          # the local check in one go: typecheck, lint on changed files, tests touching the change
-npm run typecheck      # tsc over src AND tests (plain `npx tsc -p .` skips the tests)
+npm run typecheck      # tsc over src AND tests (plain `npx tsc -p .` skips the tests); ~20 s after the first run
 npm run lint
 npm run test:changed   # only the test files that import something changed since main
 node --import ./scripts/ts-register.mjs --test tests/<name>.test.ts   # one test file
@@ -54,6 +54,7 @@ the full suite. The whole e2e suite takes over 30 minutes, so run single specs: 
   `e2e/helpers.ts`); after that, scope selectors to `.live-<kind>`. Pieces use pointer events, not HTML drag and drop.
 - The e2e test "itemPanel … one undo per panel" is flaky under CI load; rerun the failed job before debugging.
 - A dev server on :8787 blocks a local production container on the same port.
+- Typecheck is incremental: its cache is `node_modules/.cache/tsc/`. Delete that folder if tsc reports something stale.
 
 ## Style
 
