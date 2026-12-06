@@ -862,7 +862,7 @@ function renderDivide(s: MentalSpec, w: MentalWords): RenderedSvg {
 
 export type DivTest = { d: number; test: string; ok: boolean };
 
-/** The tests for 2–11 and 13 applied to n: the digits each one looks at (or the number shrunk), and the verdict. */
+/** The tests for 2–13 applied to n: the digits each one looks at (or the number shrunk), and the verdict. */
 export function divisibility(n: number): DivTest[] {
   const str = String(n);
   const last = (k: number) => `…${str.slice(-k)}`;
@@ -894,13 +894,14 @@ export function divisibility(n: number): DivTest[] {
     { d: 9, test: sc.join(" → "), ok: sc[sc.length - 1] === 9 },
     { d: 10, test: last(1), ok: str.endsWith("0") },
     { d: 11, test: `${altText.replace(/^− /, "−")} = ${minus(alt)}`, ok: alt % 11 === 0 },
+    { d: 12, test: "3 · 4", ok: false },
     { d: 13, test: thirteen.vals.map(minus).join(" → "), ok: thirteen.end % 13 === 0 },
   ];
-  const six = tests.find((x) => x.d === 6)!;
-  const two = tests[0].ok;
-  const three = tests[1].ok;
-  six.ok = two && three;
-  six.test = `2 ${two ? "✓" : "✗"} · 3 ${three ? "✓" : "✗"}`;
+  // 6 and 12 are two tests together: 2 and 3, and 3 and 4 (not 2 and 6, which share a 2).
+  const [two, three, four] = [2, 3, 4].map((d) => tests.find((x) => x.d === d)!.ok);
+  const mark = (ok: boolean) => (ok ? "✓" : "✗");
+  Object.assign(tests.find((x) => x.d === 6)!, { ok: two && three, test: `2 ${mark(two)} · 3 ${mark(three)}` });
+  Object.assign(tests.find((x) => x.d === 12)!, { ok: three && four, test: `3 ${mark(three)} · 4 ${mark(four)}` });
   for (const x of tests) if (x.ok !== (n % x.d === 0)) throw new Error(`internal: rule for ${x.d}`);
   return tests;
 }

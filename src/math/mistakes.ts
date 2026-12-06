@@ -65,6 +65,7 @@ export const MISTAKES = [
   "threeForNine",
   "oddSix",
   "tenOnly",
+  "sixForTwelve",
   "centsOneDigit",
   "smallerFromLarger",
   "oneOfEach",

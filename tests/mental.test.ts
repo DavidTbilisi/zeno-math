@@ -225,7 +225,7 @@ test("divisibility rules agree with the remainder", () => {
     // Mostly multiples of the rule numbers, so every rule is hit both ways.
     const n = (1 + rnd(5000)) * [1, 7, 11, 13, 8, 9, 1001, 4][k % 8] + (k % 5 === 0 ? 1 : 0);
     const shown = textOf(renderMental(M({ topic: "rules", a: String(n) }), mw).svg);
-    const yes = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13].filter((d) => n % d === 0);
+    const yes = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].filter((d) => n % d === 0);
     assert.ok(shown.includes(yes.length ? `is divisible by ${yes.join(", ")}.` : "divisible by none"), `${n}: ${shown.slice(-200)}`);
   }
 });

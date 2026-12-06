@@ -17,7 +17,7 @@ test("3748: the last digit for 2, the last two for 4, the digit sum as dots for 
   // 22 dots: seven threes and one over (red), then two nines and four over.
   assert.equal(body.split('fill="#e03131"/>').length - 1, 1 + 4);
   assert.equal(body.split(">✓<").length - 1, 2, "2 and 4");
-  assert.deepEqual([divLook(8), divLook(9), divLook(6)], [{ by: "end", k: 3 }, { by: "sum" }, { by: "both" }]);
+  assert.deepEqual([divLook(8), divLook(9), divLook(6)], [{ by: "end", k: 3 }, { by: "sum" }, { by: "both", of: [2, 3] }]);
   // A three-digit number for 8: every digit looked at, nothing split off.
   assert.ok(!divisibleSvg({ n: 612, offered: [8] }).body.includes(" + <tspan"));
 });
