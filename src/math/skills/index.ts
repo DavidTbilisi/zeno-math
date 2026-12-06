@@ -73,6 +73,7 @@ import rate from "./rate";
 import barModels from "./barModels";
 import rounding from "./rounding";
 import divisibility from "./divisibility";
+import divRules from "./divRules";
 import hcf from "./hcf";
 import primes from "./primes";
 import squares from "./squares";
@@ -365,6 +366,7 @@ export const GENS: Record<SkillId, Gen> = {
   barModels,
   rounding,
   divisibility,
+  divRules,
   hcf,
   primes,
   squares,

@@ -28,7 +28,7 @@ export const SKILL_GLYPHS: Partial<Record<SkillId, string>> = {
   shadeFraction: "◑", compareFractions: "⅓<½", equivalent: "⅔=⁴⁄₆", orderFractions: "<⅓<", makeWhole: "⅓+⅔",
   rate: "km/h", scale: "1:50", inflation: "↑%", moneySense: "%off",
   // number theory
-  bases: "1011₂", divisibility: "÷3?", primes: "2·3·5", modular: "≡", congruences: "ax≡b", crt: "≡≡", fermatEuler: "aᵖ⁻¹", rsa: "RSA",
+  bases: "1011₂", divisibility: "÷3?", divRules: "2·3·4?", primes: "2·3·5", modular: "≡", congruences: "ax≡b", crt: "≡≡", fermatEuler: "aᵖ⁻¹", rsa: "RSA",
   discreteLog: "gˣ=h", bezout: "ax+by", residues: "x²≡a", elGamal: "gᵏ", ellipticCurves: "y²=x³",
   // algebra
   shapePatterns: "○△○△", findRule: "?→", growingPattern: "▪▪▪", balance: "▲=●●",

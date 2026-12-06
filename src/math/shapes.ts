@@ -2603,6 +2603,12 @@ function timesNearPreview(): Piece[] {
   return [...dots, seg([at(9, 0)[0] - 8, 28], [at(9, 2)[0] + 8, 84], { color: RED, width: 2 }), text(100, 116, "9 × 3 = 30 − 3", 15)];
 }
 
+function divStepsPreview(): Piece[] {
+  // 7524 as tiles, 75 grey and 24 orange, the hundreds split off: only the end decides divisibility by 4.
+  const tile = (i: number, c: string, end: boolean) => [rect(30 + i * 40, 30, 34, 42, end ? { fill: "#ffe8cc", color: "#e8590c", width: 2 } : { fill: FILL.gray, color: MUTED, width: 1.5 }), text(47 + i * 40, 51, c, 22)];
+  return [...[..."7524"].flatMap((c, i) => tile(i, c, i >= 2)), text(110, 100, "24 = 4 × 6 ✓", 16), text(110, 128, "100 = 4 × 25", 14, "center", MUTED)];
+}
+
 function signArrowPreview(): Piece[] {
   // A number line; an arrow to −3 swings over the top of 0, dashed, to +3 on the other side.
   const ticks = [-4, -3, -2, -1, 0, 1, 2, 3, 4].map((n) => seg([100 + n * 20, 76], [100 + n * 20, 84], { color: MUTED, width: n ? 1 : 2 }));
@@ -2961,6 +2967,7 @@ export const SHAPES: readonly ShapeDef[] = [
   { id: "liveCounters", build: countersPreview, live: "counters" },
   { id: "liveSignArrow", build: signArrowPreview, live: "signArrow" },
   { id: "liveTimesNear", build: timesNearPreview, live: "timesNear" },
+  { id: "liveDivSteps", build: divStepsPreview, live: "divSteps" },
   { id: "liveSignPattern", build: signPatternPreview, live: "signPattern" },
   { id: "liveExprMatch", build: exprMatchPreview, live: "exprMatch" },
   { id: "liveGeoLab", build: geoLabPreview, live: "geoLab" },
