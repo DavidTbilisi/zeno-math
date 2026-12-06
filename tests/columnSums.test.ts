@@ -177,9 +177,10 @@ test("the answer key of a sheet sets each two-number sum out in columns with its
 });
 
 test("the key's worked sum: carries over the next column, trades struck through with what the digit became", () => {
-  const small = (l: { body: string }) => [...l.body.matchAll(/font-size="16"[^>]*>(\d+)</g)].map((m) => m[1]);
+  const small = (l: { body: string }) => [...l.body.matchAll(/font-size="1[36]"[^>]*>(\d+)</g)].map((m) => m[1]);
   // 2002 − 1666: the ones take a ten across both zeros.
   assert.deepEqual(small(workedLayout(2002, 1666, false)), ["12", "9", "9", "1"]);
+  assert.match(workedLayout(2002, 1666, false).body, /font-size="13"[^>]*>12</); // two digits in smaller type
   assert.equal(workedLayout(2002, 1666, false).body.match(/stroke-linecap/g)?.length, 4);
   // 6786 + 1560: 8 + 6 carries into the hundreds, 7 + 5 + 1 into the thousands.
   assert.deepEqual(small(workedLayout(6786, 1560, true)), ["1", "1"]);

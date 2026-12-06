@@ -404,7 +404,8 @@ export function writtenLayout(a: string, b: string, sign: "+" | "−", c = "", m
   out.push(text(10, yB, sign, { size: SIZE }));
   out.push(`<line x1="0" y1="${yLine}" x2="${right + 4}" y2="${yLine}" stroke="${INK}" stroke-width="2.5"/>`);
   for (const m of marks) {
-    out.push(text(X(m.j), yA - 34, m.d, { size: 16, color: B.stroke, bold: true }));
+    // A two-digit mark (12) in smaller type, so it keeps to its own column.
+    out.push(text(X(m.j), yA - 34, m.d, { size: m.d.length > 1 ? 13 : 16, color: B.stroke, bold: true }));
     if (m.strike) out.push(`<line x1="${X(m.j) - 9}" y1="${yA + 2}" x2="${X(m.j) + 9}" y2="${yA - 22}" stroke="${B.stroke}" stroke-width="2.5" stroke-linecap="round"/>`);
   }
   return { body: `<g ${FONT}>${out.join("")}</g>`, w: right + 6, h: yC + 10 };
