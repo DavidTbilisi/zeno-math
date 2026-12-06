@@ -56,3 +56,24 @@ test("long division by hand: digit tiles, tap the working, the step track, digit
   for (let i = 0; i < 2; i++) await piece.getByRole("slider", { name: "Divide by: the 1s digit" }).press("ArrowDown");
   await expect(piece).toContainText("1724 ÷ 0 is undefined.");
 });
+
+test("long division with blocks: a thousand cube changed for ten hundreds", async ({ page }) => {
+  const piece = await boardWith(page, "Long division, step by step", ".live-division");
+  // 624 ÷ 12 → 1624 ÷ 4, then blocks on.
+  await piece.getByRole("slider", { name: "Number to divide: the 1000s digit" }).press("ArrowUp");
+  await piece.getByRole("slider", { name: "Divide by: the 10s digit" }).press("ArrowDown");
+  for (let i = 0; i < 2; i++) await piece.getByRole("slider", { name: "Divide by: the 1s digit" }).press("ArrowUp");
+  await piece.getByRole("button", { name: "Blocks", exact: true }).click();
+  await expect(piece).toContainText("1 of the thousands can't go round 4 groups");
+  if (SHOTS) await piece.screenshot({ path: `${SHOTS}/divisionThousands-0.png` });
+
+  const board = piece.locator("svg").filter({ hasText: "1 → 10" });
+  const cube = (await board.locator("g[style*='grab']").first().boundingBox())!;
+  const change = (await board.getByText("1 → 10").boundingBox())!;
+  await page.mouse.move(cube.x + cube.width / 2, cube.y + cube.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(change.x + change.width / 2, change.y + change.height / 2, { steps: 8 });
+  await page.mouse.up();
+  await expect(piece).toContainText("Every group can have more hundreds");
+  if (SHOTS) await piece.screenshot({ path: `${SHOTS}/divisionThousands-1.png` });
+});
