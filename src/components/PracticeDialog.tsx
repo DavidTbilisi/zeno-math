@@ -144,6 +144,9 @@ export function PracticeDialog(props: Props) {
   const [count, setCount] = useState(initial && initial.count > 1 ? initial.count : 8);
   const [withAnswers, setWithAnswers] = useState(initial?.answers ?? true);
   const [sheetSeed, setSheetSeed] = useState(initial?.seed ?? newSeed());
+  const [also, setAlso] = useState<SkillId | null>(initial?.also ?? null);
+  // While on, the next topic chip clicked is the sheet's second skill instead of a new first one.
+  const [pickingAlso, setPickingAlso] = useState(false);
   const [progress, setProgress] = useState<Progress>(loadProgress);
   /** The placement under way (pick "place"), and whether the grade being practised was just found by one. */
   const [placing, setPlacing] = useState<Placement | null>(null);
@@ -615,6 +618,8 @@ export function PracticeDialog(props: Props) {
   };
   // A new topic or level starts a new question (free practice only: class practice has no topic menus).
   const choose = (a: Area, p: Pick, L: Level) => {
+    if (a !== area || p === "mixed") setAlso(null);
+    setPickingAlso(false);
     // From a session's summary, a new topic starts the next session.
     if (summary) (setSession([]), setSessionLit([]), setSummary(false));
     setArea(a);
@@ -708,7 +713,9 @@ export function PracticeDialog(props: Props) {
 
   // ---------- worksheet ----------
 
-  const sheetSpec: PracticeSpec = { area, skill: pick === "grade" || pick === "place" || pick === "claim" ? "mixed" : pick, level, seed: sheetSeed, count, answers: withAnswers };
+  const sheetSkill = pick === "grade" || pick === "place" || pick === "claim" ? "mixed" : pick;
+  const sheetAlso = sheetSkill !== "mixed" && also && also !== sheetSkill ? also : null;
+  const sheetSpec: PracticeSpec = { area, skill: sheetSkill, level, seed: sheetSeed, count, answers: withAnswers, ...(sheetAlso ? { also: sheetAlso } : {}) };
   const sheet = useMemo(() => {
     if (mode !== "sheet") return null;
     try {
@@ -719,7 +726,7 @@ export function PracticeDialog(props: Props) {
     }
     // sheetSpec is rebuilt every render from exactly these.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, area, pick, level, sheetSeed, count, withAnswers, w]);
+  }, [mode, area, pick, level, sheetSeed, count, withAnswers, sheetAlso, w]);
 
   const insert = () => {
     if (!onSubmit) return;
@@ -808,8 +815,10 @@ export function PracticeDialog(props: Props) {
   const stat = (s: SkillId) => progress.stats[s];
   const chip = (s: SkillId | "mixed") => {
     const st = s === "mixed" ? undefined : stat(s);
+    const on = pick === s || (mode === "sheet" && sheetAlso === s);
+    const click = () => (pickingAlso && s !== "mixed" ? (setAlso(s), setPickingAlso(false)) : (choose(area, s, level), bringUp()));
     return (
-      <button key={s} className={`chip text${pick === s ? " selected" : ""}`} aria-pressed={pick === s} onClick={() => (choose(area, s, level), bringUp())}>
+      <button key={s} className={`chip text${on ? " selected" : ""}`} aria-pressed={on} onClick={click}>
         {s === "mixed" ? w.mixed : w.skills[s]}
         {st && st.seen > 0 && <span className="practice-stat"> {fill(w.ui.progress, { right: st.right, seen: st.seen })}</span>}
       </button>
@@ -1315,6 +1324,16 @@ export function PracticeDialog(props: Props) {
               <span>{w.ui.withAnswers}</span>
             </label>
             <button className="btn small" onClick={() => setSheetSeed(newSeed())}>🎲 {w.ui.newSet}</button>
+            {sheetSkill !== "mixed" &&
+              (sheetAlso ? (
+                <button className="btn small" aria-label={w.ui.removeSecond} onClick={() => setAlso(null)}>
+                  ＋ {w.skills[sheetAlso]} ✕
+                </button>
+              ) : (
+                <button className={`btn small${pickingAlso ? " primary" : ""}`} aria-pressed={pickingAlso} onClick={() => setPickingAlso(!pickingAlso)}>
+                  {pickingAlso ? w.ui.pickSecond : `＋ ${w.ui.secondTopic}`}
+                </button>
+              ))}
           </div>
           <div className="preview">
             {sheet?.src ? <img src={sheet.src} alt="" style={{ maxWidth: "100%" }} /> : <span className="error">{sheet?.error}</span>}

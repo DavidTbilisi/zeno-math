@@ -2420,8 +2420,8 @@ The front page for schools and universities is published at **[davidtbilisi.gith
     steps from arriving to practising, and the pages, board tools, practice skills, referring sites, screens,
     languages and script errors seen most. Only names and numbers are kept: no cookie, no visitor id, no address —
     see [Usage counts](self-hosting.md#usage-counts)
-  - *Worksheet*: 4–20 questions on one skill or mixed, with an answer key, put on the board in one click (and
-    re-opened to change them)
+  - *Worksheet*: 4–20 questions on one skill, two skills (the second half on the second) or mixed, with an answer
+    key, put on the board in one click (and re-opened to change them)
 - **Vector spaces** (in *[ ] Matrices*) — exact fractions, pictures for ℝ² and ℝ³
   - *Span & independence*: row reduction to the pivots, rank = dim span, a basis from the pivot columns,
     the dependency relation (2v₁ + 3v₂ − v₃ = 0), and the span drawn as a line or plane
