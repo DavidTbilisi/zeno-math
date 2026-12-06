@@ -727,6 +727,8 @@ export type PracticeSpec = {
   seed: number;
   count: number;
   answers: boolean;
+  /** A second skill on the same sheet: its questions fill the second half, after the first skill's. */
+  also?: SkillId;
   /** For a screen that shows a question answered by doing with its own picture (the grid, the line, the dots that flash): its picture is left off the card. */
   screen?: boolean;
 };
@@ -738,6 +740,11 @@ export function exercisesOf(spec: PracticeSpec, w: PracticeWords): Exercise[] {
   const skills = spec.skill === "mixed" ? [...SKILLS[spec.area]] : [spec.skill];
   const n = Math.max(1, Math.min(30, Math.round(spec.count)));
   if (n === 1) return [exercise(skills[spec.seed % skills.length], spec.level, spec.seed, w)];
+  // In two blocks rather than taking turns: a child copying the sheet into a notebook does one kind, then the other.
+  if (spec.also && spec.skill !== "mixed") {
+    const [a, b] = [spec.skill, spec.also];
+    return Array.from({ length: n }, (_, i) => exercise(i < Math.ceil(n / 2) ? a : b, spec.level, seedOf(spec.seed, i), w));
+  }
   const start = spec.seed % skills.length;
   return Array.from({ length: n }, (_, i) => exercise(skills[(start + i) % skills.length], spec.level, seedOf(spec.seed, i), w));
 }
@@ -763,7 +770,8 @@ export function renderPractice(spec: PracticeSpec, w: PracticeWords): RenderedSv
   const single = exs.length === 1;
   const parts: string[] = [];
   let y = 18;
-  const title = `${spec.skill === "mixed" ? w.mixed : w.skills[spec.skill]} · ${w.levels[String(spec.level) as "1" | "2" | "3"]}`;
+  const named = spec.skill === "mixed" ? w.mixed : spec.also ? `${w.skills[spec.skill]} + ${w.skills[spec.also]}` : w.skills[spec.skill];
+  const title = `${named} · ${w.levels[String(spec.level) as "1" | "2" | "3"]}`;
   parts.push(line(20, y + 6, title, { size: 13, color: C.grey, bold: true }));
   y += 22;
   exs.forEach((ex, i) => {

@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { en } from "../src/locales/en.ts";
 import { ru } from "../src/locales/ru.ts";
-import { ALL_SKILLS, check, exercise, LEVELS, preview, readSign, renderPractice, renderSteps, type Exercise } from "../src/math/practice.ts";
+import { ALL_SKILLS, check, exercise, exercisesOf, LEVELS, preview, readSign, renderPractice, renderSteps, type Exercise } from "../src/math/practice.ts";
 import { renderSolution } from "../src/math/practiceSolve.ts";
 import { parseE, tex } from "../src/math/expr.ts";
 import { latexToMathML } from "../src/math/latex.ts";
@@ -215,6 +215,13 @@ test("every worked solution renders", async () => {
       const r = ex.solution ? await renderSolution(ex.solution, en) : renderSteps(ex.steps!);
       assert.ok(r.width > 0 && !r.svg.includes("NaN"), `${skill} ${level}`);
     }
+});
+
+test("worksheets: a second skill fills the second half, and only next to one skill", () => {
+  const spec = { area: "number" as const, skill: "fractions" as const, also: "decimals" as const, level: 3 as const, seed: 7, count: 7, answers: true };
+  assert.deepEqual(exercisesOf(spec, w).map((e) => e.skill), [...Array(4).fill("fractions"), ...Array(3).fill("decimals")]);
+  assert.match(renderPractice(spec, w).svg, new RegExp(`${w.skills.fractions} \\+ ${w.skills.decimals}`));
+  assert.ok(exercisesOf({ ...spec, skill: "mixed" }, w).some((e) => e.skill !== "fractions" && e.skill !== "decimals"), "mixed ignores it");
 });
 
 test("worksheets: same seed, same sheet; any language", () => {
