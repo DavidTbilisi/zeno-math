@@ -7,7 +7,7 @@ import test from "node:test";
 import { en } from "../src/locales/en.ts";
 import { ka } from "../src/locales/ka.ts";
 import { ru } from "../src/locales/ru.ts";
-import { addColumns, subColumns } from "../src/math/addition.ts";
+import { addColumns, subColumns, workedLayout, writtenLayout } from "../src/math/addition.ts";
 import { check, exercise, LEVELS, renderPractice, trapInputs } from "../src/math/practice.ts";
 import { renderSolution } from "../src/math/practiceSolve.ts";
 import { carriesDropped, carryWritten, tradeNotPaid, zeroTradeTen } from "../src/math/skills/columnSums.ts";
@@ -162,4 +162,29 @@ test("on a printed sheet every two-number sum is set out in columns; on the scre
   const two = [1, 2, 3, 4, 5, 6, 7, 8].map((seed) => ({ ...spec, seed })).find((s) => !exercise("columnSums", 2, s.seed, w).q.includes("square"))!;
   assert.match(renderPractice(two, w).svg, rule);
   assert.doesNotMatch(renderPractice({ ...two, screen: true }, w).svg, rule);
+});
+
+test("the answer key of a sheet sets each two-number sum out in columns with its answer under the line", () => {
+  for (const level of LEVELS)
+    for (const seed of SEEDS.slice(0, 60)) {
+      const ex = exercise("columnSums", level, seed, w);
+      const two = /^[\d\\,]+ [+-] [\d\\,]+$/.test(ex.q);
+      assert.equal(!!ex.paperKey, two, `${level} #${seed}: ${ex.q}`);
+      if (ex.paperKey) assert.ok(ex.paperKey.svg(0, 0).includes(`>${ex.plain.at(-1)}<`), `${level} #${seed}: ${ex.q}`);
+    }
+  const sheet = (answers: boolean) => renderPractice({ area: "number", skill: "columnSums", level: 2, seed: 11, count: 6, answers }, w).svg;
+  assert.ok(sheet(true).split('<line x1="0"').length > sheet(false).split('<line x1="0"').length);
+});
+
+test("the key's worked sum: carries over the next column, trades struck through with what the digit became", () => {
+  const small = (l: { body: string }) => [...l.body.matchAll(/font-size="1[36]"[^>]*>(\d+)</g)].map((m) => m[1]);
+  // 2002 − 1666: the ones take a ten across both zeros.
+  assert.deepEqual(small(workedLayout(2002, 1666, false)), ["12", "9", "9", "1"]);
+  assert.match(workedLayout(2002, 1666, false).body, /font-size="13"[^>]*>12</); // two digits in smaller type
+  assert.equal(workedLayout(2002, 1666, false).body.match(/stroke-linecap/g)?.length, 4);
+  // 6786 + 1560: 8 + 6 carries into the hundreds, 7 + 5 + 1 into the thousands.
+  assert.deepEqual(small(workedLayout(6786, 1560, true)), ["1", "1"]);
+  // No trade, no marks and no room kept for them.
+  assert.deepEqual(small(workedLayout(987, 123, false)), []);
+  assert.equal(workedLayout(987, 123, false).h, writtenLayout("987", "123", "−", "864").h);
 });

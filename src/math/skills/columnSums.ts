@@ -3,7 +3,7 @@
 // from a written sum and a number missing from one. The worked solution is the sum in columns with its trades. A carry
 // left out or written in the column, the smaller digit taken from the larger, a ten taken and never paid for, a
 // crossed zero left at ten, and the trade forgotten when a digit is missing are the slips.
-import { addColumns, subColumns, writtenLayout } from "../addition";
+import { addColumns, subColumns, workedLayout, writtenLayout } from "../addition";
 import { num } from "../practiceKit";
 import type { MistakeId } from "../mistakes";
 import type { Gen, Part, Trap } from "../practiceTypes";
@@ -34,12 +34,13 @@ export function zeroTradeTen(a: number, b: number): number | null {
 
 const gen: Gen = (r, L, w) => {
   type Layout = ReturnType<typeof writtenLayout>;
-  type More = { traps?: Trap[]; prompt?: string; solution: Part["solution"]; set?: Layout; paper?: Layout };
+  type More = { traps?: Trap[]; prompt?: string; solution: Part["solution"]; set?: Layout; paper?: Layout; key?: Layout };
   const drawn = (l: Layout) => ({ svg: (x: number, y: number) => `<g transform="translate(${Math.round(x)} ${Math.round(y)})">${l.body}</g>`, h: l.h, w: l.w });
   const out = (q: string, v: number, more: More): Part => ({
     prompt: more.prompt ?? w.prompts.times, q, answer: { ...num(v), traps: more.traps ?? [] }, show: tex(v), plain: String(v), format: "number", solution: more.solution,
     ...(more.set ? { pic: drawn(more.set) } : {}),
     ...(more.paper ? { paper: drawn(more.paper) } : {}),
+    ...(more.key ? { paperKey: drawn(more.key) } : {}),
   });
   /** The sum in columns with every trade shown. */
   const model = (type: "addition" | "subtraction", a: number, b: number) => ({ kind: "model" as const, spec: { type, style: "column", a, b, step: 999 } });
@@ -56,12 +57,12 @@ const gen: Gen = (r, L, w) => {
   const add = (a: number, b: number, set = false) => {
     const v = a + b;
     const traps = slips(v, [["carryDropped", carriesDropped(a, b)], ...(set ? [["carryWritten", carryWritten(a, b)] as [MistakeId, number]] : [])], { a: spaced(a), b: spaced(b), v: spaced(v) });
-    return out(`${tex(a)} + ${tex(b)}`, v, { traps, solution: model("addition", a, b), ...(set ? { set: writtenLayout(String(a), String(b), "+") } : { paper: writtenLayout(String(a), String(b), "+") }) });
+    return out(`${tex(a)} + ${tex(b)}`, v, { traps, solution: model("addition", a, b), ...(set ? { set: writtenLayout(String(a), String(b), "+") } : { paper: writtenLayout(String(a), String(b), "+") }), key: workedLayout(a, b, true) });
   };
   const sub = (a: number, b: number, set = false) => {
     const v = a - b;
     const traps = slips(v, [["zeroTradeTen", zeroTradeTen(a, b)], ["smallerFromLarger", digitwise(a, b)], ["tradeNotPaid", tradeNotPaid(a, b)]], { a: spaced(a), b: spaced(b), v: spaced(v) });
-    return out(`${tex(a)} - ${tex(b)}`, v, { traps, solution: model("subtraction", a, b), ...(set ? { set: writtenLayout(String(a), String(b), "−") } : { paper: writtenLayout(String(a), String(b), "−") }) });
+    return out(`${tex(a)} - ${tex(b)}`, v, { traps, solution: model("subtraction", a, b), ...(set ? { set: writtenLayout(String(a), String(b), "−") } : { paper: writtenLayout(String(a), String(b), "−") }), key: workedLayout(a, b, false) });
   };
   /** A sum that carries at least once, a from aLo to aHi, b at least bLo, the sum at most `max`. */
   const addPair = (aLo: number, aHi: number, bLo: number, max: number): [number, number] => {

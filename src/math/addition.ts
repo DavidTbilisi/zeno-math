@@ -385,12 +385,14 @@ function column(spec: AddSpec | SubSpec, k: number) {
  * A written sum as it is set out on paper, nothing worked: the two rows' digits in columns, the sign, the line, and
  * the answer's row when it is given. "□" in a row is a digit left out, drawn as an empty box. For a question's picture.
  */
-export function writtenLayout(a: string, b: string, sign: "+" | "−", c = ""): { body: string; w: number; h: number } {
+export function writtenLayout(a: string, b: string, sign: "+" | "−", c = "", marks: Mark[] = []): { body: string; w: number; h: number } {
   const places = Math.max(a.length, b.length, c.length);
   const [CW, GAP, SIZE] = [30, 8, 28];
   const right = 30 + places * CW + Math.floor((places - 1) / 3) * GAP;
   const X = (i: number) => right - i * CW - Math.floor(i / 3) * GAP - CW / 2;
-  const [yA, yB] = [30, 68];
+  // Room above the top row for the small digits of carries and trades.
+  const top = marks.length ? 20 : 0;
+  const [yA, yB] = [30 + top, 68 + top];
   const [yLine, yC] = [yB + 12, yB + 48];
   const out: string[] = [];
   const row = (v: string, y: number) =>
@@ -401,7 +403,26 @@ export function writtenLayout(a: string, b: string, sign: "+" | "−", c = ""): 
   row(c, yC);
   out.push(text(10, yB, sign, { size: SIZE }));
   out.push(`<line x1="0" y1="${yLine}" x2="${right + 4}" y2="${yLine}" stroke="${INK}" stroke-width="2.5"/>`);
+  for (const m of marks) {
+    // A two-digit mark (12) in smaller type, so it keeps to its own column.
+    out.push(text(X(m.j), yA - 34, m.d, { size: m.d.length > 1 ? 13 : 16, color: B.stroke, bold: true }));
+    if (m.strike) out.push(`<line x1="${X(m.j) - 9}" y1="${yA + 2}" x2="${X(m.j) + 9}" y2="${yA - 22}" stroke="${B.stroke}" stroke-width="2.5" stroke-linecap="round"/>`);
+  }
   return { body: `<g ${FONT}>${out.join("")}</g>`, w: right + 6, h: yC + 10 };
+}
+
+/** A small digit over column j (0 is the ones): a carried 1, or what a top digit became after a trade, struck through. */
+type Mark = { j: number; d: string; strike?: boolean };
+
+/** A written sum worked, for an answer key: set out in columns with its answer, its carries and its trades, as in the model. */
+export function workedLayout(a: number, b: number, add: boolean): { body: string; w: number; h: number } {
+  const marks: Mark[] = add
+    ? addColumns(a, b).flatMap((s, j, all) => (s.out && j + 1 < all.length ? [{ j: j + 1, d: "1" }] : []))
+    : subColumns(a, b).flatMap((_, j, all) => {
+        const m = tradeMark(all, j, all.length);
+        return m === null ? [] : [{ j, d: String(m), strike: true }];
+      });
+  return writtenLayout(String(a), String(b), add ? "+" : "−", String(add ? a + b : a - b), marks);
 }
 
 export function renderAddition(spec: AddSpec): RenderedSvg {
