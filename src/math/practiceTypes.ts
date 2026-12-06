@@ -172,7 +172,7 @@ export type Exercise = {
   pic?: { svg: (x: number, y: number) => string; h: number; w: number };
   /** A drawing for a printed sheet only, where the screen keeps the question on one line: a sum set out in columns. */
   paper?: { svg: (x: number, y: number) => string; h: number; w: number };
-  /** The answer key's drawing on a printed sheet: the same sum in columns with its answer under the line. */
+  /** The answer key's drawing on a printed sheet: the same sum in columns, worked, with its answer under the line. */
   paperKey?: { svg: (x: number, y: number) => string; h: number; w: number };
   answer: Answer;
   /** The answer in LaTeX. */
