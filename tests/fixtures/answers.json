@@ -30823,7 +30823,7 @@
       "skill": "divRules",
       "level": 1,
       "seed": 3,
-      "input": "2, 4",
+      "input": "2, 4, 11",
       "label": "correct"
     },
     {
@@ -30850,18 +30850,40 @@
     },
     {
       "skill": "divRules",
+      "level": 2,
+      "seed": 4,
+      "input": "2, 3, 6",
+      "label": "correct"
+    },
+    {
+      "skill": "divRules",
+      "level": 2,
+      "seed": 4,
+      "input": "2, 3, 6, 12",
+      "label": "wrong",
+      "mistake": "sixForTwelve"
+    },
+    {
+      "skill": "divRules",
+      "level": 2,
+      "seed": 14,
+      "input": "3, 5, 6",
+      "label": "wrong",
+      "mistake": "oddSix"
+    },
+    {
+      "skill": "divRules",
       "level": 3,
       "seed": 3,
-      "input": "3, 5",
+      "input": "11, 5",
       "label": "correct"
     },
     {
       "skill": "divRules",
       "level": 3,
       "seed": 3,
-      "input": "3, 5, 6",
-      "label": "wrong",
-      "mistake": "oddSix"
+      "input": "5, 7",
+      "label": "wrong"
     },
     {
       "skill": "divRules",

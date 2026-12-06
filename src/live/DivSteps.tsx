@@ -1,9 +1,10 @@
-// Divisibility rules, step by step (src/math/divSteps.ts). A number typed and a divisor picked (2, 3, 4, 5, 6 or 8); the
+// Divisibility rules, step by step (src/math/divSteps.ts). A number typed and a divisor picked (2 to 8, 11 or 12); the
 // number's digits as tiles, and under them the test written a sentence at a time, each step kept in sight so the whole
 // chain can be read at the end. The tiles show what the step looks at: the end split off (orange) from a whole number
-// of tens, hundreds or thousands (grey), or every digit added up (blue). A tap on the tiles or Next adds a step.
+// of tens, hundreds or thousands (grey), every digit added up (blue), or added (blue) and taken away (red) in turn for
+// 11; for 7 they show the number as it shrinks. A tap on the tiles or Next adds a step.
 import { useState } from "react";
-import { DIV_STEP_DIVISORS, DIV_STEPS_MAX, divSteps, readNumber, type DivStep, type StepDivisor } from "../math/divSteps";
+import { altSum, DIV_STEP_DIVISORS, DIV_STEPS_MAX, divSteps, readNumber, type DivStep, type StepDivisor } from "../math/divSteps";
 import { BLUE, GREEN, keyTap, Pill, RED, Tabs, wrapWords } from "./hand";
 import { fill, FONT, INK, type PieceProps } from "./ui";
 
@@ -17,8 +18,8 @@ const BAR_Y = TILE_Y + TH + 48;
 const LINE = 22;
 const CHARS = 56;
 const SAY_Y = BAR_Y + 64;
-/** Room for the longest chain: five steps of two lines, one of them three. */
-const H = SAY_Y + 5 * (2 * LINE + 10) + LINE;
+/** Room for five steps of two lines; a longer chain (7 on a long number) makes the picture taller. */
+const H_MIN = SAY_Y + 5 * (2 * LINE + 10) + LINE;
 const ORANGE = "#e8590c";
 const GREY = "#868e96";
 
@@ -32,12 +33,15 @@ export function DivSteps({ state, set, w: words, svgRef }: PieceProps<"divSteps"
   const steps = divSteps(n, d);
   const k = Math.min(Math.max(0, state.step), steps.length - 1);
   const now = steps[k];
+  // Sized for the whole chain, so the picture does not grow while it is stepped through.
+  const H = Math.max(H_MIN, SAY_Y + steps.reduce((h, s) => h + wrapWords(sentence(s, w), CHARS).length * LINE + 10, 0) + LINE);
   const [typed, setTyped] = useState<string | null>(null);
   const bad = typed !== null && readNumber(typed) === null;
   const go = (step: number) => set({ ...state, step: Math.max(0, Math.min(steps.length - 1, step)) });
   const next = () => go(k + 1);
 
-  const digits = String(n).split("");
+  const shown = now.on ?? n;
+  const digits = String(shown).split("");
   const x0 = (W - digits.length * (TW + TG) + TG) / 2;
   const tileX = (i: number) => x0 + i * (TW + TG);
 
@@ -45,8 +49,10 @@ export function DivSteps({ state, set, w: words, svgRef }: PieceProps<"divSteps"
     const look = now.look;
     const tail = look.by === "end" ? look.k : 0;
     const split = digits.length - tail;
-    const role = (i: number) => (look.by === "sum" ? "sum" : look.by === "end" ? (i >= split ? "end" : "rest") : "plain");
-    const colors = { sum: [BLUE, "#d0ebff"], end: [ORANGE, "#ffe8cc"], rest: [GREY, "#f1f3f5"], plain: [INK, "#fff"] } as const;
+    // For 11 the last digit is added, the one before taken away, and so on.
+    const role = (i: number) => look.by === "alt" ? ((digits.length - 1 - i) % 2 ? "take" : "sum")
+      : look.by === "sum" ? "sum" : look.by === "end" ? (i >= split ? "end" : "rest") : "plain";
+    const colors = { sum: [BLUE, "#d0ebff"], take: [RED, "#ffe3e3"], end: [ORANGE, "#ffe8cc"], rest: [GREY, "#f1f3f5"], plain: [INK, "#fff"] } as const;
     const brace = (from: number, to: number, label: string, color: string) => {
       const [a, b] = [tileX(from), tileX(to) + TW];
       const y = TILE_Y + TH + 8;
@@ -64,13 +70,15 @@ export function DivSteps({ state, set, w: words, svgRef }: PieceProps<"divSteps"
           const [stroke, bg] = colors[role(i)];
           return (
             <g key={i}>
+              {look.by === "alt" && <text x={tileX(i) + TW / 2} y={TILE_Y - 4} fontSize={15} fontWeight={700} textAnchor="middle" fill={stroke}>{role(i) === "take" ? "−" : "+"}</text>}
               <rect x={tileX(i)} y={TILE_Y} width={TW} height={TH} rx={7} fill={bg} stroke={stroke} strokeWidth={role(i) === "plain" ? 1.5 : 2.5} />
               <text x={tileX(i) + TW / 2} y={TILE_Y + TH / 2 + 10} fontSize={30} fontWeight={700} textAnchor="middle" fill={role(i) === "rest" ? GREY : INK}>{c}</text>
             </g>
           );
         })}
-        {look.by === "end" && split > 0 && brace(0, split - 1, `${Math.floor(n / p)} × ${p}`, GREY)}
-        {look.by === "end" && brace(Math.max(0, split), digits.length - 1, String(n).slice(-tail), ORANGE)}
+        {look.by === "end" && split > 0 && brace(0, split - 1, `${Math.floor(shown / p)} × ${p}`, GREY)}
+        {look.by === "end" && brace(Math.max(0, split), digits.length - 1, String(shown).slice(-tail), ORANGE)}
+        {look.by === "alt" && brace(0, digits.length - 1, altSum(shown).line, BLUE)}
         {look.by === "sum" && brace(0, digits.length - 1, `${digits.join(" + ")} = ${digits.reduce((s, c) => s + Number(c), 0)}`, BLUE)}
       </g>
     );
@@ -127,7 +135,7 @@ export function DivSteps({ state, set, w: words, svgRef }: PieceProps<"divSteps"
       <svg className="hand-pic" width={W} height={H} viewBox={`0 0 ${W} ${H}`} fontFamily={FONT}
         style={{ touchAction: "none", userSelect: "none" }} role="group" aria-label={sentence(now, w)}>
         <rect width={W} height={H} fill="#fff" />
-        <Tabs x={PAD} y={8} keys={KEYS} on={`${d}`} names={Object.fromEntries(KEYS.map((x) => [x, `÷ ${x}`])) as Record<`${StepDivisor}`, string>}
+        <Tabs x={PAD} y={8} gap={4} keys={KEYS} on={`${d}`} names={Object.fromEntries(KEYS.map((x) => [x, `÷ ${x}`])) as Record<`${StepDivisor}`, string>}
           onPick={(x) => set({ ...state, d: Number(x) as StepDivisor, step: 0 })} />
         {drawing()}
         {/* The tiles are the thing to tap for the next step. */}

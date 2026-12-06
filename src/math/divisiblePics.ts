@@ -3,14 +3,19 @@
 // whole number of tens, hundreds or thousands, which the divisor always goes into); every digit (blue) for 3 and 9,
 // whose digit sum is drawn as dots in threes or nines, the dots left over red. Beside them the check: the endings that
 // work for 2, 5 and 10 with the last digit's one green; the last digits as so many fours or eights, any remainder red;
-// for 6, the rows for 2 and 3 together. A ✓ or ✗ ends each row, and underneath the divisors offered, those that work green.
+// for 6 and 12, the rows for 2 and 3, or 3 and 4, together. For 7 the last digit outlined and the number shrunk under the
+// tiles (rest − 2 × last digit, the mental-maths tool's chain); for 11 the digits added (blue) and taken away (red) in
+// turn. A ✓ or ✗ ends each row, and underneath the divisors offered, those that work green.
 import { C, FONT, r2 } from "./chart";
+import { altSum } from "./divSteps";
+import { ruleTest } from "./divisible";
 
 export type DivSolution = { n: number; offered: number[] };
 
-/** How the test for d reads the number: its last k digits, its digit sum, or (for 6) the tests for 2 and 3. */
-export const divLook = (d: number): { by: "end"; k: number } | { by: "sum" } | { by: "both" } =>
-  d === 3 || d === 9 ? { by: "sum" } : d === 6 ? { by: "both" } : { by: "end", k: d === 4 ? 2 : d === 8 ? 3 : 1 };
+/** How the test for d reads the number: its last k digits, its digit sum, two tests together (6, 12), a shrinking chain (7) or the digits in turn (11). */
+export const divLook = (d: number): { by: "end"; k: number } | { by: "sum" } | { by: "both"; of: [number, number] } | { by: "shrink" } | { by: "alt" } =>
+  d === 3 || d === 9 ? { by: "sum" } : d === 6 ? { by: "both", of: [2, 3] } : d === 12 ? { by: "both", of: [3, 4] }
+    : d === 7 ? { by: "shrink" } : d === 11 ? { by: "alt" } : { by: "end", k: d === 4 ? 2 : d === 8 ? 3 : 1 };
 /** The endings that make a number divide by 2, 5 or 10. */
 export const ENDINGS: Record<number, number[]> = { 2: [0, 2, 4, 6, 8], 5: [0, 5], 10: [0] };
 const digitSum = (n: number) => String(n).split("").reduce((s, c) => s + Number(c), 0);
@@ -41,16 +46,18 @@ export function divisibleSvg(s: DivSolution): { body: string; w: number; h: numb
     out.push(box(8, y + 4, 54, 30, "#ffffff", ok(d) ? C.green : C.grey, 2), text(35, y + 25, `÷ ${d}`, 17, ok(d) ? C.green : C.ink, true));
     const mid = y + 25;
     if (look.by === "both") {
-      // 6: the rows for 2 and for 3, together.
-      out.push(text(X0, mid, [2, 3].map((e) => `<tspan fill="${ok(e) ? C.green : C.red}">÷ ${e} ${ok(e) ? "✓" : "✗"}</tspan>`).join(" + "), 17, C.ink, true, "start"));
+      // 6 and 12: the rows for 2 and 3, or 3 and 4, together.
+      out.push(text(X0, mid, look.of.map((e) => `<tspan fill="${ok(e) ? C.green : C.red}">÷ ${e} ${ok(e) ? "✓" : "✗"}</tspan>`).join(" + "), 17, C.ink, true, "start"));
     } else {
       // The digits, those the test looks at outlined.
-      const k = look.by === "end" ? Math.min(look.k, digits.length) : digits.length;
+      const k = look.by === "end" ? Math.min(look.k, digits.length) : look.by === "shrink" ? 1 : digits.length;
       const lead = digits.length - k;
       digits.forEach((c, j) => {
         const x = X0 + j * (TW + 2);
         const tested = j >= lead;
-        const [fill, stroke] = !tested ? ["#f1f3f5", "#ced4da"] : look.by === "end" ? ["#fff4e6", C.orange] : ["#e7f5ff", C.blue];
+        const taken = look.by === "alt" && (digits.length - 1 - j) % 2 === 1;
+        const [fill, stroke] = !tested ? ["#f1f3f5", "#ced4da"] : look.by === "end" || look.by === "shrink" ? ["#fff4e6", C.orange]
+          : taken ? ["#fff5f5", C.red] : ["#e7f5ff", C.blue];
         out.push(box(x, y + 2, TW, TH, fill, stroke, tested ? 2 : 1), text(x + TW / 2, y + 26, c, 20, tested ? C.ink : C.grey, tested));
       });
       const under = y + TH + 18;
@@ -60,7 +67,15 @@ export function divisibleSvg(s: DivSolution): { body: string; w: number; h: numb
         out.push(`<text x="${X0}" y="${under}" font-size="12" fill="${C.grey}">${s.n - (s.n % p)} + <tspan fill="${C.orange}" font-weight="700">${String(s.n % p).padStart(k, "0")}</tspan></text>`);
       }
       if (look.by === "sum") out.push(text(X0, under, `${digits.join(" + ")} = ${digitSum(s.n)}`, 12, C.blue, true, "start"));
-      if (look.by === "end" && look.k === 1) {
+      if (look.by === "shrink" || look.by === "alt") {
+        // The chain for 7 or the digits in turn for 11 under the tiles; the number it ends on divided at the side (a minus
+        // sign changes nothing).
+        let end = s.n;
+        while (look.by === "shrink" && end >= 70) end = Math.floor(end / 10) - 2 * (end % 10);
+        const [line, last] = look.by === "alt" ? [altSum(s.n).line, altSum(s.n).alt] : [ruleTest(s.n, 7), end];
+        out.push(text(X0, under, line, 12, look.by === "alt" ? C.blue : C.orange, true, "start"));
+        out.push(text(xc - 18, mid, "→", 18, C.grey), split(xc, mid, Math.abs(last), d));
+      } else if (look.by === "end" && look.k === 1) {
         // The endings that work, the one this number has green.
         const last = s.n % 10;
         out.push(text(xc - 18, mid, "→", 18, C.grey));

@@ -75,6 +75,7 @@ const WHERE: Record<Exclude<MistakeId, "sign">, [SkillId, (1 | 2 | 3)[]]> = {
   threeForNine: ["divisibility", [2, 3]],
   oddSix: ["divisibility", [3]],
   tenOnly: ["divisibility", [1, 2]],
+  sixForTwelve: ["divRules", [2, 3]],
   centsOneDigit: ["money", [1]],
   smallerFromLarger: ["money", [2]],
   oneOfEach: ["money", [3]],

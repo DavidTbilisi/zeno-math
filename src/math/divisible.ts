@@ -18,7 +18,7 @@ export type DivTask = { level: DivLevel; n: number; offered: number[]; right: nu
 
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
 
-/** `offered` and `range` replace the level's own: a sheet on 2, 3, 4, 5, 6 and 8 alone (src/math/skills/divRules.ts). */
+/** `offered` and `range` replace the level's own: a sheet on 2 to 8, 11 and 12 (src/math/skills/divRules.ts). */
 export function divTask(level: DivLevel, next: () => number, offered = DIVISORS[level], [lo, hi] = RANGE[level]): DivTask {
   const all = offered.reduce((m, d) => (m * d) / gcd(m, d), 1);
   const int = (a: number, b: number) => a + Math.floor(next() * (b - a + 1));
@@ -26,7 +26,8 @@ export function divTask(level: DivLevel, next: () => number, offered = DIVISORS[
     // Now and then a multiple of every divisor (10, 90, 360); otherwise any number, with half of those that divide by
     // one divisor alone passed over, and none that divides by none.
     const any = int(lo, hi);
-    const n = next() < 1 / 50 ? all * int(Math.ceil(lo / all), Math.floor(hi / all)) : any;
+    // (Skipped when no multiple of every divisor fits the range: 2 to 12 need 9240.)
+    const n = next() < 1 / 50 && all <= hi ? all * int(Math.ceil(lo / all), Math.floor(hi / all)) : any;
     const right = offered.filter((d) => n % d === 0);
     if (right.length === 0 || (right.length === 1 && next() < 0.5)) continue;
     return { level, n, offered, right };
@@ -37,12 +38,13 @@ export function divTask(level: DivLevel, next: () => number, offered = DIVISORS[
 export const ruleTest = (n: number, d: number) => divisibility(n).find((x) => x.d === d)!.test;
 const digitSum = (n: number) => String(n).split("").reduce((s, c) => s + Number(c), 0);
 
-export type DivSlip = "evenForFour" | "threeForNine" | "oddSix" | "tenOnly";
+export type DivSlip = "evenForFour" | "threeForNine" | "oddSix" | "tenOnly" | "sixForTwelve";
 /**
  * The slips this number invites, each with the divisors it would give: 4 for an even number that isn't a multiple of 4
  * (the last digit looked at, not the last two); 9 for a multiple of 3 that isn't one of 9 (a digit sum of 3, 6, 12 …
  * taken for 9's); 6 for an odd multiple of 3 (the digit sum checked, but not 2); and a multiple of 10 given as 10 alone,
- * without the 2 and 5 that come with it (only while 4, 6 and 8, which would bring 2 back, aren't among the answer).
+ * without the 2 and 5 that come with it (only while 4, 6 and 8, which would bring 2 back, aren't among the answer); and
+ * 12 for a multiple of 6 that isn't one of 4 (12 taken as 2 and 6, which share a 2, not as 3 and 4).
  */
 export function divSlips(t: DivTask): { id: DivSlip; right: number[]; vars: Record<string, string | number> }[] {
   const by = (d: number) => t.n % d === 0;
@@ -52,6 +54,7 @@ export function divSlips(t: DivTask): { id: DivSlip; right: number[]; vars: Reco
   if (has(4) && by(2) && !by(4)) out.push({ id: "evenForFour", right: plus(4), vars: { n: t.n, t: t.n % 100 } });
   if (has(9) && by(3) && !by(9)) out.push({ id: "threeForNine", right: plus(9), vars: { n: t.n, s: digitSum(t.n) } });
   if (has(6) && by(3) && !by(2)) out.push({ id: "oddSix", right: plus(6), vars: { n: t.n } });
+  if (has(12) && by(6) && !by(4)) out.push({ id: "sixForTwelve", right: plus(12), vars: { n: t.n, t: String(t.n % 100).padStart(2, "0") } });
   if (has(10) && by(10) && ![4, 6, 8].some((d) => t.right.includes(d))) out.push({ id: "tenOnly", right: t.right.filter((d) => d !== 2 && d !== 5), vars: { n: t.n } });
   return out;
 }
