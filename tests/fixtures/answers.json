@@ -30820,6 +30820,58 @@
       "note": "a divisor not asked about"
     },
     {
+      "skill": "divRules",
+      "level": 1,
+      "seed": 3,
+      "input": "2, 4",
+      "label": "correct"
+    },
+    {
+      "skill": "divRules",
+      "level": 1,
+      "seed": 3,
+      "input": "2, 4, 8",
+      "label": "wrong"
+    },
+    {
+      "skill": "divRules",
+      "level": 2,
+      "seed": 2,
+      "input": "5, 2",
+      "label": "correct"
+    },
+    {
+      "skill": "divRules",
+      "level": 2,
+      "seed": 2,
+      "input": "2, 4, 5",
+      "label": "wrong",
+      "mistake": "evenForFour"
+    },
+    {
+      "skill": "divRules",
+      "level": 3,
+      "seed": 3,
+      "input": "3, 5",
+      "label": "correct"
+    },
+    {
+      "skill": "divRules",
+      "level": 3,
+      "seed": 3,
+      "input": "3, 5, 6",
+      "label": "wrong",
+      "mistake": "oddSix"
+    },
+    {
+      "skill": "divRules",
+      "level": 3,
+      "seed": 3,
+      "input": "3, 9",
+      "label": "form",
+      "note": "a divisor not asked about"
+    },
+    {
       "skill": "equivalent",
       "level": 2,
       "seed": 1,

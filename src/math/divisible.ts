@@ -18,9 +18,8 @@ export type DivTask = { level: DivLevel; n: number; offered: number[]; right: nu
 
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
 
-export function divTask(level: DivLevel, next: () => number): DivTask {
-  const offered = DIVISORS[level];
-  const [lo, hi] = RANGE[level];
+/** `offered` and `range` replace the level's own: a sheet on 2, 3, 4, 5, 6 and 8 alone (src/math/skills/divRules.ts). */
+export function divTask(level: DivLevel, next: () => number, offered = DIVISORS[level], [lo, hi] = RANGE[level]): DivTask {
   const all = offered.reduce((m, d) => (m * d) / gcd(m, d), 1);
   const int = (a: number, b: number) => a + Math.floor(next() * (b - a + 1));
   for (;;) {
@@ -53,7 +52,7 @@ export function divSlips(t: DivTask): { id: DivSlip; right: number[]; vars: Reco
   if (has(4) && by(2) && !by(4)) out.push({ id: "evenForFour", right: plus(4), vars: { n: t.n, t: t.n % 100 } });
   if (has(9) && by(3) && !by(9)) out.push({ id: "threeForNine", right: plus(9), vars: { n: t.n, s: digitSum(t.n) } });
   if (has(6) && by(3) && !by(2)) out.push({ id: "oddSix", right: plus(6), vars: { n: t.n } });
-  if (by(10) && ![4, 6, 8].some((d) => t.right.includes(d))) out.push({ id: "tenOnly", right: t.right.filter((d) => d !== 2 && d !== 5), vars: { n: t.n } });
+  if (has(10) && by(10) && ![4, 6, 8].some((d) => t.right.includes(d))) out.push({ id: "tenOnly", right: t.right.filter((d) => d !== 2 && d !== 5), vars: { n: t.n } });
   return out;
 }
 
