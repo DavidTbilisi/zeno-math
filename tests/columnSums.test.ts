@@ -163,3 +163,15 @@ test("on a printed sheet every two-number sum is set out in columns; on the scre
   assert.match(renderPractice(two, w).svg, rule);
   assert.doesNotMatch(renderPractice({ ...two, screen: true }, w).svg, rule);
 });
+
+test("the answer key of a sheet sets each two-number sum out in columns with its answer under the line", () => {
+  for (const level of LEVELS)
+    for (const seed of SEEDS.slice(0, 60)) {
+      const ex = exercise("columnSums", level, seed, w);
+      const two = /^[\d\\,]+ [+-] [\d\\,]+$/.test(ex.q);
+      assert.equal(!!ex.paperKey, two, `${level} #${seed}: ${ex.q}`);
+      if (ex.paperKey) assert.ok(ex.paperKey.svg(0, 0).includes(`>${ex.plain.at(-1)}<`), `${level} #${seed}: ${ex.q}`);
+    }
+  const sheet = (answers: boolean) => renderPractice({ area: "number", skill: "columnSums", level: 2, seed: 11, count: 6, answers }, w).svg;
+  assert.ok(sheet(true).split('<line x1="0"').length > sheet(false).split('<line x1="0"').length);
+});

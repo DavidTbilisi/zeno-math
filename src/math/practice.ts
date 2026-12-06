@@ -805,12 +805,26 @@ export function renderPractice(spec: PracticeSpec, w: PracticeWords): RenderedSv
     y += 10;
     parts.push(line(20, y + 15, w.answers, { bold: true, color: C.green }));
     y += 26;
+    // Sums set out in columns side by side, as many to a row as fit: the teacher checks a notebook page against them.
+    let [x, rowH] = [28, 0];
+    const endRow = () => {
+      if (rowH) [y, x, rowH] = [y + rowH + 20, 28, 0];
+    };
     exs.forEach((ex, i) => {
+      const k = ex.paperKey;
+      if (k) {
+        if (x + 22 + k.w > W - 20) endRow();
+        parts.push(line(x, y + 15, `${i + 1}.`, { bold: true, color: C.green, size: 13 }), k.svg(x + 22, y - 6));
+        [x, rowH] = [x + 22 + k.w + 24, Math.max(rowH, k.h - 6)];
+        return;
+      }
+      endRow();
       parts.push(line(28, y + 15, `${i + 1}.`, { bold: true, color: C.green, size: 13 }));
       const a = placeTex(ex.show, 56, y + 2, W - 80, C.green, 0.9);
       parts.push(a.svg);
       y += Math.max(22, a.h + 6);
     });
+    endRow();
   }
   const H = Math.ceil(y + 10);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#ffffff"/>${parts.join("")}</svg>`;
