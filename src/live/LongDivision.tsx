@@ -1,7 +1,7 @@
 // Long division on the board: the division tool's own working (bracket, corner or short), stepped through in place.
 // With "Your turn" on, each quotient digit is asked for before it is drawn: a digit that is too big or too small is
 // answered with the multiplication or the subtraction that shows why. With blocks (small whole numbers), the pupil
-// shares hundreds, tens and ones into the groups by hand, and the working fills in as each place is shared out.
+// shares thousands, hundreds, tens and ones into the groups by hand, and the working fills in as each place is shared out.
 // The special cases are named under the working (0 ÷ n, n ÷ 1, n ÷ n), and n ÷ 0 shows why it has no working at all.
 // Worked by hand: the numbers are digit wheels (one more, faded, on the left for a longer number), the decimal places a
 // wheel and the layouts pills; a tap on the working takes the next step and the steps under it are a track to drag
@@ -11,7 +11,8 @@ import { useMemo, useState, type KeyboardEvent } from "react";
 import { DIVISION_LIMITS, DIVISION_STYLES, divisionStepCount, planDivision, renderDivision, type DivisionLabels, type DivisionSpec } from "../math/division";
 import { blocksFit } from "../math/divisionBlocks";
 import { divisionAsk, divisionCase, divisionNumbers, judgeDigit, type LiveDivision } from "../math/live";
-import { shareStatus, sharingAt, stepsShared } from "../math/sharing";
+import type { MatKind } from "../math/placeValue";
+import { shareStatus, sharingAt, stepsShared, withThousands } from "../math/sharing";
 import { SharingBoard } from "./SharingBoard";
 import { BLUE, keyTap, NumBox, Pill, Tabs, useDrag } from "./hand";
 import { fill, FONT, INK, type PieceProps } from "./ui";
@@ -108,7 +109,7 @@ function Working(props: PieceProps<"division">) {
   const plan = useMemo(() => planDivision(a, b, decimals), [a, b, decimals]);
   const n = divisionStepCount(specOf(d, 0));
   // With blocks the arrangement decides how far the working has got; otherwise the step does.
-  const share = hands ? (d.share && d.share.groups.length === b ? d.share : sharingAt(plan, b, 0)) : null;
+  const share = hands ? (d.share && d.share.groups.length === b ? withThousands(d.share) : sharingAt(plan, b, 0)) : null;
   const k = share ? stepsShared(plan, b, share) : Math.min(d.step, n);
   const special = divisionCase(a, b);
   const labels = useMemo<DivisionLabels | undefined>(
@@ -162,7 +163,7 @@ function Working(props: PieceProps<"division">) {
     }
     keyTap(e, tapWorking);
   };
-  const place = (p: "h" | "t" | "o") => wd.places[p];
+  const place = (p: MatKind) => wd.places[p];
 
   return (
     <>

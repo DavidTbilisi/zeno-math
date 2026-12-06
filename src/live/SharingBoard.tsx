@@ -1,9 +1,9 @@
-// The blocks of a long division to share by hand: the pool of hundreds, tens and ones on top, a box that changes one
+// The blocks of a long division to share by hand: the pool of thousands, hundreds, tens and ones on top, a box that changes one
 // block for ten of the next place, and the groups below. Drag a block to a group, back to the pool, or onto the change
 // box; a tap deals a pool block to the group with the fewest of its kind, or sends a group's block back. Pointer events
 // on the window (as the place-value mat does), so a fast tap or a drag off the piece still ends cleanly.
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { PV_COLORS, type Counts, type PVKind } from "../math/placeValue";
+import { PV_COLORS, type MatCounts, type MatKind } from "../math/placeValue";
 import { countsValue, dealTo, moveBlock, tradeBlock, type Sharing, type Spot } from "../math/sharing";
 import { FONT, INK, svgPoint } from "./ui";
 
@@ -12,13 +12,14 @@ const POOL = { x: 0, y: 18, w: 600, h: 128 };
 const TRADE = { x: 612, y: 18, w: 128, h: 128 };
 const GROUPS_Y = 166;
 const GROUP_H = 132;
-/** The pool's place columns: hundreds, tens, ones, left to right. */
-const POOL_COLS = [170, 215, 215];
+/** The pool's place columns: thousands, hundreds, tens, ones, left to right. */
+const POOL_COLS = [120, 150, 165, 165];
 export const BOARD_H = GROUPS_Y + GROUP_H + 26;
 
-const KINDS: PVKind[] = ["h", "t", "o"];
+const KINDS: MatKind[] = ["th", "h", "t", "o"];
 /** A block's size and the room it takes in a pile. */
-const SHAPE: Record<PVKind, { w: number; h: number; px: number; py: number }> = {
+const SHAPE: Record<MatKind, { w: number; h: number; px: number; py: number }> = {
+  th: { w: 32, h: 32, px: 36, py: 33 },
   h: { w: 32, h: 32, px: 35, py: 35 },
   t: { w: 7, h: 52, px: 10, py: 56 },
   o: { w: 12, h: 12, px: 15, py: 15 },
@@ -27,7 +28,7 @@ type Box = { x: number; y: number; w: number; h: number };
 const inside = (b: Box, [x, y]: [number, number]) => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;
 
 /** n blocks of a kind in rows inside a box, shrunk when they wouldn't fit. */
-function pile(kind: PVKind, n: number, box: Box): { x: number; y: number; s: number }[] {
+function pile(kind: MatKind, n: number, box: Box): { x: number; y: number; s: number }[] {
   const sh = SHAPE[kind];
   let s = 1;
   for (;;) {
@@ -37,13 +38,26 @@ function pile(kind: PVKind, n: number, box: Box): { x: number; y: number; s: num
   }
 }
 
-function BlockShape({ kind, x, y, s = 1, onPointerDown }: { kind: PVKind; x: number; y: number; s?: number; onPointerDown?: (e: ReactPointerEvent) => void }) {
+function BlockShape({ kind, x, y, s = 1, onPointerDown }: { kind: MatKind; x: number; y: number; s?: number; onPointerDown?: (e: ReactPointerEvent) => void }) {
   const { w, h } = SHAPE[kind];
   const c = PV_COLORS[kind];
-  return <rect x={x} y={y} width={w * s} height={h * s} rx={kind === "h" ? 2 : 1} fill={c.fill} stroke={c.stroke} strokeWidth={1.2} style={{ cursor: onPointerDown ? "grab" : undefined }} onPointerDown={onPointerDown} />;
+  const style = { cursor: onPointerDown ? "grab" : undefined };
+  if (kind === "th") {
+    // A cube, not a flat: a front face with its top and side drawn back, so 1000 and 100 tell apart at a glance.
+    const [d, f] = [8 * s, (w - 8) * s];
+    const face = { fill: c.fill, stroke: c.stroke, strokeWidth: 1.2, strokeLinejoin: "round" as const };
+    return (
+      <g style={style} onPointerDown={onPointerDown}>
+        <polygon points={`${x},${y + d} ${x + d},${y} ${x + d + f},${y} ${x + f},${y + d}`} {...face} />
+        <polygon points={`${x + f},${y + d} ${x + d + f},${y} ${x + d + f},${y + f} ${x + f},${y + d + f}`} {...face} fillOpacity={0.7} />
+        <rect x={x} y={y + d} width={f} height={f} {...face} />
+      </g>
+    );
+  }
+  return <rect x={x} y={y} width={w * s} height={h * s} rx={kind === "h" ? 2 : 1} fill={c.fill} stroke={c.stroke} strokeWidth={1.2} style={style} onPointerDown={onPointerDown} />;
 }
 
-type Drag = { kind: PVKind; from: Spot; at: [number, number]; start: [number, number] };
+type Drag = { kind: MatKind; from: Spot; at: [number, number]; start: [number, number] };
 
 export function SharingBoard({ share, onChange, change, svgRef }: { share: Sharing; onChange: (s: Sharing) => void; change: string; svgRef?: React.RefObject<SVGSVGElement | null> }) {
   const own = useRef<SVGSVGElement>(null);
@@ -58,7 +72,7 @@ export function SharingBoard({ share, onChange, change, svgRef }: { share: Shari
     inside(TRADE, p) ? "trade" : inside(POOL, p) ? "pool" : (share.groups.map((_, i) => i).find((i) => inside(groupBox(i), p)) ?? null);
   const hover = drag && Math.hypot(drag.at[0] - drag.start[0], drag.at[1] - drag.start[1]) > 4 ? spotAt(drag.at) : null;
 
-  const grab = (kind: PVKind, from: Spot) => (e: ReactPointerEvent) => {
+  const grab = (kind: MatKind, from: Spot) => (e: ReactPointerEvent) => {
     if (e.button !== 0 || !ref.current) return;
     e.preventDefault();
     e.stopPropagation();
@@ -92,10 +106,10 @@ export function SharingBoard({ share, onChange, change, svgRef }: { share: Shari
   };
 
   /** The blocks of one spot, a column per place. */
-  const blocks = (c: Counts, box: Box, from: Spot) => {
+  const blocks = (c: MatCounts, box: Box, from: Spot) => {
     const shown = KINDS.filter((k) => c[k] > 0);
     const pool = from === "pool";
-    const colW = pool ? POOL_COLS : KINDS.map(() => (box.w - 12) / 3);
+    const colW = pool ? POOL_COLS : KINDS.map(() => (box.w - 12) / 4);
     let x = box.x + 6;
     return KINDS.map((k, i) => {
       const top = pool ? 22 : 6;
@@ -120,7 +134,7 @@ export function SharingBoard({ share, onChange, change, svgRef }: { share: Shari
         return (
           <g key={i} pointerEvents="none">
             {i > 0 && <line x1={x} y1={POOL.y + 6} x2={x} y2={POOL.y + POOL.h - 6} stroke="#dee2e6" strokeWidth={1.5} />}
-            <text x={x + cw / 2} y={POOL.y + 15} fontSize={12} fontWeight={700} textAnchor="middle" fill={PV_COLORS[KINDS[i]].stroke}>{[100, 10, 1][i]}</text>
+            <text x={x + cw / 2} y={POOL.y + 15} fontSize={12} fontWeight={700} textAnchor="middle" fill={PV_COLORS[KINDS[i]].stroke}>{[1000, 100, 10, 1][i]}</text>
           </g>
         );
       })}
