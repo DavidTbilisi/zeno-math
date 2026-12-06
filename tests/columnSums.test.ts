@@ -8,7 +8,7 @@ import { en } from "../src/locales/en.ts";
 import { ka } from "../src/locales/ka.ts";
 import { ru } from "../src/locales/ru.ts";
 import { addColumns, subColumns } from "../src/math/addition.ts";
-import { check, exercise, LEVELS, trapInputs } from "../src/math/practice.ts";
+import { check, exercise, LEVELS, renderPractice, trapInputs } from "../src/math/practice.ts";
 import { renderSolution } from "../src/math/practiceSolve.ts";
 import { carriesDropped, carryWritten, tradeNotPaid, zeroTradeTen } from "../src/math/skills/columnSums.ts";
 import { gradeOf } from "../src/model/curriculum.ts";
@@ -148,4 +148,18 @@ test("every worked solution is drawn", async () => {
       const r = await renderSolution(ex.solution, en);
       assert.ok(r.width > 0 && r.height > 0 && !/NaN|undefined/.test(r.svg), `${level} #${seed}: ${ex.q}`);
     }
+});
+
+test("on a printed sheet every two-number sum is set out in columns; on the screen it stays on one line", () => {
+  for (const level of [2, 3] as const)
+    for (const seed of SEEDS.slice(0, 60)) {
+      const ex = exercise("columnSums", level, seed, w);
+      const two = /^[\d\\,]+ [+-] [\d\\,]+$/.test(ex.q);
+      assert.equal(!!(ex.pic ?? ex.paper), two || ex.prompt === w.written.missingDigit, `${level} #${seed}: ${ex.q}`);
+    }
+  const spec = { area: "number" as const, skill: "columnSums" as const, level: 2 as const, seed: 4, count: 1, answers: false };
+  const rule = /<line x1="0"/;
+  const two = [1, 2, 3, 4, 5, 6, 7, 8].map((seed) => ({ ...spec, seed })).find((s) => !exercise("columnSums", 2, s.seed, w).q.includes("square"))!;
+  assert.match(renderPractice(two, w).svg, rule);
+  assert.doesNotMatch(renderPractice({ ...two, screen: true }, w).svg, rule);
 });

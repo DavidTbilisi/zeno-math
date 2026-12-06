@@ -786,9 +786,10 @@ export function renderPractice(spec: PracticeSpec, w: PracticeWords): RenderedSv
       parts.push(q.svg);
       y += q.h + 10;
     }
-    if (ex.pic && !(spec.screen && ex.play)) {
-      parts.push(ex.pic.svg(x0 + 10, y));
-      y += ex.pic.h;
+    const pic = ex.pic ?? (spec.screen ? undefined : ex.paper);
+    if (pic && !(spec.screen && ex.play)) {
+      parts.push(pic.svg(x0 + 10, y));
+      y += pic.h;
     }
     if (single && spec.answers) {
       parts.push(line(x0, y + 18, w.answer + ":", { bold: true, color: C.green }));

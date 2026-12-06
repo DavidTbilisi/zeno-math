@@ -170,6 +170,8 @@ export type Exercise = {
   q: string;
   /** A drawing that goes with the question (the right triangle), with its height and the width it can take up. */
   pic?: { svg: (x: number, y: number) => string; h: number; w: number };
+  /** A drawing for a printed sheet only, where the screen keeps the question on one line: a sum set out in columns. */
+  paper?: { svg: (x: number, y: number) => string; h: number; w: number };
   answer: Answer;
   /** The answer in LaTeX. */
   show: string;
