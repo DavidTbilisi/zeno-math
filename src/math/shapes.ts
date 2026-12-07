@@ -1635,6 +1635,16 @@ function chainLabPreview(): Piece[] {
   ]);
 }
 
+function signLabPreview(): Piece[] {
+  // A payment card with a key beside it and the orange signature line under it.
+  return [
+    rect(40, 20, 110, 70, { fill: "#fff", color: "#1971c2", width: 2 }),
+    rect(54, 66, 82, 10, { fill: "#ffd8a8", color: "#e8590c", width: 1 }),
+    ellipse(20, 40, 10, 10, { fill: "#ffe066", color: "#f08c00", width: 1.5 }),
+    ellipse(170, 40, 10, 10, { fill: "#ffe066", color: "#f08c00", width: 1.5 }),
+  ];
+}
+
 function ioLabPreview(): Piece[] {
   // A timeline: the device's bytes above, the CPU's ticks below, green work broken by orange interrupts.
   const acts = ["#b2f2bb", "#b2f2bb", "#ffd8a8", "#a5d8ff", "#ffd8a8", "#b2f2bb", "#b2f2bb", "#ffd8a8", "#a5d8ff", "#ffd8a8", "#b2f2bb", "#b2f2bb"];
@@ -3097,6 +3107,7 @@ export const SHAPES: readonly ShapeDef[] = [
   { id: "liveHammingLab", build: hammingLabPreview, live: "hammingLab" },
   { id: "liveMineLab", build: mineLabPreview, live: "mineLab" },
   { id: "liveChainLab", build: chainLabPreview, live: "chainLab" },
+  { id: "liveSignLab", build: signLabPreview, live: "signLab" },
   { id: "livePipelineLab", build: pipelineLabPreview, live: "pipelineLab" },
   { id: "livePagingLab", build: pagingLabPreview, live: "pagingLab" },
   { id: "liveSurface", build: surfacePreview, live: "surface" },

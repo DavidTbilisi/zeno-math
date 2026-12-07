@@ -1,11 +1,12 @@
 // The blockchain pieces' maths: SHA-256 against node's own, mining stops on the first win, the mine-a-block rules,
-// and a changed block breaking the chain after it.
+// a changed block breaking the chain after it, and RSA signatures on payments.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { sha256 } from "../src/math/sha256.ts";
 import { hashOf, isMined, leadingZeros, minedFrom, tryNonces, type Block } from "../src/math/blockchain.ts";
 import { CHAIN_LADDER, CHAIN_START, HONEST, HONEST_HASHES, chainHashes, chainStart, changedBlocks, firstBroken, minedFlags, remine, repaired, tamper } from "../src/math/chainLab.ts";
+import { KEYS, SIGN_LADDER, SIGN_START, accept, addCoin, check, guess, guessRoom, modPow, refusal as signRefusal, rightPlace, sign, signStart, takeCoin, type LiveSign } from "../src/math/signLab.ts";
 import { MINE_LADDER, MINE_START, mineStart, mined, movePay, nextBlock, refusal, spin, spinRoom, type LiveMine } from "../src/math/mineLab.ts";
 
 test("sha256 matches node's crypto, across block boundaries and non-ASCII text", () => {
@@ -92,4 +93,40 @@ test("the find puzzle starts with block 3 changed; the cheapest cheat is the las
   const last = tamper(HONEST, 4, 0);
   assert.equal(firstBroken(last), 4);
   assert.ok(repaired(remine(last, 4).chain));
+});
+
+test("each wallet's keys undo each other: (m^d)^e = m mod n for every m", () => {
+  for (const k of Object.values(KEYS)) {
+    assert.equal(k.p * k.q, k.n);
+    for (let m = 0; m < k.n; m += 7) assert.equal(modPow(modPow(m, k.d, k.n), k.e, k.n), m);
+  }
+});
+
+test("a payment signed by its sender passes; changed after, or signed by the other key, it fails", () => {
+  let s: LiveSign = { ...SIGN_START };
+  for (let k = 0; k < 3; k++) s = addCoin(s, "Ana");
+  assert.equal(signRefusal(s), "unsigned");
+  s = sign(s, "Ana");
+  assert.equal(signRefusal(s), null);
+  assert.equal(signRefusal(takeCoin(s)), "badSig");
+  assert.equal(signRefusal(sign(s, "Beka")), "badSig");
+  const after = accept(s);
+  assert.deepEqual(after.coins, { Ana: 7, Beka: 6 });
+  assert.equal(after.tx.amount, 0);
+  assert.equal(addCoin({ ...SIGN_START, coins: { Ana: 1, Beka: 0 }, tx: { from: "Ana", to: "Beka", amount: 1 } }, "Ana").tx.amount, 1, "no coins beyond the wallet");
+});
+
+test("the sorting puzzle has two payments to keep and two to refuse", () => {
+  const p = SIGN_LADDER[1];
+  assert.equal(p.goal, "sort");
+  if (p.goal === "sort") assert.deepEqual(p.inbox.map(rightPlace), ["chain", "bin", "bin", "chain"]);
+});
+
+test("forging by trying every s finds one that passes, since n is small", () => {
+  let s: LiveSign = { ...SIGN_START, stage: 2, ...signStart(SIGN_LADDER[2]) };
+  assert.ok(guessRoom(s) > 0);
+  while (guessRoom(s)) s = guess(s, 500);
+  assert.ok(check(s.tx, s.sig!.s).ok);
+  assert.ok(s.tries > 0 && s.tries < KEYS.Ana.n);
+  assert.equal(signRefusal(s), null);
 });

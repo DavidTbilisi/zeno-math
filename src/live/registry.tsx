@@ -166,6 +166,7 @@ import { IoLab } from "./IoLab";
 import { HammingLab } from "./HammingLab";
 import { MineLab } from "./MineLab";
 import { ChainLab } from "./ChainLab";
+import { SignLab } from "./SignLab";
 import { PipelineLab } from "./PipelineLab";
 import { PagingLab } from "./PagingLab";
 import { DescentLab } from "./DescentLab";
@@ -375,6 +376,7 @@ export const PIECES: { [K in LiveKind]: ComponentType<PieceProps<K>> } = {
   hammingLab: HammingLab,
   mineLab: MineLab,
   chainLab: ChainLab,
+  signLab: SignLab,
   pipelineLab: PipelineLab,
   pagingLab: PagingLab,
   surface: Surface,
