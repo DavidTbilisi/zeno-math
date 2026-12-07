@@ -25,6 +25,7 @@ import { useCompact } from "../components/useCompact";
 import { ShareBox } from "../components/ShareBox";
 import { ReadOnlyBoard } from "./SharedBoardPage";
 import { CommandPalette } from "../components/CommandPalette";
+import { blockDoubleClick } from "../components/blockSplit";
 import { ItemPanel, PanelSlot, type Flushes, type ScreenBox } from "../components/ItemPanel";
 import { SHAPES } from "../math/shapes";
 import { itemAt } from "../live/hit";
@@ -140,6 +141,9 @@ export function BoardPage({ id }: { id: string }) {
   const panelRef = useRef<Panel | null>(null);
   /** Where and when the last press on the board began, to tell a click on a live piece from a drag of it. */
   const press = useRef<{ x: number; y: number; t: number } | null>(null);
+  // What was selected before each of the last two presses: a double-click's first click narrows a selection to the
+  // item clicked, so joining ten selected blocks reads the selection from before it.
+  const pressSelected = useRef<[AppState["selectedElementIds"], AppState["selectedElementIds"]]>([{}, {}]);
   panelRef.current = panel;
   // Whether the panel has changed its item since it opened: closing it then makes all of it one step to undo.
   const panelChanged = useRef(false);
@@ -888,6 +892,8 @@ export function BoardPage({ id }: { id: string }) {
         // still moves it.
         onPointerDownCapture={(e) => {
           press.current = e.button === 0 ? { x: e.clientX, y: e.clientY, t: e.timeStamp } : null;
+          const sel = excalidraw.current?.getAppState().selectedElementIds ?? {};
+          pressSelected.current = [pressSelected.current[1], sel];
         }}
         onPointerUpCapture={(e) => {
           const p = press.current;
@@ -935,8 +941,18 @@ export function BoardPage({ id }: { id: string }) {
             }));
           }, 0);
         }}
-        // A double-click on a tool's picture does nothing more than its first click (instead of Excalidraw's crop mode).
+        // A double-click on a base-ten block splits it (or joins ten selected ones), instead of opening its group. On a
+        // tool's picture it does nothing more than its first click (instead of Excalidraw's crop mode).
         onDoubleClickCapture={(e) => {
+          const ex = excalidraw.current;
+          if (ex && ex.getAppState().activeTool.type === "selection") {
+            const { scrollX, scrollY, zoom, offsetLeft, offsetTop } = ex.getAppState();
+            if (blockDoubleClick(ex, (e.clientX - offsetLeft) / zoom.value - scrollX, (e.clientY - offsetTop) / zoom.value - scrollY, pressSelected.current[0])) {
+              e.stopPropagation();
+              e.preventDefault();
+              return;
+            }
+          }
           if (excalidraw.current && selectedMathElement(excalidraw.current)) {
             e.stopPropagation();
             e.preventDefault();

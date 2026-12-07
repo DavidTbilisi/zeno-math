@@ -22,6 +22,8 @@ The front page for schools and universities is published at **[davidtbilisi.gith
   - Trade by dragging: a ten onto Ones breaks into 10 ones; a one onto Tens groups 10 ones into a ten
     (same for hundreds); drag off the mat to remove. Ones sit in ten-frames so tens are easy to see
   - Shows the number in expanded form (`125 = 100 + 10 + 15` flags that regrouping is needed)
+  - Loose block pictures from Shapes (one, ten, hundred, thousand) split on the board too: double-click a block for
+    ten of the next place, or select ten of a kind and double-click one to join them
   - 🎲 Challenge: "Make 347" with the total hidden, and a Check button (correct / too many / not enough)
 - **🧠 Mental math** — Vedic speed mathematics, Trachtenberg and the Major System (after the Neural OS notes)
   - *Near a base*: one generator, (B + a)(B + b) = B·(B + a + b) + a·b — the classic two-column layout (offsets, the

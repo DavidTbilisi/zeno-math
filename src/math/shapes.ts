@@ -30,7 +30,7 @@ export type ShapeWords = {
   hypotenuse: string;
 };
 /** A piece; a live one (`live` set) goes on the board as a piece that responds to clicks, and `build` is its preview. */
-export type ShapeDef = { id: string; build: (words: ShapeWords) => Piece[]; live?: LiveKind };
+export type ShapeDef = { id: string; build: (words: ShapeWords) => Piece[]; live?: LiveKind; /** A base-ten block: a double-click splits it (blockPictures.ts). */ block?: "th" | "h" | "t" | "o" };
 
 // Excalidraw's own palette, so the pieces match what the toolbar offers (and its dark mode turns them round).
 const GRID = "#ced4da";
@@ -599,14 +599,27 @@ function hundredSquare(): Piece[] {
   }).flat();
 }
 
-const BLOCK = 20;
-function hundredFlat(): Piece[] {
-  return [rect(0, 0, 10 * BLOCK, 10 * BLOCK, { fill: FILL.blue }), ...grid(0, 0, 10, 10, BLOCK, { color: BLUE, width: 1 })];
+/** The side of a one cube in a base-ten picture; the bigger blocks are ten and a hundred of it. */
+export const BLOCK = 20;
+/** How far back the thousand cube's top and side reach, in units: drawn at an angle, so it reads as a cube, not a flat. */
+export const CUBE_DEPTH = 4;
+/**
+ * A base-ten block with its top-left corner at (x, y) and ones u wide. Its first rectangle is its outline (the
+ * thousand's front face), which is what blockPictures.ts reads the block's place and size back from.
+ */
+export function blockPieces(kind: "th" | "h" | "t" | "o", x: number, y: number, u = BLOCK): Piece[] {
+  if (kind === "o") return [rect(x, y, u, u, { fill: FILL.yellow })];
+  if (kind === "t") return [rect(x, y, u, 10 * u, { fill: FILL.green }), ...grid(x, y, 1, 10, u, { color: "#2f9e44", width: 1 })];
+  if (kind === "h") return [rect(x, y, 10 * u, 10 * u, { fill: FILL.blue }), ...grid(x, y, 10, 10, u, { color: BLUE, width: 1 })];
+  const [d, f] = [CUBE_DEPTH * u, 10 * u];
+  const face = { fill: FILL.violet, color: "#6741d9" };
+  return [
+    rect(x, y + d, f, f, face),
+    poly([[x, y + d], [x + d, y], [x + d + f, y], [x + f, y + d]], face),
+    poly([[x + f, y + d], [x + f + d, y], [x + f + d, y + f], [x + f, y + d + f]], { ...face, fill: "#b197fc" }), // the side in shade
+    ...grid(x, y + d, 10, 10, u, { color: "#6741d9", width: 1 }),
+  ];
 }
-function tenRod(): Piece[] {
-  return [rect(0, 0, BLOCK, 10 * BLOCK, { fill: FILL.green }), ...grid(0, 0, 1, 10, BLOCK, { color: "#2f9e44", width: 1 })];
-}
-const oneCube = (): Piece[] => [rect(0, 0, BLOCK, BLOCK, { fill: FILL.yellow })];
 
 function placeValue(): Piece[] {
   // Headed by the place values themselves, so the chart reads the same in every language; the heavy line is the
@@ -3151,9 +3164,10 @@ export const SHAPES: readonly ShapeDef[] = [
   { id: "eighths", build: fractionCircle(8) },
   { id: "tenFrame", build: tenFrame },
   { id: "hundredSquare", build: hundredSquare },
-  { id: "hundredFlat", build: hundredFlat },
-  { id: "tenRod", build: tenRod },
-  { id: "oneCube", build: oneCube },
+  { id: "thousandCube", build: () => blockPieces("th", 0, 0), block: "th" },
+  { id: "hundredFlat", build: () => blockPieces("h", 0, 0), block: "h" },
+  { id: "tenRod", build: () => blockPieces("t", 0, 0), block: "t" },
+  { id: "oneCube", build: () => blockPieces("o", 0, 0), block: "o" },
   { id: "placeValue", build: placeValue },
   { id: "barModel", build: barModel },
   { id: "partWhole", build: partWhole },
