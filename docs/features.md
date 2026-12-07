@@ -2863,6 +2863,10 @@ The front page for schools and universities is published at **[davidtbilisi.gith
     fill in the check bits of the circles and of the row (data bits stay fixed), find the flipped bit in each, and flip
     two bits yourself to see the code point at a third and "fix" the word into the wrong one (Stallings 5.2;
     Tanenbaum 2.2.4).
+  - *Toy boxes* (Blockchain → For little ones, grades 1–4): a hash chain without hex. Four boxes of toys, each with a
+    fingerprint of three pictures (a real SHA-256 of its toys and its sticker) and a sticker copied from the box before.
+    Swap a toy and the next box's sticker stops matching; a new sticker fixes that box but changes its fingerprint, so the
+    break moves on to the end. The friends' boxes underneath keep the old fingerprints.
   - *Proof of stake* (Blockchain → Keys and agreement): the same sandbox without mining. You lock coins as stake; each slot a
     lottery made from the newest block's hash picks a proposer by stake, the others vote, and votes from 2/3 of all stake
     add the block. Vote twice or propose twice in one slot and half your stake is burned; report Gio when he signs two
