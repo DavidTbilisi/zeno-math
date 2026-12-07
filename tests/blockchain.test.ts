@@ -10,6 +10,7 @@ import { KEYS, SIGN_LADDER, SIGN_START, accept, addCoin, check, guess, guessRoom
 import { MIN_STAKE, STAKE_START, endSlot, flaw, needed, pickBy, propose, report, setStake, tickets, totalStake, vote, voteStake, type LiveStake, type Prop } from "../src/math/stakeLab.ts";
 import * as toy from "../src/math/toyChain.ts";
 import * as book from "../src/math/shareBook.ts";
+import * as dice from "../src/math/diceRace.ts";
 import { MINE_LADDER, MINE_START, mineStart, mined, movePay, nextBlock, refusal, spin, spinRoom, type LiveMine } from "../src/math/mineLab.ts";
 
 test("sha256 matches node's crypto, across block boundaries and non-ASCII text", () => {
@@ -380,4 +381,21 @@ test("everyone's notebook: one changed copy is outvoted, three win, a candy give
   for (let k = 0; k < 3; k++) s = book.give(s, "🐼");
   assert.equal(s.lines.length, book.MAX_LINES);
   assert.equal(book.give(s, "🐼").said?.key, "full");
+});
+
+test("dice race: three the same writes a page, about 1 roll in 9 for four players; a claim without it is refused", () => {
+  let s = dice.DICE_START;
+  assert.equal(dice.claim(s).said?.key, "badClaim");
+  let rolls = 0;
+  while (s.pages.length < dice.MAX_PAGES) {
+    s = dice.roll(s);
+    rolls++;
+    if (s.said?.key === "youWon") assert.equal(dice.claim(s).said?.key, "already");
+    assert.ok(rolls < 500);
+  }
+  for (const p of s.pages) assert.ok(p.rolls >= 1 && (dice.PLAYERS as readonly string[]).includes(p.by));
+  assert.equal(s.pages.reduce((n, p) => n + p.rolls, 0), rolls);
+  // Four players, each 1 in 36 a roll: a page every 9 rolls or so.
+  assert.ok(rolls >= 10 && rolls <= 150, `${rolls} rolls`);
+  assert.equal(dice.roll(s).said?.key, "full");
 });
