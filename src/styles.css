@@ -531,6 +531,9 @@ input.invalid { border-color: var(--danger); }
 .session-ring text { font: 700 13px/1 system-ui, sans-serif; fill: currentColor; }
 .practice-summary-head { display: flex; align-items: center; gap: 14px; }
 .practice-summary-head .session-ring text { font-size: 11px; }
+.lesson-phases { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 8px; padding: 0; list-style: none; font-size: 0.9em; color: var(--muted, inherit); }
+.lesson-phases li[aria-current="step"] { font-weight: 700; color: inherit; border-bottom: 2px solid var(--accent); }
+.practice-ending { font-weight: 600; }
 .practice-break { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 12px; border: 2px solid var(--accent); border-radius: 8px; }
 /* On a narrow screen the session goes above the practice, and the rest of the side column below it. */
 @media (max-width: 960px) {

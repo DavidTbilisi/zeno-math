@@ -1017,6 +1017,9 @@ export type PracticeWords = {
     pass: string;
     testDone: string;
     timeLeft: string;
+    endingSoon: string;
+    lessonPlan: string;
+    phases: { open: string; pretest: string; session: string; posttest: string; delayed: string };
     sessionOver: string;
     classClosed: string;
     inSteps: string;

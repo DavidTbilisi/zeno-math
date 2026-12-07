@@ -38,8 +38,8 @@ import { pickCode } from "../math/wordMarks";
 import { WhereItBreaks } from "./WhereItBreaks";
 import { breakOf } from "../math/whereItBreaks";
 import { ScratchPad } from "./ScratchPad";
-import { BreakPrompt, ComingBack, SessionRing, SessionSummary, type SessionResult } from "./PracticeSession";
-import { breakDue, keepLength, sessionLength, stretchAfter, type Length, type Stretch } from "../math/sessionPace";
+import { BreakPrompt, ComingBack, LessonPhases, SessionRing, SessionSummary, type SessionResult } from "./PracticeSession";
+import { breakDue, endingSoon, keepLength, WARN_BEFORE, sessionLength, stretchAfter, type Length, type Stretch } from "../math/sessionPace";
 import { RATINGS, rateLevel, type Rating } from "../model/difficulty";
 import { addPiece, dropPiece } from "../math/target";
 import { emptyProgress, loadProgress, saveProgress, type Progress } from "../practiceProgress";
@@ -523,6 +523,8 @@ export function PracticeDialog(props: Props) {
     });
     setScore((sc) => ({ right: sc.right + (ok ? 1 : 0), total: sc.total + 1, streak: ok ? sc.streak + 1 : 0 }));
     if (sessionOn) recordSession(ex.skill, ok);
+    // Class practice has no ring, but a long stretch of it still earns the break prompt.
+    else if (classOn) setStretch((st) => stretchAfter(st, Date.now()));
   };
 
   const showSolution = (ex: Exercise) => {
@@ -796,10 +798,11 @@ export function PracticeDialog(props: Props) {
   // When a timed session runs out, one more render finds it over (the clock itself ticks on its own).
   const sessionEnds = plan?.phase === "session" ? plan.sessionEnds : null;
   const [, sessionEnded] = useReducer((n: number) => n + 1, 0);
+  // One render more when the session is two minutes from its end, for the warning, and one when it is over.
   useEffect(() => {
     if (sessionEnds === null || sessionEnds <= Date.now()) return;
-    const timer = setTimeout(sessionEnded, sessionEnds - Date.now() + 50);
-    return () => clearTimeout(timer);
+    const timers = [sessionEnds - WARN_BEFORE, sessionEnds].filter((t) => t > Date.now()).map((t) => setTimeout(sessionEnded, t - Date.now() + 50));
+    return () => timers.forEach(clearTimeout);
   }, [sessionEnds]);
   // Homework isn't class practice: it can be done whatever the class is doing, until it is finished.
   const homeworkAt = plan?.homework && cur.policy === "homework" ? homeworkIndex(plan.homework, cur.ex) : -1;
@@ -874,6 +877,7 @@ export function PracticeDialog(props: Props) {
         </>
       )}
 
+      {plan && <LessonPhases phase={plan.phase} w={w} />}
       {classOn && planStatus !== "ready" ? (
         <>
           <div className="field-row">
@@ -920,10 +924,12 @@ export function PracticeDialog(props: Props) {
         </SessionSummary>
       ) : mode === "practise" ? (
         <>
-          {plan?.phase === "session" && plan.sessionEnds !== null && (
+          {/* Calm promises no clock: the student gets the two-minute warning instead of a ticking one. */}
+          {!calm && plan?.phase === "session" && plan.sessionEnds !== null && (
             <Countdown until={plan.sessionEnds} left={(time) => fill(w.ui.timeLeft, { time })} />
           )}
-          {sessionOn && breakDue(stretch) && <BreakPrompt w={w} onDismiss={() => setStretch(stretchAfter(null, Date.now()))} />}
+          {endingSoon(sessionEnds, Date.now()) && <p className="hint practice-ending" role="status">{w.ui.endingSoon}</p>}
+          {(sessionOn || classOn) && breakDue(stretch) && <BreakPrompt w={w} onDismiss={() => setStretch(stretchAfter(null, Date.now()))} />}
           {sessionOn && <SessionRing results={session} n={length} streak={score.streak} w={w} onLength={chooseLength} />}
           {!classOn && (() => {
             // Free practice offers a stretch on a kept skill the learner has stopped getting faster on (plateau.ts):

@@ -1,7 +1,9 @@
 // The practice page's session (free practice): five or ten questions, as the student chooses, shown as a ring that
 // fills beside the question; a summary when the ring is full, and the next session only when the student asks for it;
 // the missed questions waiting to come back; and, after about 25 minutes of answering, a word that it is a good moment
-// for a break. Class practice has the class's own timed session instead.
+// for a break. Class practice has the class's own timed session instead, with the same break prompt and the lesson's
+// parts in order (LessonPhases).
+import type { Phase } from "../learner";
 import type { PracticeWords, SkillId } from "../math/practice";
 import { fill } from "../math/text";
 import type { ReactNode } from "react";
@@ -97,6 +99,20 @@ export function SessionSummary({ results, comingBack, n, w, onAgain, children }:
       </div>
       {children}
     </section>
+  );
+}
+
+/** A class lesson's parts in their order. */
+const LESSON = ["open", "pretest", "session", "posttest", "delayed"] as const;
+
+/** The class's lesson in order with the current part marked, so a student can see what comes next. Shown once the teacher
+ *  has moved past open practice, as a class that only practises has no parts to show; and not once the class is closed. */
+export function LessonPhases({ phase, w }: { phase: Phase; w: PracticeWords }) {
+  if (phase === "open" || phase === "closed") return null;
+  return (
+    <ol className="lesson-phases" aria-label={w.ui.lessonPlan}>
+      {LESSON.map((p) => <li key={p} aria-current={p === phase ? "step" : undefined}>{w.ui.phases[p]}</li>)}
+    </ol>
   );
 }
 
