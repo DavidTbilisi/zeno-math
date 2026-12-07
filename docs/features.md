@@ -2863,6 +2863,13 @@ The front page for schools and universities is published at **[davidtbilisi.gith
     fill in the check bits of the circles and of the row (data bits stay fixed), find the flipped bit in each, and flip
     two bits yourself to see the code point at a third and "fix" the word into the wrong one (Stallings 5.2;
     Tanenbaum 2.2.4).
+  - *Mine a block* (Blockchain menu, its own group beside AI): a block card with the hash of the block before, its
+    payments, a nonce and its own SHA-256 (real SHA-256, written out in src/math/sha256.ts so thousands of nonces are
+    tried in one frame). Tap the nonce for one try or hold it to spin through many; it stops on the first hash with
+    enough leading zeros. Tap a payment to take it out or put a waiting one in, which changes the whole hash, and send
+    the block to the network, which refuses one that is not mined. Four puzzles: one zero by tapping (about 16 tries),
+    two zeros by holding (about 256), a payment added to a mined block so it must be mined again, and three zeros
+    (about 4 096). Free play sets the zeros (1–4) and builds each block on the hash of the one sent before.
   - *Talking to devices* (#856; Discrete → Computer, and the Computer stage of the Software engineer goal): a disk,
     an interrupt bell, a DMA controller, the CPU and memory above a timeline of twenty ticks. The clock steps one tick;
     at the right tick the learner acts instead: takes the byte when the disk's light is on (polling), answers the bell
