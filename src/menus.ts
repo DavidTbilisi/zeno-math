@@ -274,7 +274,7 @@ export const MENUS: MenuGroup[] = [
   },
   {
     icon: "chain", label: "groupChain", title: "groupChainTitle", sections: [
-      { title: "secChainBlocks", items: [{ live: "mineLab", icon: "⛏" }] },
+      { title: "secChainBlocks", items: [{ live: "mineLab", icon: "⛏" }, { live: "chainLab", icon: "⛓" }] },
     ],
   },
   {
