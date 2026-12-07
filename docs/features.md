@@ -2876,6 +2876,13 @@ The front page for schools and universities is published at **[davidtbilisi.gith
     mined). Under the chain the other nodes' copy shows that a repaired chain still differs from theirs. Three
     puzzles: find the changed block (the first red one), change block 2 and repair the chain, and cheat for the
     fewest blocks mined again (the last block).
+  - *Sign a transaction* (Blockchain → Keys and agreement): Ana's and Beka's wallets, each with coins and an RSA key
+    pair small enough to read (n = 61 × 53 = 3233 and 47 × 59 = 2773, e = 17). Tap coins into a payment, drag a
+    private key onto it to sign (s = h^d mod n, h the payment's SHA-256 mod n), and the network's check is written out:
+    s^e mod n against h with the sender's public key. Changing the payment after signing, or signing with the other
+    wallet's key, fails it. Three puzzles: pay 3 coins, sort four incoming payments into the next block or the bin
+    (one changed on the way, one signed with the wrong key), and forge a payment by holding the signature to try every
+    s, which works only because n is tiny.
   - *Talking to devices* (#856; Discrete → Computer, and the Computer stage of the Software engineer goal): a disk,
     an interrupt bell, a DMA controller, the CPU and memory above a timeline of twenty ticks. The clock steps one tick;
     at the right tick the learner acts instead: takes the byte when the disk's light is on (polling), answers the bell
