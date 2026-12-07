@@ -3,6 +3,9 @@
 import { expect, test } from "@playwright/test";
 import { boardWith } from "./helpers";
 
+// The piece is 1000 tall: the window must hold its top corner and the notes under it.
+test.use({ viewport: { width: 1280, height: 1300 } });
+
 test("mistakes are explained and go into the rulebook; a good block is accepted", async ({ page }) => {
   const piece = await boardWith(page, "Run the network: make mistakes, learn the rules", ".live-netLab");
   const pic = piece.locator("svg.hand-pic");
