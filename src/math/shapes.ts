@@ -1619,6 +1619,14 @@ function hammingLabPreview(): Piece[] {
   ];
 }
 
+function mineLabPreview(): Piece[] {
+  // Three blocks in a row, each linked to the one before, the last one green: mined.
+  return [0, 1, 2].flatMap((k) => [
+    rect(8 + k * 62, 30, 50, 44, { fill: k === 2 ? "#d3f9d8" : "#f8f9fa", color: k === 2 ? "#2f9e44" : "#868e96", width: 1.5 }),
+    ...(k ? [rect(58 + (k - 1) * 62, 50, 12, 4, { fill: "#868e96", color: "#868e96", width: 1 })] : []),
+  ]);
+}
+
 function ioLabPreview(): Piece[] {
   // A timeline: the device's bytes above, the CPU's ticks below, green work broken by orange interrupts.
   const acts = ["#b2f2bb", "#b2f2bb", "#ffd8a8", "#a5d8ff", "#ffd8a8", "#b2f2bb", "#b2f2bb", "#ffd8a8", "#a5d8ff", "#ffd8a8", "#b2f2bb", "#b2f2bb"];
@@ -3079,6 +3087,7 @@ export const SHAPES: readonly ShapeDef[] = [
   { id: "liveBaseDots", build: baseDotsPreview, live: "baseDots" },
   { id: "liveIoLab", build: ioLabPreview, live: "ioLab" },
   { id: "liveHammingLab", build: hammingLabPreview, live: "hammingLab" },
+  { id: "liveMineLab", build: mineLabPreview, live: "mineLab" },
   { id: "livePipelineLab", build: pipelineLabPreview, live: "pipelineLab" },
   { id: "livePagingLab", build: pagingLabPreview, live: "pagingLab" },
   { id: "liveSurface", build: surfacePreview, live: "surface" },

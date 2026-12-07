@@ -273,6 +273,11 @@ export const MENUS: MenuGroup[] = [
     ],
   },
   {
+    icon: "chain", label: "groupChain", title: "groupChainTitle", sections: [
+      { title: "secChainBlocks", items: [{ live: "mineLab", icon: "⛏" }] },
+    ],
+  },
+  {
     icon: "practice", label: "practice", sections: [
       {
         items: [

@@ -151,6 +151,7 @@ import { CACHE_START, type LiveCache } from "./cacheLab";
 import { BASE_START, type LiveBaseDots } from "./baseDots";
 import { IO_START, type LiveIo } from "./ioLab";
 import { HAMMING_START, type LiveHamming } from "./hammingLab";
+import { MINE_START, type LiveMine } from "./mineLab";
 import { PIPE_START, type LivePipe } from "./pipelineLab";
 import { PAGING_START, type LivePaging } from "./pagingLab";
 import { DESCENT_START, type LiveDescent } from "./descentLab";
@@ -776,6 +777,7 @@ export type LiveStates = {
   baseDots: LiveBaseDots;
   ioLab: LiveIo;
   hammingLab: LiveHamming;
+  mineLab: LiveMine;
   pipelineLab: LivePipe;
   pagingLab: LivePaging;
   surface: LiveSurface;
@@ -976,6 +978,7 @@ export const LIVE_SIZES: Record<LiveKind, [number, number]> = {
   baseDots: [700, 380],
   ioLab: [700, 680],
   hammingLab: [700, 680],
+  mineLab: [700, 710],
   pipelineLab: [700, 620],
   pagingLab: [700, 720],
   surface: [680, 790],
@@ -1178,6 +1181,7 @@ export function initialLive<K extends LiveKind>(kind: K): LiveStates[K] {
     baseDots: BASE_START,
     ioLab: IO_START,
     hammingLab: HAMMING_START,
+    mineLab: MINE_START,
     pipelineLab: PIPE_START,
     pagingLab: PAGING_START,
     surface: SURFACE_START,
