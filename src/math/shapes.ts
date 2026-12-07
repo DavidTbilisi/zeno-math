@@ -1674,6 +1674,14 @@ function toyChainPreview(): Piece[] {
   ]);
 }
 
+function shareBookPreview(): Piece[] {
+  // Five notebooks side by side, one of them orange: the copy that differs.
+  return [0, 1, 2, 3, 4].flatMap((k) => [
+    rect(6 + k * 38, 24, 32, 56, { fill: k === 2 ? "#ffe8cc" : "#fffdf5", color: k === 2 ? "#e8590c" : "#d9c89e", width: 1.5 }),
+    ...[0, 1, 2].map((j) => rect(11 + k * 38, 34 + j * 14, 22, 4, { fill: "#adb5bd", color: "#adb5bd", width: 1 })),
+  ]);
+}
+
 function forkLabPreview(): Piece[] {
   // A chain that splits in two after its second block: the longer branch green, the other grey.
   return [
@@ -3149,6 +3157,7 @@ export const SHAPES: readonly ShapeDef[] = [
   { id: "liveNetLab", build: netLabPreview, live: "netLab" },
   { id: "liveStakeLab", build: stakeLabPreview, live: "stakeLab" },
   { id: "liveToyChain", build: toyChainPreview, live: "toyChain" },
+  { id: "liveShareBook", build: shareBookPreview, live: "shareBook" },
   { id: "livePipelineLab", build: pipelineLabPreview, live: "pipelineLab" },
   { id: "livePagingLab", build: pagingLabPreview, live: "pagingLab" },
   { id: "liveSurface", build: surfacePreview, live: "surface" },

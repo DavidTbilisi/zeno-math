@@ -9,6 +9,7 @@ import { CHAIN_LADDER, CHAIN_START, HONEST, HONEST_HASHES, chainHashes, chainSta
 import { KEYS, SIGN_LADDER, SIGN_START, accept, addCoin, check, guess, guessRoom, modPow, refusal as signRefusal, rightPlace, sign, signStart, takeCoin, type LiveSign } from "../src/math/signLab.ts";
 import { MIN_STAKE, STAKE_START, endSlot, flaw, needed, pickBy, propose, report, setStake, tickets, totalStake, vote, voteStake, type LiveStake, type Prop } from "../src/math/stakeLab.ts";
 import * as toy from "../src/math/toyChain.ts";
+import * as book from "../src/math/shareBook.ts";
 import { MINE_LADDER, MINE_START, mineStart, mined, movePay, nextBlock, refusal, spin, spinRoom, type LiveMine } from "../src/math/mineLab.ts";
 
 test("sha256 matches node's crypto, across block boundaries and non-ASCII text", () => {
@@ -349,4 +350,34 @@ test("toy boxes: every single swap from the start changes the box's fingerprint"
     if (toy.TOY_START.boxes[k][j] === t) continue;
     assert.notEqual(toy.putToy(toy.hold(toy.TOY_START, t), k, j).said?.key, "same", `${t} in box ${k + 1}`);
   }
+});
+
+test("everyone's notebook: one changed copy is outvoted, three win, a candy given twice is crossed out", () => {
+  let s = book.BOOK_START;
+  assert.equal(book.compare(s).said?.key, "agree");
+  s = book.scribble(s, 2, 1);
+  assert.equal(s.copies[2][1], "🍬");
+  s = book.compare(s);
+  assert.deepEqual(s.said, { key: "outvoted", who: "🦊", gift: "⭐", n: 4 });
+  assert.deepEqual(s.copies[2], s.copies[0]);
+  // Three copies changed the same way are more than half: the lie becomes the notebook.
+  for (const c of [0, 1, 2]) s = book.scribble(s, c, 1);
+  s = book.compare(s);
+  assert.deepEqual(s.said, { key: "cheatWon", gift: "🍬", n: 3 });
+  assert.equal(s.lines[1].gift, "🍬");
+  // Two to two to one: no gift has more than half.
+  s = book.scribble(book.scribble(book.scribble(book.BOOK_START, 0, 2), 1, 2), 2, 2);
+  s = book.scribble(book.scribble(book.scribble(s, 2, 2), 3, 2), 3, 2);
+  assert.equal(book.majority(s.copies, 2), null);
+  assert.equal(book.compare(s).said?.key, "noMajority");
+  // One candy, given twice.
+  s = book.give(book.BOOK_START, "🐰");
+  assert.equal(book.myCandy(s.lines), 0);
+  s = book.give(s, "🐸");
+  assert.deepEqual(s.said, { key: "spentTwice", to: "🐸", first: "🐰" });
+  assert.equal(s.lines.at(-1)?.void, true);
+  assert.equal(book.myCandy(s.lines), 0);
+  for (let k = 0; k < 3; k++) s = book.give(s, "🐼");
+  assert.equal(s.lines.length, book.MAX_LINES);
+  assert.equal(book.give(s, "🐼").said?.key, "full");
 });
