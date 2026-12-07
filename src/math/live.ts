@@ -157,6 +157,7 @@ import { SIGN_START, type LiveSign } from "./signLab";
 import { FORK_START, type LiveFork } from "./forkLab";
 import { NET_START, type LiveNet } from "./netLab";
 import { STAKE_START, type LiveStake } from "./stakeLab";
+import { COIN_LAB_START, type LiveCoin } from "./coinLab";
 import { TOY_START, type LiveToyChain } from "./toyChain";
 import { BOOK_START, type LiveShareBook } from "./shareBook";
 import { DICE_START, type LiveDiceRace } from "./diceRace";
@@ -792,6 +793,7 @@ export type LiveStates = {
   forkLab: LiveFork;
   netLab: LiveNet;
   stakeLab: LiveStake;
+  coinLab: LiveCoin;
   toyChain: LiveToyChain;
   shareBook: LiveShareBook;
   diceRace: LiveDiceRace;
@@ -1002,6 +1004,7 @@ export const LIVE_SIZES: Record<LiveKind, [number, number]> = {
   forkLab: [700, 640],
   netLab: [740, 1000],
   stakeLab: [740, 1000],
+  coinLab: [740, 1000],
   toyChain: [740, 620],
   shareBook: [740, 540],
   diceRace: [740, 600],
@@ -1214,6 +1217,7 @@ export function initialLive<K extends LiveKind>(kind: K): LiveStates[K] {
     forkLab: FORK_START,
     netLab: NET_START,
     stakeLab: STAKE_START,
+    coinLab: COIN_LAB_START,
     toyChain: TOY_START,
     shareBook: BOOK_START,
     diceRace: DICE_START,

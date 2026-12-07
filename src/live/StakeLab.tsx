@@ -205,7 +205,7 @@ export function StakeLab({ state: d, set, w: words, svgRef }: PieceProps<"stakeL
 
   const [head, ...older] = d.log;
   const line = (e: Entry) =>
-    `${e.added ? fill(w.slotAdded, { slot: e.slot, n: e.added.height, who: name(e.added.by) }) : fill(w.slotEmpty, { slot: e.slot })} ${fill(w.coinsChange, { won: e.won, lost: e.lost })}${
+    `${e.added ? fill(w.slotAdded, { slot: e.slot, n: e.added.height, who: name(e.added.by) }) : fill(w.slotEmpty, { slot: e.slot })} ${e.won || e.lost ? fill(w.coinsChange, { won: e.won, lost: e.lost }) : ""}${
       e.cheat ? ` ${fill(e.cheat.reported ? w.cheatCaught : w.cheatMissed, { who: e.cheat.who, pay: REPORT_PAY })}` : ""}`;
   const vars = (m: Mistake) => ({
     a: m.a ?? "", b: m.b ?? "", id: m.id ?? "", who: name(m.who), cost: m.cost,

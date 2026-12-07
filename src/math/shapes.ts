@@ -1703,6 +1703,17 @@ function stampCheckPreview(): Piece[] {
   ];
 }
 
+function coinLabPreview(): Piece[] {
+  // A coin beside three rule sliders, and a supply curve rising then flattening.
+  return [
+    ellipse(34, 50, 24, 24, { fill: "#ffe066", color: "#f08c00", width: 2 }),
+    ...[0, 1, 2].map((k) => rect(72, 24 + k * 20, 50, 8, { fill: "#e7f5ff", color: "#1971c2", width: 1 }, true)),
+    seg([132, 90], [150, 60], { color: "#f08c00", width: 2.5 }),
+    seg([150, 60], [170, 44], { color: "#f08c00", width: 2.5 }),
+    seg([170, 44], [194, 40], { color: "#f08c00", width: 2.5 }),
+  ];
+}
+
 function forkLabPreview(): Piece[] {
   // A chain that splits in two after its second block: the longer branch green, the other grey.
   return [
@@ -3177,6 +3188,7 @@ export const SHAPES: readonly ShapeDef[] = [
   { id: "liveForkLab", build: forkLabPreview, live: "forkLab" },
   { id: "liveNetLab", build: netLabPreview, live: "netLab" },
   { id: "liveStakeLab", build: stakeLabPreview, live: "stakeLab" },
+  { id: "liveCoinLab", build: coinLabPreview, live: "coinLab" },
   { id: "liveToyChain", build: toyChainPreview, live: "toyChain" },
   { id: "liveShareBook", build: shareBookPreview, live: "shareBook" },
   { id: "liveDiceRace", build: diceRacePreview, live: "diceRace" },

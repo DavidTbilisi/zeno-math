@@ -12,6 +12,7 @@ import * as toy from "../src/math/toyChain.ts";
 import * as book from "../src/math/shareBook.ts";
 import * as dice from "../src/math/diceRace.ts";
 import * as stamps from "../src/math/stampCheck.ts";
+import * as coin from "../src/math/coinLab.ts";
 import { MINE_LADDER, MINE_START, mineStart, mined, movePay, nextBlock, refusal, spin, spinRoom, type LiveMine } from "../src/math/mineLab.ts";
 
 test("sha256 matches node's crypto, across block boundaries and non-ASCII text", () => {
@@ -414,4 +415,37 @@ test("secret stamps: every fake differs from the stamp book, every real note mat
   assert.deepEqual(s.said, { key: "fakeMissed", note: 0 });
   s = stamps.answer(s, true);
   assert.deepEqual([s.said?.key, s.right], ["realRefused", 0]);
+});
+
+test("design your coin: the starting rules break three rules, sensible ones none, and each rule can be broken", () => {
+  const rules = (r: Partial<coin.CoinRules>) => coin.judge({ ...coin.COIN_LAB_START.rules, ...r }).map((m) => m.rule);
+  assert.deepEqual(rules({}), ["tooFast", "jam", "endless"]);
+  const good = { time: 3, halving: 2, size: 4 };
+  assert.deepEqual(rules(good), []);
+  assert.deepEqual(rules({ ...good, reward: 0 }), ["noPay"]);
+  // Reward 3 halving every 25 blocks is 0 from block 50: the chain stops there.
+  const x = coin.run({ ...coin.COIN_LAB_START.rules, ...good, reward: 3, halving: 1 });
+  assert.equal(x.stopAt, 50);
+  assert.equal(x.blocks, 50);
+  assert.deepEqual(rules({ ...good, pos: true, founder: 40 }), ["founderStake"]);
+  assert.deepEqual(rules({ ...good, pos: false, founder: 40 }), []);
+  assert.deepEqual(rules({ ...good, founder: 50 }), ["founderRich"]);
+  // A slow block needs a big block: 600 s brings 300 payments.
+  assert.deepEqual(rules({ ...good, time: 6 }), ["jam"]);
+  assert.deepEqual(rules({ ...good, time: 6, size: 8 }), []);
+  // The founder's coins are their share of all coins after the run.
+  const f = coin.run({ ...coin.COIN_LAB_START.rules, ...good, founder: 20 });
+  assert.equal(Math.round((f.founderCoins / f.supply.at(-1)!) * 100), 20);
+  // Halving every 50 blocks from 50: 50·50 + 25·50 + 12·50 + … never passes 2·50·50.
+  assert.ok(coin.run({ ...coin.COIN_LAB_START.rules, ...good }).longRun <= 5000);
+});
+
+test("design your coin: a launch logs its mistakes and fills the rulebook once per rule", () => {
+  let s = coin.launch(coin.COIN_LAB_START);
+  assert.deepEqual(s.learned, ["tooFast", "jam", "endless"]);
+  assert.deepEqual(s.launched, coin.COIN_LAB_START.rules);
+  s = coin.launch(s);
+  assert.equal(s.broken.tooFast, 2);
+  assert.equal(s.learned.length, 3);
+  assert.equal(s.log[0].n, 2);
 });
