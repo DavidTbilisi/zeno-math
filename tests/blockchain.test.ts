@@ -166,3 +166,74 @@ test("fork: with twice the power the secret branch overtakes and drops the payme
   assert.equal(gap(even), 3);
   assert.ok(payKept(even));
 });
+
+// ---- Run the network ---------------------------------------------------------------------------------------------
+import {
+  NET_KEYS, NET_START, PEOPLE, balances, judge, moveOnTop, networkMines, newPayments, putIn, send as sendNet, setReward,
+  signAs, spin as spinNet, takeOut, tipHash, type LiveNet, type NetTx,
+} from "../src/math/netLab.ts";
+import { modPow as mp } from "../src/math/signLab.ts";
+
+const mineAll = (s: LiveNet) => spinNet({ ...s, rivalAt: 1e9 }, 1e6);
+const payOf = (id: number, from: (typeof PEOPLE)[number], to: string, amount: number, signer = from, signed = amount): NetTx =>
+  ({ id, from, to, amount, s: signAs({ id, from, to, amount: signed }, signer) });
+
+test("network: every key pair undoes itself", () => {
+  for (const p of PEOPLE) {
+    const k = NET_KEYS[p];
+    for (const m of [1, 2, 77, k.n - 1]) assert.equal(mp(mp(m, k.d, k.n), k.e, k.n), m);
+  }
+});
+
+test("network: an empty mined block is accepted and pays its reward; unmined, it is rejected for work", () => {
+  const no = sendNet(NET_START);
+  assert.deepEqual(no.log[0].what === "rejected" && no.log[0].mistakes.map((m) => m.rule), ["unmined"]);
+  assert.deepEqual(no.learned, ["unmined"]);
+  const ok = sendNet(mineAll(NET_START));
+  assert.equal(ok.log[0].what, "accepted");
+  assert.equal(balances(ok.chain).You, 5);
+  assert.equal(ok.block.prev, tipHash(ok.chain));
+});
+
+test("network: each flaw is named by the rule it breaks", () => {
+  const s = { ...NET_START, inbox: [] as NetTx[] };
+  const rules = (txs: NetTx[], extra: Partial<LiveNet["block"]> = {}) =>
+    judge(s.chain, { ...s.block, txs, ...extra }, false).map((m) => m.rule).filter((r) => r !== "unmined");
+  assert.deepEqual(rules([payOf(50, "Ana", "Beka", 3)]), []);
+  assert.deepEqual(rules([payOf(51, "Ana", "Beka", 3, "Beka")]), ["badSig"]);
+  assert.deepEqual(rules([payOf(52, "Ana", "Beka", 30, "Ana", 3)]), ["badSig"]);
+  assert.deepEqual(rules([payOf(53, "Gio", "Beka", 40)]), ["broke"]);
+  // Ana has 8 after the first block: 5 and 5 each fit, together they do not.
+  assert.deepEqual(rules([payOf(54, "Ana", "Beka", 5), payOf(55, "Ana", "Nino", 5)]), ["double"]);
+  assert.deepEqual(rules([s.chain[1].txs[1]]), ["replay"]);
+  assert.deepEqual(rules([], { reward: 9 }), ["reward"]);
+});
+
+test("network: a block mined then changed, and one left behind by the network, are refused; moving on top fixes it", () => {
+  const s = { ...NET_START, inbox: [payOf(60, "Ana", "Beka", 1)] };
+  const changed = sendNet(putIn(mineAll(s), 60));
+  assert.ok(changed.log[0].what === "rejected" && changed.log[0].mistakes.some((m) => m.rule === "changed"));
+  const behind = networkMines(mineAll(s));
+  const r = sendNet(behind);
+  assert.ok(r.log[0].what === "rejected" && r.log[0].mistakes.some((m) => m.rule === "stale"));
+  assert.equal(sendNet(mineAll(moveOnTop(r))).log[0].what, "accepted");
+  // Too greedy, then fixed: the rule stays learned.
+  const greedy = sendNet(mineAll(setReward(s, 50)));
+  assert.deepEqual(greedy.learned, ["reward"]);
+  assert.equal(sendNet(mineAll(setReward(greedy, 5))).learned.length, 1);
+  assert.deepEqual(takeOut(putIn(s, 60), 60).inbox.map((t) => t.id), [60]);
+});
+
+test("network: new payments mix good ones with each kind of flaw", () => {
+  let g = { seed: 1, nextId: 100 };
+  const seen = new Set<string>();
+  for (let k = 0; k < 60; k++) {
+    const r = newPayments(NET_START.chain, g);
+    g = r;
+    for (const t of r.txs) {
+      const m = judge(NET_START.chain, { ...NET_START.block, txs: [t] }, false).filter((x) => x.tx);
+      seen.add(m[0]?.rule ?? "good");
+    }
+  }
+  for (const want of ["good", "badSig", "broke", "replay"]) assert.ok(seen.has(want), want);
+});

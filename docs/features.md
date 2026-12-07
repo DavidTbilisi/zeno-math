@@ -2863,6 +2863,14 @@ The front page for schools and universities is published at **[davidtbilisi.gith
     fill in the check bits of the circles and of the row (data bits stay fixed), find the flipped bit in each, and flip
     two bits yourself to see the code point at a third and "fix" the word into the wrong one (Stallings 5.2;
     Tanenbaum 2.2.4).
+  - *Run the network* (Blockchain → Blocks and mining): a sandbox where you are one computer in a payment network and
+    nothing stops a mistake. Payments arrive in an inbox, about half of them bad (signed with the wrong key, changed
+    after signing, more than the sender has, two that together overspend, a copy of one already on the chain). Check
+    any payment (🔍 shows the signature sum, the sender's coins and whether it is already in a block), put payments
+    in your block, set your own reward, hold to mine with real SHA-256 and send. The other computers judge the block by
+    eight rules and, for every one broken, say what happened with the numbers, why the rule exists and what to do
+    next time; each rule broken is written into your rulebook (k of 8 found). Meanwhile the rest of the network mines
+    too and can leave your block behind. Every part has a ? that explains it.
   - *Mine a block* (Blockchain menu, its own group beside AI): a block card with the hash of the block before, its
     payments, a nonce and its own SHA-256 (real SHA-256, written out in src/math/sha256.ts so thousands of nonces are
     tried in one frame). Tap the nonce for one try or hold it to spin through many; it stops on the first hash with
