@@ -29,6 +29,7 @@ import {
   type NetTx,
 } from "../math/netLab";
 import { BLUE, GREEN, MUTED, NumBox, Pill, RED, keyTap, useHold } from "./hand";
+import { Lessons } from "./Lessons";
 import { fill, FONT, INK, type PieceProps } from "./ui";
 
 const W = 720;
@@ -198,6 +199,12 @@ export function NetLab({ state, set, w: words, svgRef }: PieceProps<"netLab">) {
     </g>
   );
 
+  const [head, ...older] = d.log;
+  const line = (e: Entry) =>
+    e.what === "accepted" ? fill(w.accepted, { n: e.height, coins: bal.You })
+    : e.what === "network" ? `${fill(w.network, { n: e.height, took: e.took })}${e.stale ? ` ${w.networkStale}` : ""}`
+    : fill(w.rejected, { n: e.height, k: e.mistakes.length });
+
   return (
     <>
       <p className="live-said geo-prompt">{w.intro}</p>
@@ -207,72 +214,17 @@ export function NetLab({ state, set, w: words, svgRef }: PieceProps<"netLab">) {
         {inbox}
         {block}
       </svg>
-      <div className="net-notes" style={{ fontFamily: FONT, color: INK, maxHeight: 400, overflowY: "auto", padding: "4px 12px", fontSize: 14, lineHeight: 1.45, textAlign: "left" }}>
-        {info && (
-          <div data-info={info} style={{ background: "#e7f5ff", border: `1px solid ${BLUE}`, borderRadius: 8, padding: "8px 10px", marginBottom: 10 }}>
-            <b>{w.partNames[info]}.</b> {w.parts[info]}
-          </div>
-        )}
-        <div style={{ display: "grid", gridTemplateColumns: "3fr 2fr", gap: 16, alignItems: "start" }}>
-          <Happened log={d.log} w={w} coins={bal.You} />
-          <Rulebook w={w} learned={d.learned} broken={d.broken} />
-        </div>
-      </div>
+      <Lessons w={w} rules={w.rules} all={RULES} learned={d.learned} broken={d.broken}
+        info={info && { part: info, name: w.partNames[info], text: w.parts[info] }}
+        head={head && { what: head.what, text: line(head), tone: head.what === "rejected" ? "bad" : head.what === "accepted" ? "good" : "plain" }}
+        lessons={head?.what === "rejected" ? head.mistakes.map((m) => ({ rule: m.rule, v: vars(m) })) : []}
+        older={older.slice(0, 4).map(line)} />
     </>
   );
 }
 
-type NetWords = PieceProps<"netLab">["w"]["netLab"];
-
-function Picture({ m, w }: { m: Mistake; w: NetWords }) {
+/** The numbers a rule's words are filled with. */
+function vars(m: Mistake) {
   const t = m.tx;
-  const v = { a: m.a ?? "", b: m.b ?? "", hash: (m.hash ?? "").slice(0, 16), id: t?.id ?? "", from: t?.from ?? "", amount: t?.amount ?? "" };
-  return <code style={{ display: "inline-block", background: "#fff5f5", border: "1px solid #ffc9c9", borderRadius: 6, padding: "2px 8px", margin: "2px 0" }}>{fill(w.rules[m.rule].pic, v)}</code>;
-}
-
-function Happened({ log, w, coins }: { log: Entry[]; w: NetWords; coins: number }) {
-  if (!log.length) return <div style={{ color: MUTED }}>{w.nothingYet}</div>;
-  const [last, ...rest] = log;
-  const line = (e: Entry) =>
-    e.what === "accepted" ? fill(w.accepted, { n: e.height, coins })
-    : e.what === "network" ? `${fill(w.network, { n: e.height, took: e.took })}${e.stale ? ` ${w.networkStale}` : ""}`
-    : fill(w.rejected, { n: e.height, k: e.mistakes.length });
-  return (
-    <div data-happened={last.what} style={{ marginBottom: 10 }}>
-      <div style={{ fontWeight: 700, marginBottom: 4 }}>{w.happened}</div>
-      <div style={{ color: last.what === "rejected" ? RED : last.what === "accepted" ? GREEN : INK, fontWeight: 600 }}>{line(last)}</div>
-      {last.what === "rejected" &&
-        last.mistakes.map((m, k) => {
-          const t = m.tx;
-          const v = { a: m.a ?? "", b: m.b ?? "", id: t?.id ?? "", from: t?.from ?? "", amount: t?.amount ?? "" };
-          return (
-            <div key={k} data-mistake={m.rule} style={{ borderLeft: `3px solid ${RED}`, padding: "4px 0 4px 10px", margin: "6px 0" }}>
-              <div style={{ fontWeight: 700 }}>{`✗ ${w.rules[m.rule].title}`}</div>
-              <Picture m={m} w={w} />
-              <div>{fill(w.rules[m.rule].why, v)}</div>
-              <div><b>{w.nextTime}</b> {fill(w.rules[m.rule].next, v)}</div>
-            </div>
-          );
-        })}
-      {rest.slice(0, 4).map((e, k) => (
-        <div key={k} style={{ color: MUTED, fontSize: 12 }}>{line(e)}</div>
-      ))}
-    </div>
-  );
-}
-
-function Rulebook({ w, learned, broken }: { w: NetWords; learned: readonly (typeof RULES)[number][]; broken: Partial<Record<(typeof RULES)[number], number>> }) {
-  return (
-    <div data-rulebook={learned.length}>
-      <div style={{ fontWeight: 700, marginBottom: 4 }}>{fill(w.rulebook, { k: learned.length, all: RULES.length })}</div>
-      <ol style={{ margin: 0, paddingLeft: 22 }}>
-        {learned.map((r) => (
-          <li key={r} data-rule={r}>{w.rules[r].rule} <span style={{ color: MUTED, fontSize: 12 }}>{fill(w.times, { n: broken[r] ?? 0 })}</span></li>
-        ))}
-        {RULES.filter((r) => !learned.includes(r)).map((r) => (
-          <li key={r} style={{ color: MUTED }}>{w.locked}</li>
-        ))}
-      </ol>
-    </div>
-  );
+  return { a: m.a ?? "", b: m.b ?? "", hash: (m.hash ?? "").slice(0, 16), id: t?.id ?? "", from: t?.from ?? "", amount: t?.amount ?? "" };
 }

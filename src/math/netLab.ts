@@ -95,7 +95,7 @@ export function judge(chain: readonly NetBlock[], d: Draft, wasMined: boolean): 
 
 // ---- payments arriving -------------------------------------------------------------------------------------------
 /** A small seeded random number generator (mulberry32), so a board replays the same payments. */
-function rand(seed: number): [number, number] {
+export function rand(seed: number): [number, number] {
   let t = (seed + 0x6d2b79f5) >>> 0;
   const next = t;
   t = Math.imul(t ^ (t >>> 15), t | 1);

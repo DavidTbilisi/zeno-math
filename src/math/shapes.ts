@@ -1653,6 +1653,19 @@ function netLabPreview(): Piece[] {
   ];
 }
 
+function stakeLabPreview(): Piece[] {
+  // Stakes lined up as lottery tickets, a pointer on the picked one, and a block filling with votes up to 2/3.
+  const colors = ["#a5d8ff", "#b2f2bb", "#ffd8a8", "#fcc2d7", "#e5dbff"];
+  const widths = [52, 34, 34, 34, 26];
+  let x = 6;
+  return [
+    ...widths.map((w, k) => { const r = rect(x, 14, w, 22, { fill: colors[k], color: "#fff", width: 1.5 }); x += w; return r; }),
+    seg([100, 40], [100, 52], { color: "#212529", width: 2 }),
+    rect(40, 58, 110, 34, { fill: "#fff", color: "#adb5bd", width: 1 }),
+    rect(48, 78, 70, 8, { fill: "#2f9e44", color: "#2f9e44", width: 1 }),
+  ];
+}
+
 function forkLabPreview(): Piece[] {
   // A chain that splits in two after its second block: the longer branch green, the other grey.
   return [
@@ -3126,6 +3139,7 @@ export const SHAPES: readonly ShapeDef[] = [
   { id: "liveSignLab", build: signLabPreview, live: "signLab" },
   { id: "liveForkLab", build: forkLabPreview, live: "forkLab" },
   { id: "liveNetLab", build: netLabPreview, live: "netLab" },
+  { id: "liveStakeLab", build: stakeLabPreview, live: "stakeLab" },
   { id: "livePipelineLab", build: pipelineLabPreview, live: "pipelineLab" },
   { id: "livePagingLab", build: pagingLabPreview, live: "pagingLab" },
   { id: "liveSurface", build: surfacePreview, live: "surface" },

@@ -7,6 +7,7 @@ import { sha256 } from "../src/math/sha256.ts";
 import { hashOf, isMined, leadingZeros, minedFrom, tryNonces, type Block } from "../src/math/blockchain.ts";
 import { CHAIN_LADDER, CHAIN_START, HONEST, HONEST_HASHES, chainHashes, chainStart, changedBlocks, firstBroken, minedFlags, remine, repaired, tamper } from "../src/math/chainLab.ts";
 import { KEYS, SIGN_LADDER, SIGN_START, accept, addCoin, check, guess, guessRoom, modPow, refusal as signRefusal, rightPlace, sign, signStart, takeCoin, type LiveSign } from "../src/math/signLab.ts";
+import { MIN_STAKE, STAKE_START, endSlot, flaw, needed, pickBy, propose, report, setStake, tickets, totalStake, vote, voteStake, type LiveStake, type Prop } from "../src/math/stakeLab.ts";
 import { MINE_LADDER, MINE_START, mineStart, mined, movePay, nextBlock, refusal, spin, spinRoom, type LiveMine } from "../src/math/mineLab.ts";
 
 test("sha256 matches node's crypto, across block boundaries and non-ASCII text", () => {
@@ -236,4 +237,82 @@ test("network: new payments mix good ones with each kind of flaw", () => {
     }
   }
   for (const want of ["good", "badSig", "broke", "replay"]) assert.ok(seen.has(want), want);
+});
+
+// ---- proof of stake ----
+const rulesOf = (s: LiveStake) => s.log[0].mistakes.map((m) => m.rule);
+/** A slot where the player counts, Beka is picked and nobody is asleep, with the given blocks. */
+function stakeSlot(props: Prop[], picked: LiveStake["picked"] = "Beka"): LiveStake {
+  const s = { ...STAKE_START, stake: 20, slotStake: 20, coins: 30, picked, asleep: [], props };
+  return { ...s, props: s.props.map((p) => ({ ...p, votes: [] })) };
+}
+const good = (id: string, by: Prop["by"] = "Beka"): Prop => ({ id, by, parent: STAKE_START.chain.length, reward: 2, pays: 1, votes: [] });
+
+test("stake: the lottery walks the stakes in order, and a stake under the minimum has no tickets", () => {
+  const s = { ...STAKE_START, slotStake: 20 };
+  assert.deepEqual(tickets(s).map((t) => t.who), ["Ana", "Beka", "Gio", "Nino", "You"]);
+  assert.equal(pickBy(s, 0), "Ana");
+  assert.equal(pickBy(s, 29), "Ana");
+  assert.equal(pickBy(s, 30), "Beka");
+  assert.equal(pickBy(s, totalStake(s) - 1), "You");
+  assert.equal(tickets({ ...s, slotStake: MIN_STAKE - 1 }).some((t) => t.who === "You"), false);
+});
+
+test("stake: voting with no stake is refused, and a new stake counts from the next slot", () => {
+  let s = vote(STAKE_START, "A");
+  s = setStake(s, 20);
+  assert.equal(s.slotStake, 0);
+  s = endSlot(s);
+  assert.deepEqual(rulesOf(s), ["tooSmall"]);
+  assert.equal(s.slotStake, 20);
+});
+
+test("stake: a vote that gets a block past 2/3 puts it on the chain and pays one coin", () => {
+  let s: LiveStake = { ...stakeSlot([good("A")]), asleep: ["Ana"] };
+  s = { ...s, props: [{ ...s.props[0], votes: ["Beka", "Gio", "Nino"] }] };
+  assert.ok(voteStake(s, s.props[0]) < needed(s));
+  s = vote(s, "A");
+  assert.ok(voteStake(s, s.props[0]) >= needed(s));
+  const out = endSlot(s);
+  assert.deepEqual(rulesOf(out), []);
+  assert.equal(out.chain.length, s.chain.length + 1);
+  assert.equal(out.coins, 31);
+});
+
+test("stake: each mistake is named by its rule and costs what the rule says", () => {
+  const cases: [LiveStake, string[], number][] = [
+    [propose(stakeSlot([])), ["notPicked"], 0],
+    [stakeSlot([], "You"), ["noShow"], 1],
+    [stakeSlot([good("A")]), ["missed"], 1],
+    [vote(stakeSlot([{ ...good("A"), reward: 30 }]), "A"), ["badVote"], 1],
+    [vote(vote(stakeSlot([good("A", "Gio"), good("B", "Gio")]), "A"), "B"), ["twoVotes"], 10],
+    [propose(propose(stakeSlot([], "You"))), ["twoBlocks"], 10],
+    [report(vote(stakeSlot([good("A")]), "A"), "Beka"), ["falseReport"], 2],
+  ];
+  for (const [s, rules, cost] of cases) {
+    const out = endSlot(s);
+    assert.deepEqual(rulesOf(out), rules);
+    assert.equal(out.log[0].lost, cost, rules.join());
+    assert.deepEqual(out.learned, rules);
+  }
+});
+
+test("stake: reporting a validator who signed two blocks halves its stake and pays the reporter", () => {
+  const s = report(vote(stakeSlot([good("A", "Gio"), good("B", "Gio")], "Gio"), "A"), "Gio");
+  const out = endSlot(s);
+  assert.deepEqual(rulesOf(out), []);
+  assert.equal(out.stakes.Gio, Math.floor(s.stakes.Gio / 2));
+  assert.deepEqual(out.log[0].cheat, { who: "Gio", reported: true });
+  assert.equal(out.log[0].won, 5);
+});
+
+test("stake: a block not on the newest block is a flaw; Gio sometimes signs two blocks", () => {
+  assert.equal(flaw(STAKE_START.chain, { ...good("A"), parent: 1 })?.kind, "parent");
+  let s = setStake(STAKE_START, 20);
+  let doubles = 0;
+  for (let k = 0; k < 80; k++) {
+    if (s.props.filter((p) => p.by === "Gio").length > 1) doubles++;
+    s = endSlot(s.picked === "You" ? propose(s) : s);
+  }
+  assert.ok(doubles > 0);
 });
