@@ -2863,6 +2863,10 @@ The front page for schools and universities is published at **[davidtbilisi.gith
     fill in the check bits of the circles and of the row (data bits stay fixed), find the flipped bit in each, and flip
     two bits yourself to see the code point at a third and "fix" the word into the wrong one (Stallings 5.2;
     Tanenbaum 2.2.4).
+  - *Proof of stake* (Blockchain → Keys and agreement): the same sandbox without mining. You lock coins as stake; each slot a
+    lottery made from the newest block's hash picks a proposer by stake, the others vote, and votes from 2/3 of all stake
+    add the block. Vote twice or propose twice in one slot and half your stake is burned; report Gio when he signs two
+    blocks. Eight rules fill a rulebook as you break them.
   - *Run the network* (Blockchain → Blocks and mining): a sandbox where you are one computer in a payment network and
     nothing stops a mistake. Payments arrive in an inbox, about half of them bad (signed with the wrong key, changed
     after signing, more than the sender has, two that together overspend, a copy of one already on the chain). Check
