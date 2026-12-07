@@ -2871,6 +2871,9 @@ The front page for schools and universities is published at **[davidtbilisi.gith
     gifts. Change one copy in secret and Compare: four copies outvote it and fix it. Change three the same way and the
     lie wins, the reason a cheat needs more than half. Your one candy can be given once; a second gift is crossed out
     (a double spend).
+  - *Dice race* (Blockchain → For little ones, grades 1–4): mining without hashes. You and three animals roll three dice
+    each, one tap one roll for everyone; the first with three the same writes the next notebook page (1 in 36 a roll).
+    "I found it!" with dice that don't match is checked in one look and refused: finding is slow, checking is fast.
   - *Proof of stake* (Blockchain → Keys and agreement): the same sandbox without mining. You lock coins as stake; each slot a
     lottery made from the newest block's hash picks a proposer by stake, the others vote, and votes from 2/3 of all stake
     add the block. Vote twice or propose twice in one slot and half your stake is burned; report Gio when he signs two

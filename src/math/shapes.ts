@@ -1682,6 +1682,16 @@ function shareBookPreview(): Piece[] {
   ]);
 }
 
+function diceRacePreview(): Piece[] {
+  // Three dice showing the same face (green), beside a row of three that don't match.
+  return [0, 1, 2].flatMap((k) => [
+    rect(20 + k * 40, 20, 32, 32, { fill: "#fff", color: "#2f9e44", width: 2 }, true),
+    ellipse(36 + k * 40, 36, 4, 4, { fill: "#212529", color: "#212529", width: 1 }),
+    rect(20 + k * 40, 62, 32, 32, { fill: "#fff", color: "#adb5bd", width: 1.5 }, true),
+    ...Array.from({ length: k + 1 }, (_, j) => ellipse(28 + k * 40 + j * 8, 78, 3, 3, { fill: "#212529", color: "#212529", width: 1 })),
+  ]);
+}
+
 function forkLabPreview(): Piece[] {
   // A chain that splits in two after its second block: the longer branch green, the other grey.
   return [
@@ -3158,6 +3168,7 @@ export const SHAPES: readonly ShapeDef[] = [
   { id: "liveStakeLab", build: stakeLabPreview, live: "stakeLab" },
   { id: "liveToyChain", build: toyChainPreview, live: "toyChain" },
   { id: "liveShareBook", build: shareBookPreview, live: "shareBook" },
+  { id: "liveDiceRace", build: diceRacePreview, live: "diceRace" },
   { id: "livePipelineLab", build: pipelineLabPreview, live: "pipelineLab" },
   { id: "livePagingLab", build: pagingLabPreview, live: "pagingLab" },
   { id: "liveSurface", build: surfacePreview, live: "surface" },
