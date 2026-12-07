@@ -5,9 +5,12 @@
 import type { DivisionPlan } from "./division";
 import { blockSvg, PV_VALUE, type MatCounts, type MatKind } from "./placeValue";
 
-/** Blocks only make sense for small whole numbers: at most 9 groups and 9 thousand cubes. */
+/** Blocks only make sense for small whole numbers: at most 9 thousand cubes, and 9 groups to share into. */
 export const BLOCKS_LIMITS = { a: 9999, b: 9 };
 export const blocksFit = (a: number, b: number, decimals: number) => decimals === 0 && a <= BLOCKS_LIMITS.a && b <= BLOCKS_LIMITS.b;
+/** Lots of b need one lot on the board whatever b is, so grouping goes to two-digit divisors. */
+export const GROUP_LIMIT = 99;
+export const groupFit = (a: number, b: number, decimals: number) => decimals === 0 && a <= BLOCKS_LIMITS.a && b <= GROUP_LIMIT;
 
 const KIND_BY_EXP: MatKind[] = ["o", "t", "h", "th"];
 const LOWER: Partial<Record<MatKind, MatKind>> = { th: "h", h: "t", t: "o" };

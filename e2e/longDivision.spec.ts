@@ -77,3 +77,30 @@ test("long division with blocks: a thousand cube changed for ten hundreds", asyn
   await expect(piece).toContainText("Every group can have more hundreds");
   if (SHOTS) await piece.screenshot({ path: `${SHOTS}/divisionThousands-1.png` });
 });
+
+test("long division with blocks: 624 ÷ 12 grouped into lots of 12", async ({ page }) => {
+  const piece = await boardWith(page, "Long division, step by step", ".live-division");
+  await piece.getByRole("button", { name: "Blocks", exact: true }).click();
+  await expect(piece).toContainText("12 groups are too many to draw, so make lots of 12");
+  await expect(piece).toContainText("6 hundreds are too few for a lot of 12");
+
+  const board = piece.locator("svg").filter({ hasText: "1 → 10" });
+  // Drags the first block of the pool (its highest place) onto a target.
+  const dragTo = async (target: string) => {
+    const from = (await board.locator("[style*='grab']").first().boundingBox())!;
+    const to = (await board.getByText(target, { exact: true }).boundingBox())!;
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2 + 20, { steps: 6 });
+    await page.mouse.up();
+  };
+  for (let i = 0; i < 6; i++) await dragTo("1 → 10");
+  await expect(piece).toContainText("Make lots of 12 tens");
+  for (let i = 0; i < 5; i++) await dragTo("A lot of 12");
+  await expect(piece).toContainText("Step 1 of 2");
+  for (let i = 0; i < 2; i++) await dragTo("1 → 10");
+  for (let i = 0; i < 2; i++) await dragTo("A lot of 12");
+  await expect(piece).toContainText("Exactly 52 lots of 12 fit, with nothing left over.");
+  await expect(piece).toContainText("Step 2 of 2");
+  if (SHOTS) await piece.screenshot({ path: `${SHOTS}/divisionGrouping.png` });
+});
