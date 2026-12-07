@@ -5318,6 +5318,7 @@ export const en = {
     title: "Maths shapes",
     hint: "Click a shape to add it to the board, or drag it where you want it. Every line and label stays editable: double-click the shape to work inside it.",
     liveHint: "Click a live piece to use it; drag it to move it; right-click it to reset, copy, duplicate or delete it.",
+    blockHint: "Double-click a block on the board to change it for ten of the next place. Select ten of a kind and double-click one to join them.",
     names: {
       liveClock: "Clock with hands",
       liveDice: "Dice to roll",
@@ -5548,6 +5549,7 @@ export const en = {
       eighths: "Circle in eighths",
       tenFrame: "Ten frame",
       hundredSquare: "Hundred square",
+      thousandCube: "Thousand (cube)",
       hundredFlat: "Hundred (flat)",
       tenRod: "Ten (rod)",
       oneCube: "One (cube)",

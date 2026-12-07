@@ -47,11 +47,11 @@ export function freeY(elements: readonly ExcalidrawElement[], x: number, y: numb
   return y;
 }
 
-/** A piece's parts as Excalidraw elements, in one new group, with text placed by its anchor. */
-export function toElements(pieces: Piece[]): NonDeleted<ExcalidrawElement>[] {
+/** A piece's parts as Excalidraw elements, in one new group, with text placed by its anchor; `customData` goes on each. */
+export function toElements(pieces: Piece[], customData?: Record<string, unknown>): NonDeleted<ExcalidrawElement>[] {
   const group = crypto.randomUUID();
   const anchors = new Map<string, Extract<Piece, { kind: "text" }>>();
-  const common = (id: string) => ({ id, groupIds: [group], roughness: 0, opacity: 100 });
+  const common = (id: string) => ({ id, groupIds: [group], roughness: 0, opacity: 100, ...(customData && { customData }) });
   const skeletons = pieces.map((p): ExcalidrawElementSkeleton => {
     const id = crypto.randomUUID();
     if (p.kind === "text") {
@@ -134,15 +134,18 @@ export function placeOnBoard(ex: ExcalidrawImperativeAPI, els: ExcalidrawElement
   showClear(ex, placed);
 }
 
-function Tile({ shape, words, name, thumb, onInsert }: { shape: ShapeDef; words: ShapeWords; name: string; thumb?: string; onInsert: (s: ShapeDef) => void }) {
+/** A picture's elements; a base-ten block's are marked as one, so a double-click can split it (blockSplit.ts). */
+const shapeElements = (shape: ShapeDef, words: ShapeWords) => toElements(shape.build(words), shape.block && { block: shape.block });
+
+function Tile({ shape, words, name, hint, thumb, onInsert }: { shape: ShapeDef; words: ShapeWords; name: string; hint?: string; thumb?: string; onInsert: (s: ShapeDef) => void }) {
   return (
     <button
       className="shape-tile"
-      title={name}
+      title={hint ? `${name}\n${hint}` : name}
       draggable
       onClick={() => onInsert(shape)}
       onDragStart={(e) => {
-        const item = { id: crypto.randomUUID(), status: "unpublished" as const, created: Date.now(), elements: shape.live ? [liveElement(shape.live)] : toElements(shape.build(words)) };
+        const item = { id: crypto.randomUUID(), status: "unpublished" as const, created: Date.now(), elements: shape.live ? [liveElement(shape.live)] : shapeElements(shape, words) };
         e.dataTransfer.setData(MIME_TYPES.excalidrawlib, serializeLibraryAsJSON([item]));
         e.dataTransfer.effectAllowed = "copy";
       }}
@@ -198,11 +201,11 @@ export function ShapesPanel({ api, theme }: { api: () => ExcalidrawImperativeAPI
 
   const insert = (shape: ShapeDef) => {
     const ex = api();
-    if (ex) placeOnBoard(ex, shape.live ? [liveElement(shape.live)] : toElements(shape.build(words)));
+    if (ex) placeOnBoard(ex, shape.live ? [liveElement(shape.live)] : shapeElements(shape, words));
   };
 
   const svg = thumbs.key === key ? thumbs.svg : {};
-  const tile = (s: ShapeDef) => <Tile key={s.id} shape={s} words={words} name={w.names[s.id as keyof typeof w.names]} thumb={svg[s.id]} onInsert={insert} />;
+  const tile = (s: ShapeDef) => <Tile key={s.id} shape={s} words={words} name={w.names[s.id as keyof typeof w.names]} hint={s.block && w.blockHint} thumb={svg[s.id]} onInsert={insert} />;
   return (
     <div className="shapes-panel">
       <p className="hint">{w.hint}</p>
