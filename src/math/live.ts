@@ -157,6 +157,7 @@ import { SIGN_START, type LiveSign } from "./signLab";
 import { FORK_START, type LiveFork } from "./forkLab";
 import { NET_START, type LiveNet } from "./netLab";
 import { STAKE_START, type LiveStake } from "./stakeLab";
+import { TOY_START, type LiveToyChain } from "./toyChain";
 import { PIPE_START, type LivePipe } from "./pipelineLab";
 import { PAGING_START, type LivePaging } from "./pagingLab";
 import { DESCENT_START, type LiveDescent } from "./descentLab";
@@ -788,6 +789,7 @@ export type LiveStates = {
   forkLab: LiveFork;
   netLab: LiveNet;
   stakeLab: LiveStake;
+  toyChain: LiveToyChain;
   pipelineLab: LivePipe;
   pagingLab: LivePaging;
   surface: LiveSurface;
@@ -994,6 +996,7 @@ export const LIVE_SIZES: Record<LiveKind, [number, number]> = {
   forkLab: [700, 640],
   netLab: [740, 1000],
   stakeLab: [740, 1000],
+  toyChain: [740, 620],
   pipelineLab: [700, 620],
   pagingLab: [700, 720],
   surface: [680, 790],
@@ -1202,6 +1205,7 @@ export function initialLive<K extends LiveKind>(kind: K): LiveStates[K] {
     forkLab: FORK_START,
     netLab: NET_START,
     stakeLab: STAKE_START,
+    toyChain: TOY_START,
     pipelineLab: PIPE_START,
     pagingLab: PAGING_START,
     surface: SURFACE_START,

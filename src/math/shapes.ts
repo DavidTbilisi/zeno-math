@@ -1666,6 +1666,14 @@ function stakeLabPreview(): Piece[] {
   ];
 }
 
+function toyChainPreview(): Piece[] {
+  // Four toy boxes in a row, each with a sticker on top: the last two red, their stickers no longer matching.
+  return [0, 1, 2, 3].flatMap((k) => [
+    rect(6 + k * 46, 30, 38, 48, { fill: k < 2 ? "#f4fce3" : "#fff5f5", color: k < 2 ? "#2f9e44" : "#c92a2a", width: 1.5 }, true),
+    rect(12 + k * 46, 36, 26, 10, { fill: "#fff3bf", color: "#f08c00", width: 1 }),
+  ]);
+}
+
 function forkLabPreview(): Piece[] {
   // A chain that splits in two after its second block: the longer branch green, the other grey.
   return [
@@ -3140,6 +3148,7 @@ export const SHAPES: readonly ShapeDef[] = [
   { id: "liveForkLab", build: forkLabPreview, live: "forkLab" },
   { id: "liveNetLab", build: netLabPreview, live: "netLab" },
   { id: "liveStakeLab", build: stakeLabPreview, live: "stakeLab" },
+  { id: "liveToyChain", build: toyChainPreview, live: "toyChain" },
   { id: "livePipelineLab", build: pipelineLabPreview, live: "pipelineLab" },
   { id: "livePagingLab", build: pagingLabPreview, live: "pagingLab" },
   { id: "liveSurface", build: surfacePreview, live: "surface" },

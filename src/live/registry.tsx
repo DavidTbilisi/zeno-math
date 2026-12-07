@@ -170,6 +170,7 @@ import { SignLab } from "./SignLab";
 import { ForkLab } from "./ForkLab";
 import { NetLab } from "./NetLab";
 import { StakeLab } from "./StakeLab";
+import { ToyChain } from "./ToyChain";
 import { PipelineLab } from "./PipelineLab";
 import { PagingLab } from "./PagingLab";
 import { DescentLab } from "./DescentLab";
@@ -383,6 +384,7 @@ export const PIECES: { [K in LiveKind]: ComponentType<PieceProps<K>> } = {
   forkLab: ForkLab,
   netLab: NetLab,
   stakeLab: StakeLab,
+  toyChain: ToyChain,
   pipelineLab: PipelineLab,
   pagingLab: PagingLab,
   surface: Surface,

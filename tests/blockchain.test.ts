@@ -8,6 +8,7 @@ import { hashOf, isMined, leadingZeros, minedFrom, tryNonces, type Block } from 
 import { CHAIN_LADDER, CHAIN_START, HONEST, HONEST_HASHES, chainHashes, chainStart, changedBlocks, firstBroken, minedFlags, remine, repaired, tamper } from "../src/math/chainLab.ts";
 import { KEYS, SIGN_LADDER, SIGN_START, accept, addCoin, check, guess, guessRoom, modPow, refusal as signRefusal, rightPlace, sign, signStart, takeCoin, type LiveSign } from "../src/math/signLab.ts";
 import { MIN_STAKE, STAKE_START, endSlot, flaw, needed, pickBy, propose, report, setStake, tickets, totalStake, vote, voteStake, type LiveStake, type Prop } from "../src/math/stakeLab.ts";
+import * as toy from "../src/math/toyChain.ts";
 import { MINE_LADDER, MINE_START, mineStart, mined, movePay, nextBlock, refusal, spin, spinRoom, type LiveMine } from "../src/math/mineLab.ts";
 
 test("sha256 matches node's crypto, across block boundaries and non-ASCII text", () => {
@@ -315,4 +316,37 @@ test("stake: a block not on the newest block is a flaw; Gio sometimes signs two 
     s = endSlot(s.picked === "You" ? propose(s) : s);
   }
   assert.ok(doubles > 0);
+});
+
+test("toy boxes: a swapped toy breaks the next sticker, and the break moves on with each new sticker", () => {
+  let s = toy.TOY_START;
+  assert.equal(toy.firstBroken(s), -1);
+  assert.deepEqual(toy.prints(s), toy.FRIEND_PRINTS);
+  s = toy.putToy(toy.hold(s, "🥁"), 1, 0);
+  assert.equal(s.said?.key, "changed");
+  assert.equal(toy.firstBroken(s), 2);
+  assert.notEqual(toy.prints(s)[1], toy.FRIEND_PRINTS[1]);
+  // Box 4 still matches box 3, whose own toys and sticker are untouched.
+  assert.equal(toy.stamp(s, 3).said?.key, "already");
+  // A second swap, in box 3, breaks box 4 too. Stamping box 4 before box 3 is fixed only holds until box 3 is fixed.
+  s = toy.putToy(toy.hold(s, "🪁"), 2, 0);
+  assert.equal(toy.firstBroken(s), 2);
+  s = toy.stamp(s, 3);
+  assert.deepEqual(s.said, { key: "early", n: 4, b: 3 });
+  s = toy.stamp(s, 2);
+  assert.deepEqual(s.said, { key: "stamped", n: 3, b: 4 });
+  s = toy.stamp(s, 3);
+  assert.deepEqual(s.said, { key: "fixed", n: 3 });
+  assert.equal(toy.firstBroken(s), -1);
+  assert.equal(toy.stamp(s, 3).said?.key, "already");
+  assert.equal(toy.stamp(s, 0).said?.key, "first");
+  // Every box but the first now differs from the friends' copy.
+  assert.deepEqual(toy.prints(s).map((p, k) => p === toy.FRIEND_PRINTS[k]), [true, false, false, false]);
+});
+
+test("toy boxes: every single swap from the start changes the box's fingerprint", () => {
+  for (let k = 0; k < 4; k++) for (let j = 0; j < 2; j++) for (const t of toy.TOYS) {
+    if (toy.TOY_START.boxes[k][j] === t) continue;
+    assert.notEqual(toy.putToy(toy.hold(toy.TOY_START, t), k, j).said?.key, "same", `${t} in box ${k + 1}`);
+  }
 });
