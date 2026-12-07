@@ -171,6 +171,7 @@ import { ForkLab } from "./ForkLab";
 import { NetLab } from "./NetLab";
 import { StakeLab } from "./StakeLab";
 import { CoinLab } from "./CoinLab";
+import { ContractLab } from "./ContractLab";
 import { ToyChain } from "./ToyChain";
 import { ShareBook } from "./ShareBook";
 import { DiceRace } from "./DiceRace";
@@ -389,6 +390,7 @@ export const PIECES: { [K in LiveKind]: ComponentType<PieceProps<K>> } = {
   netLab: NetLab,
   stakeLab: StakeLab,
   coinLab: CoinLab,
+  contractLab: ContractLab,
   toyChain: ToyChain,
   shareBook: ShareBook,
   diceRace: DiceRace,

@@ -2883,6 +2883,11 @@ The front page for schools and universities is published at **[davidtbilisi.gith
     in forks (a block takes 2 s plus its size to spread), average wait for a payment, coins now and in the end, and the
     founder's share, with charts of coins and payments waiting. Six rules can break (blocks too fast, payments jammed,
     coins without end, nobody paid, founder controls a stake chain, founder owns half) and fill the shared rulebook.
+  - *Smart contract* (Blockchain → Keys and agreement): the code of a class trip fund (deposit, withdraw, close,
+    vote), where "need" checks are switched on and off and withdraw's lines reordered, then deployed: after that the
+    code cannot change. Send calls as anyone, see each call run line by line (a failed need undoes it all), or let the
+    fox attack. Five rules: no balance check, paying before lowering the balance (re-entry, as in The DAO), no owner
+    check, voting twice, and fixing code already on the chain.
   - *Proof of stake* (Blockchain → Keys and agreement): the same sandbox without mining. You lock coins as stake; each slot a
     lottery made from the newest block's hash picks a proposer by stake, the others vote, and votes from 2/3 of all stake
     add the block. Vote twice or propose twice in one slot and half your stake is burned; report Gio when he signs two
