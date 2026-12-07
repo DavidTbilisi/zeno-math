@@ -13,6 +13,7 @@ import * as book from "../src/math/shareBook.ts";
 import * as dice from "../src/math/diceRace.ts";
 import * as stamps from "../src/math/stampCheck.ts";
 import * as coin from "../src/math/coinLab.ts";
+import * as contract from "../src/math/contractLab.ts";
 import { MINE_LADDER, MINE_START, mineStart, mined, movePay, nextBlock, refusal, spin, spinRoom, type LiveMine } from "../src/math/mineLab.ts";
 
 test("sha256 matches node's crypto, across block boundaries and non-ASCII text", () => {
@@ -448,4 +449,36 @@ test("design your coin: a launch logs its mistakes and fills the rulebook once p
   assert.equal(s.broken.tooFast, 2);
   assert.equal(s.learned.length, 3);
   assert.equal(s.log[0].n, 2);
+});
+
+test("smart contract: each fix reveals the next trick, and the safe contract loses nothing", () => {
+  const attacked = (code: Partial<contract.Code>) => {
+    const s = contract.attack(contract.deploy({ ...contract.CONTRACT_START, code: { ...contract.CODE_START, ...code } }));
+    return { rules: s.log[0].mistakes.map((m) => m.rule), fox: s.fund.wallet.Fox, held: s.fund.held };
+  };
+  assert.deepEqual(attacked({}).rules, ["noOwner"]);
+  const owned = { closeCheck: true };
+  assert.deepEqual(attacked(owned).rules, ["payFirst"]);
+  const safe = { ...owned, order: ["check", "lower", "pay"] as contract.Step[] };
+  // The fox only gets back the 2 coins he put in.
+  assert.deepEqual(attacked(safe), { rules: [], fox: 5, held: 30 });
+  assert.deepEqual(attacked({ ...safe, withdrawCheck: false }).rules, ["noCheck"]);
+  assert.deepEqual(attacked({ ...safe, voteCheck: false }).rules, ["doubleVote"]);
+});
+
+test("smart contract: a failed need undoes the whole call; deployed code can't change", () => {
+  let s = contract.deploy(contract.CONTRACT_START);
+  const before = s.fund;
+  s = contract.send({ ...s, caller: "Ana", fn: "withdraw", x: 11 });
+  assert.equal(s.fund, before);
+  assert.equal(s.trace.at(-1)?.key, "reverted");
+  s = contract.toggle(s, "closeCheck");
+  assert.equal(s.code.closeCheck, false);
+  assert.deepEqual(s.learned, ["lateFix"]);
+  s = contract.toggle(contract.newVersion(s), "closeCheck");
+  assert.equal(s.code.closeCheck, true);
+  // Ana's own withdraw is not a theft.
+  s = contract.send({ ...contract.deploy(s), caller: "Ana", fn: "withdraw", x: 10 });
+  assert.equal(s.fund.wallet.Ana, 20);
+  assert.deepEqual(s.log[0].mistakes, []);
 });

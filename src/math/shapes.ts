@@ -1703,6 +1703,16 @@ function stampCheckPreview(): Piece[] {
   ];
 }
 
+function contractLabPreview(): Piece[] {
+  // A page of code lines, one struck out, and a lock: code that runs on the chain and cannot change.
+  return [
+    rect(20, 14, 110, 84, { fill: "#fff", color: "#1971c2", width: 2 }, true),
+    ...[0, 1, 2, 3].map((k) => seg([32, 32 + k * 18], [k === 2 ? 96 : 116, 32 + k * 18], { color: k === 2 ? "#e03131" : "#495057", width: 2.5 })),
+    rect(150, 50, 44, 36, { fill: "#ffe066", color: "#f08c00", width: 2 }, true),
+    ellipse(172, 46, 14, 14, { color: "#f08c00", width: 2.5 }),
+  ];
+}
+
 function coinLabPreview(): Piece[] {
   // A coin beside three rule sliders, and a supply curve rising then flattening.
   return [
@@ -3189,6 +3199,7 @@ export const SHAPES: readonly ShapeDef[] = [
   { id: "liveNetLab", build: netLabPreview, live: "netLab" },
   { id: "liveStakeLab", build: stakeLabPreview, live: "stakeLab" },
   { id: "liveCoinLab", build: coinLabPreview, live: "coinLab" },
+  { id: "liveContractLab", build: contractLabPreview, live: "contractLab" },
   { id: "liveToyChain", build: toyChainPreview, live: "toyChain" },
   { id: "liveShareBook", build: shareBookPreview, live: "shareBook" },
   { id: "liveDiceRace", build: diceRacePreview, live: "diceRace" },
