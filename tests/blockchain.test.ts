@@ -130,3 +130,39 @@ test("forging by trying every s finds one that passes, since n is small", () => 
   assert.ok(s.tries > 0 && s.tries < KEYS.Ana.n);
   assert.equal(signRefusal(s), null);
 });
+
+// ---- Fork and the longest chain ----------------------------------------------------------------------------------
+import {
+  FORK_LADDER, attackStep, beforePay, forkBlocks, gap, heightOf, lanes, longest, mainChain, mineOn, payKept, split,
+} from "../src/math/forkLab.ts";
+
+test("fork: two blocks at one height split the nodes; one more block on either ends it", () => {
+  const b = forkBlocks(FORK_LADDER[0]);
+  assert.ok(split(b));
+  assert.deepEqual(longest(b).map((t) => t.id), [3, 4]);
+  const on4 = mineOn(b, 4, "honest");
+  assert.ok(!split(on4));
+  assert.deepEqual(mainChain(on4), [0, 1, 2, 4, 5]);
+  assert.ok(split(mineOn(b, 1, "honest")) && heightOf(b, 4) === 4);
+  assert.deepEqual([...lanes(b).values()], [0, 0, 0, 0, 1]);
+});
+
+test("fork: with twice the power the secret branch overtakes and drops the payment; with equal power it never does", () => {
+  const run = (pace: { yours: number; theirs: number }, taps: number) => {
+    let s = { blocks: forkBlocks(FORK_LADDER[1]), owed: 0 };
+    assert.ok(beforePay(s.blocks, 1) && !beforePay(s.blocks, 2));
+    for (let k = 0, at = 1; k < taps; k++) {
+      s = attackStep(s.blocks, at, s.owed, pace);
+      at = Math.max(...s.blocks.filter((b) => b.by === "you").map((b) => b.id));
+    }
+    return s.blocks;
+  };
+  // A tie keeps the honest chain: the payment is lost only once the secret branch is strictly longer.
+  const tied = run({ yours: 2, theirs: 1 }, 6);
+  assert.equal(gap(tied), 0);
+  assert.ok(payKept(tied));
+  assert.ok(!payKept(run({ yours: 2, theirs: 1 }, 7)));
+  const even = run({ yours: 1, theirs: 1 }, 6);
+  assert.equal(gap(even), 3);
+  assert.ok(payKept(even));
+});

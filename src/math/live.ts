@@ -154,6 +154,7 @@ import { HAMMING_START, type LiveHamming } from "./hammingLab";
 import { MINE_START, type LiveMine } from "./mineLab";
 import { CHAIN_START, type LiveChain } from "./chainLab";
 import { SIGN_START, type LiveSign } from "./signLab";
+import { FORK_START, type LiveFork } from "./forkLab";
 import { PIPE_START, type LivePipe } from "./pipelineLab";
 import { PAGING_START, type LivePaging } from "./pagingLab";
 import { DESCENT_START, type LiveDescent } from "./descentLab";
@@ -782,6 +783,7 @@ export type LiveStates = {
   mineLab: LiveMine;
   chainLab: LiveChain;
   signLab: LiveSign;
+  forkLab: LiveFork;
   pipelineLab: LivePipe;
   pagingLab: LivePaging;
   surface: LiveSurface;
@@ -985,6 +987,7 @@ export const LIVE_SIZES: Record<LiveKind, [number, number]> = {
   mineLab: [700, 710],
   chainLab: [700, 660],
   signLab: [700, 660],
+  forkLab: [700, 640],
   pipelineLab: [700, 620],
   pagingLab: [700, 720],
   surface: [680, 790],
@@ -1190,6 +1193,7 @@ export function initialLive<K extends LiveKind>(kind: K): LiveStates[K] {
     mineLab: MINE_START,
     chainLab: CHAIN_START,
     signLab: SIGN_START,
+    forkLab: FORK_START,
     pipelineLab: PIPE_START,
     pagingLab: PAGING_START,
     surface: SURFACE_START,

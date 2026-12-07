@@ -2883,6 +2883,11 @@ The front page for schools and universities is published at **[davidtbilisi.gith
     wallet's key, fails it. Three puzzles: pay 3 coins, sort four incoming payments into the next block or the bin
     (one changed on the way, one signed with the wrong key), and forge a payment by holding the signature to try every
     s, which works only because n is tiny.
+  - *Forks: the longest chain wins* (Blockchain → Keys and agreement): the blocks as a tree, each branch in its own
+    lane; tap a block to mine a new one on top of it. The chain every node follows (the longest; on a tie the one seen
+    first) is green, and six nodes underneath say which tip they follow. Three puzzles: end a split where two miners
+    found block #4 at once, double-spend a payment to a shop with twice the honest network's power (a secret branch from
+    before the payment that outgrows the honest chain), and try again with equal power, where the gap never closes.
   - *Talking to devices* (#856; Discrete → Computer, and the Computer stage of the Software engineer goal): a disk,
     an interrupt bell, a DMA controller, the CPU and memory above a timeline of twenty ticks. The clock steps one tick;
     at the right tick the learner acts instead: takes the byte when the disk's light is on (polling), answers the bell
