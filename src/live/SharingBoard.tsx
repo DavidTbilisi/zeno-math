@@ -8,28 +8,27 @@ import { countsValue, dealTo, moveBlock, tradeBlock, type Sharing, type Spot } f
 import { FONT, INK, svgPoint } from "./ui";
 
 export const BOARD_W = 740;
-const POOL = { x: 0, y: 18, w: 600, h: 128 };
-const TRADE = { x: 612, y: 18, w: 128, h: 128 };
-const GROUPS_Y = 166;
-const GROUP_H = 132;
+export const POOL = { x: 0, y: 18, w: 600, h: 128 };
+export const TRADE = { x: 612, y: 18, w: 128, h: 128 };
+export const GROUPS_Y = 166;
+export const GROUP_H = 132;
 /** The pool's place columns: thousands, hundreds, tens, ones, left to right. */
-const POOL_COLS = [120, 150, 165, 165];
+export const POOL_COLS = [120, 150, 165, 165];
 export const BOARD_H = GROUPS_Y + GROUP_H + 26;
 
-const KINDS: MatKind[] = ["th", "h", "t", "o"];
+export const KINDS: MatKind[] = ["th", "h", "t", "o"];
 /** A block's size and the room it takes in a pile. */
-const SHAPE: Record<MatKind, { w: number; h: number; px: number; py: number }> = {
+export const SHAPE: Record<MatKind, { w: number; h: number; px: number; py: number }> = {
   th: { w: 32, h: 32, px: 36, py: 33 },
   h: { w: 32, h: 32, px: 35, py: 35 },
   t: { w: 7, h: 52, px: 10, py: 56 },
   o: { w: 12, h: 12, px: 15, py: 15 },
 };
-type Box = { x: number; y: number; w: number; h: number };
-const inside = (b: Box, [x, y]: [number, number]) => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;
+export type Box = { x: number; y: number; w: number; h: number };
+export const inside = (b: Box, [x, y]: [number, number]) => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;
 
 /** n blocks of a kind in rows inside a box, shrunk when they wouldn't fit. */
-function pile(kind: MatKind, n: number, box: Box): { x: number; y: number; s: number }[] {
-  const sh = SHAPE[kind];
+export function pile(kind: MatKind, n: number, box: Box, sh: { px: number; py: number } = SHAPE[kind]): { x: number; y: number; s: number }[] {
   let s = 1;
   for (;;) {
     const cols = Math.max(1, Math.floor(box.w / (sh.px * s)));
@@ -38,7 +37,7 @@ function pile(kind: MatKind, n: number, box: Box): { x: number; y: number; s: nu
   }
 }
 
-function BlockShape({ kind, x, y, s = 1, onPointerDown }: { kind: MatKind; x: number; y: number; s?: number; onPointerDown?: (e: ReactPointerEvent) => void }) {
+export function BlockShape({ kind, x, y, s = 1, onPointerDown }: { kind: MatKind; x: number; y: number; s?: number; onPointerDown?: (e: ReactPointerEvent) => void }) {
   const { w, h } = SHAPE[kind];
   const c = PV_COLORS[kind];
   const style = { cursor: onPointerDown ? "grab" : undefined };
@@ -57,28 +56,24 @@ function BlockShape({ kind, x, y, s = 1, onPointerDown }: { kind: MatKind; x: nu
   return <rect x={x} y={y} width={w * s} height={h * s} rx={kind === "h" ? 2 : 1} fill={c.fill} stroke={c.stroke} strokeWidth={1.2} style={style} onPointerDown={onPointerDown} />;
 }
 
-type Drag = { kind: MatKind; from: Spot; at: [number, number]; start: [number, number] };
+export type Drag<S> = { kind: MatKind; from: S; at: [number, number]; start: [number, number] };
+export const moved = (d: Drag<unknown> | null): d is Drag<unknown> => !!d && Math.hypot(d.at[0] - d.start[0], d.at[1] - d.start[1]) > 4;
 
-export function SharingBoard({ share, onChange, change, svgRef }: { share: Sharing; onChange: (s: Sharing) => void; change: string; svgRef?: React.RefObject<SVGSVGElement | null> }) {
-  const own = useRef<SVGSVGElement>(null);
-  const ref = svgRef ?? own;
-  const [drag, setDrag] = useState<Drag | null>(null);
-  const latest = useRef({ share, onChange });
-  latest.current = { share, onChange };
-  const b = share.groups.length;
-  const gw = (BOARD_W - (b - 1) * 8) / b;
-  const groupBox = (i: number): Box => ({ x: i * (gw + 8), y: GROUPS_Y, w: gw, h: GROUP_H });
-  const spotAt = (p: [number, number]): Spot | "trade" | null =>
-    inside(TRADE, p) ? "trade" : inside(POOL, p) ? "pool" : (share.groups.map((_, i) => i).find((i) => inside(groupBox(i), p)) ?? null);
-  const hover = drag && Math.hypot(drag.at[0] - drag.start[0], drag.at[1] - drag.start[1]) > 4 ? spotAt(drag.at) : null;
-
-  const grab = (kind: MatKind, from: Spot) => (e: ReactPointerEvent) => {
+/**
+ * Blocks picked up by pointer: `drop` gets where one was let go, or null for a tap. Pointer events on the window, so a
+ * fast tap or a drag off the piece still ends cleanly.
+ */
+export function useBlockDrag<S>(ref: React.RefObject<SVGSVGElement | null>, drop: (kind: MatKind, from: S, at: [number, number] | null) => void) {
+  const [drag, setDrag] = useState<Drag<S> | null>(null);
+  const latest = useRef(drop);
+  latest.current = drop;
+  const grab = (kind: MatKind, from: S) => (e: ReactPointerEvent) => {
     if (e.button !== 0 || !ref.current) return;
     e.preventDefault();
     e.stopPropagation();
     const svg = ref.current;
     const start = svgPoint(svg, e);
-    let d: Drag = { kind, from, at: start, start };
+    let d: Drag<S> = { kind, from, at: start, start };
     setDrag(d);
     const move = (ev: PointerEvent) => {
       d = { ...d, at: svgPoint(svg, ev) };
@@ -90,44 +85,38 @@ export function SharingBoard({ share, onChange, change, svgRef }: { share: Shari
       window.removeEventListener("pointercancel", finish);
       setDrag(null);
       if (ev.type === "pointercancel") return;
-      const { share: s, onChange: set } = latest.current;
       const at = svgPoint(svg, ev);
-      const tap = Math.hypot(at[0] - start[0], at[1] - start[1]) <= 4;
-      const to = tap ? (from === "pool" ? dealTo(s, kind) : "pool") : spotAt(at);
-      const next = to === "trade" ? (from === "pool" ? tradeBlock(s, kind) : null) : to === null ? null : moveBlock(s, kind, from, to);
-      if (next) {
-        latest.current.share = next; // a second tap before the board re-renders builds on this one
-        set(next);
-      }
+      latest.current(kind, from, Math.hypot(at[0] - start[0], at[1] - start[1]) <= 4 ? null : at);
     };
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", finish);
     window.addEventListener("pointercancel", finish);
   };
+  return { drag, grab };
+}
 
-  /** The blocks of one spot, a column per place. */
-  const blocks = (c: MatCounts, box: Box, from: Spot) => {
-    const shown = KINDS.filter((k) => c[k] > 0);
-    const pool = from === "pool";
-    const colW = pool ? POOL_COLS : KINDS.map(() => (box.w - 12) / 4);
-    let x = box.x + 6;
-    return KINDS.map((k, i) => {
-      const top = pool ? 22 : 6;
-      const area = { x, y: box.y + top, w: colW[i] - 8, h: box.h - top - 6 };
-      x += colW[i];
-      if (!shown.includes(k)) return null;
-      // The block being dragged leaves a gap where it was.
-      const n = c[k] - (drag && drag.kind === k && drag.from === from ? 1 : 0);
-      return pile(k, n, area).map((p, j) => <BlockShape key={`${k}${j}`} kind={k} x={p.x} y={p.y} s={p.s} onPointerDown={grab(k, from)} />);
-    });
-  };
-  const zone = (box: Box, on: boolean, fill: string, dashed = false) => (
-    <rect x={box.x} y={box.y} width={box.w} height={box.h} rx={8} fill={on ? "#e7f5ff" : fill} stroke={on ? "#1971c2" : "#adb5bd"} strokeWidth={on ? 2.5 : 1.5} strokeDasharray={dashed ? "6 4" : undefined} />
-  );
+/** The blocks of counts in a box, a column per place; `less` is the block being dragged, which leaves a gap. */
+export function blockPiles(c: MatCounts, box: Box, colW: number[], top: number, less: MatKind | null, grab: (k: MatKind) => ((e: ReactPointerEvent) => void) | undefined) {
+  let x = box.x + 6;
+  return KINDS.map((k, i) => {
+    const area = { x, y: box.y + top, w: colW[i] - 8, h: box.h - top - 6 };
+    x += colW[i];
+    if (c[k] < 1) return null;
+    return pile(k, c[k] - (less === k ? 1 : 0), area).map((p, j) => <BlockShape key={`${k}${j}`} kind={k} x={p.x} y={p.y} s={p.s} onPointerDown={grab(k)} />);
+  });
+}
 
+export const zone = (box: Box, on: boolean, fill: string, dashed = false) => (
+  <rect x={box.x} y={box.y} width={box.w} height={box.h} rx={8} fill={on ? "#e7f5ff" : fill} stroke={on ? "#1971c2" : "#adb5bd"} strokeWidth={on ? 2.5 : 1.5} strokeDasharray={dashed ? "6 4" : undefined} />
+);
+
+/** The pool on top with its place columns and what it is worth, and the box that changes one block for ten. */
+export function PoolAndTrade({ pool, hover, less, grab, change }: {
+  pool: MatCounts; hover: "pool" | "trade" | null; less: MatKind | null; grab: (k: MatKind) => (e: ReactPointerEvent) => void; change: string;
+}) {
   return (
-    <svg ref={ref} width={BOARD_W} height={BOARD_H} viewBox={`0 0 ${BOARD_W} ${BOARD_H}`} fontFamily={FONT} style={{ touchAction: "none" }}>
-      <text x={0} y={13} fontSize={14} fontWeight={700} fill={INK}>{countsValue(share.pool)}</text>
+    <>
+      <text x={0} y={13} fontSize={14} fontWeight={700} fill={INK}>{countsValue(pool)}</text>
       {zone(POOL, hover === "pool", "#f8f9fa", true)}
       {POOL_COLS.map((cw, i) => {
         const x = POOL.x + POOL_COLS.slice(0, i).reduce((s, v) => s + v, 0);
@@ -138,25 +127,58 @@ export function SharingBoard({ share, onChange, change, svgRef }: { share: Shari
           </g>
         );
       })}
-      {blocks(share.pool, POOL, "pool")}
+      {blockPiles(pool, POOL, POOL_COLS, 22, less, grab)}
       {zone(TRADE, hover === "trade", "#fff9db", true)}
       <text x={TRADE.x + TRADE.w / 2} y={TRADE.y + 46} fontSize={22} textAnchor="middle" fill={INK}>1 → 10</text>
       <text x={TRADE.x + TRADE.w / 2} y={TRADE.y + 72} fontSize={12} textAnchor="middle" fill="#495057">{change}</text>
+    </>
+  );
+}
+
+/** The block following the pointer while it is dragged. */
+export const Ghost = ({ drag }: { drag: Drag<unknown> | null }) =>
+  moved(drag) && (
+    <g opacity={0.85} pointerEvents="none">
+      <BlockShape kind={drag.kind} x={drag.at[0] - SHAPE[drag.kind].w / 2} y={drag.at[1] - SHAPE[drag.kind].h / 2} />
+    </g>
+  );
+
+export function SharingBoard({ share, onChange, change, svgRef }: { share: Sharing; onChange: (s: Sharing) => void; change: string; svgRef?: React.RefObject<SVGSVGElement | null> }) {
+  const own = useRef<SVGSVGElement>(null);
+  const ref = svgRef ?? own;
+  const latest = useRef(share);
+  latest.current = share;
+  const b = share.groups.length;
+  const gw = (BOARD_W - (b - 1) * 8) / b;
+  const groupBox = (i: number): Box => ({ x: i * (gw + 8), y: GROUPS_Y, w: gw, h: GROUP_H });
+  const spotAt = (p: [number, number]): Spot | "trade" | null =>
+    inside(TRADE, p) ? "trade" : inside(POOL, p) ? "pool" : (share.groups.map((_, i) => i).find((i) => inside(groupBox(i), p)) ?? null);
+  const { drag, grab } = useBlockDrag<Spot>(ref, (kind, from, at) => {
+    const s = latest.current;
+    const to = at === null ? (from === "pool" ? dealTo(s, kind) : "pool") : spotAt(at);
+    const next = to === "trade" ? (from === "pool" ? tradeBlock(s, kind) : null) : to === null ? null : moveBlock(s, kind, from, to);
+    if (next) {
+      latest.current = next; // a second tap before the board re-renders builds on this one
+      onChange(next);
+    }
+  });
+  const hover = moved(drag) ? spotAt(drag.at) : null;
+  const less = (from: Spot) => (drag && drag.from === from ? drag.kind : null);
+
+  return (
+    <svg ref={ref} width={BOARD_W} height={BOARD_H} viewBox={`0 0 ${BOARD_W} ${BOARD_H}`} fontFamily={FONT} style={{ touchAction: "none" }}>
+      <PoolAndTrade pool={share.pool} hover={hover === "pool" || hover === "trade" ? hover : null} less={less("pool")} grab={(k) => grab(k, "pool")} change={change} />
       {share.groups.map((g, i) => {
         const box = groupBox(i);
         return (
           <g key={i}>
             {zone(box, hover === i, "#fff")}
-            {blocks(g, box, i)}
+            {blockPiles(g, box, KINDS.map(() => (box.w - 12) / 4), 6, less(i), (k) => grab(k, i))}
             <text x={box.x + box.w / 2} y={GROUPS_Y + GROUP_H + 19} fontSize={15} fontWeight={700} textAnchor="middle" fill="#2f9e44">{countsValue(g)}</text>
           </g>
         );
       })}
-      {drag && Math.hypot(drag.at[0] - drag.start[0], drag.at[1] - drag.start[1]) > 4 && (
-        <g opacity={0.85} pointerEvents="none">
-          <BlockShape kind={drag.kind} x={drag.at[0] - SHAPE[drag.kind].w / 2} y={drag.at[1] - SHAPE[drag.kind].h / 2} />
-        </g>
-      )}
+      <Ghost drag={drag} />
     </svg>
   );
 }

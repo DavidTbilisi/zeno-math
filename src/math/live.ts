@@ -176,6 +176,7 @@ export type { EndlessGame, GameBase, GameLevel, GameMode, TryGame } from "./ladd
 import { DIVISION_LIMITS, planDivision, type DivisionStyle } from "./division";
 import { PATTERN_EXAMPLES, type PatternId } from "./patternSteps";
 import type { ProblemId } from "./problems/index";
+import type { Grouping } from "./grouping";
 import type { Sharing } from "./sharing";
 
 // ——— Clock ———
@@ -490,13 +491,17 @@ export function viaHalf(a: Frac, b: Frac): [CompareSign, CompareSign] | null {
 
 /**
  * A long division the class steps through; `turn` asks for each quotient digit before it is drawn. With `blocks`, the
- * pupil shares base-ten blocks into the groups by hand: `share` is that arrangement (null: as at the start), and the
- * written working follows it.
+ * pupil shares base-ten blocks into the groups by hand (`share`) or makes lots of b (`lots`), and the written working
+ * follows the arrangement.
  */
 export type LiveDivision = {
   a: number; b: number; decimals: number; style: DivisionStyle; blocks: boolean; step: number; turn: boolean; share: Sharing | null;
   /** The step just done is named beside the working: each group, taken away, what is left. */
   labels?: boolean;
+  /** Blocks shared into b groups, or grouped into lots of b ("how many b's fit?"); past 9 groups, always lots. */
+  by?: "share" | "group";
+  /** The lots arrangement (null or missing: as at the start). */
+  lots?: Grouping | null;
 };
 
 /**

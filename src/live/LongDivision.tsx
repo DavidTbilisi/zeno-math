@@ -1,7 +1,8 @@
 // Long division on the board: the division tool's own working (bracket, corner or short), stepped through in place.
 // With "Your turn" on, each quotient digit is asked for before it is drawn: a digit that is too big or too small is
 // answered with the multiplication or the subtraction that shows why. With blocks (small whole numbers), the pupil
-// shares thousands, hundreds, tens and ones into the groups by hand, and the working fills in as each place is shared out.
+// shares thousands, hundreds, tens and ones into the groups by hand, or makes lots of the divisor from them (to ÷ 99),
+// and the working fills in as each place is done.
 // The special cases are named under the working (0 ÷ n, n ÷ 1, n ÷ n), and n ÷ 0 shows why it has no working at all.
 // Worked by hand: the numbers are digit wheels (one more, faded, on the left for a longer number), the decimal places a
 // wheel and the layouts pills; a tap on the working takes the next step and the steps under it are a track to drag
@@ -9,10 +10,12 @@
 // named beside the working with arrows: what each group gets, what was taken away, what is left.
 import { useMemo, useState, type KeyboardEvent } from "react";
 import { DIVISION_LIMITS, DIVISION_STYLES, divisionStepCount, planDivision, renderDivision, type DivisionLabels, type DivisionSpec } from "../math/division";
-import { blocksFit } from "../math/divisionBlocks";
+import { blocksFit, groupFit } from "../math/divisionBlocks";
+import { groupingAt, groupingValue, groupStatus, stepsGrouped } from "../math/grouping";
 import { divisionAsk, divisionCase, divisionNumbers, judgeDigit, type LiveDivision } from "../math/live";
 import type { MatKind } from "../math/placeValue";
 import { shareStatus, sharingAt, stepsShared, withThousands } from "../math/sharing";
+import { GroupingBoard } from "./GroupingBoard";
 import { SharingBoard } from "./SharingBoard";
 import { BLUE, keyTap, NumBox, Pill, Tabs, useDrag } from "./hand";
 import { fill, FONT, INK, type PieceProps } from "./ui";
@@ -54,7 +57,7 @@ function digitWheels(x: number, y: number, value: number, most: number, what: st
 /** The numbers to divide, the decimal places and the layout, and the two ways of working: the same whatever the numbers are. */
 function Head({ state: d, set, w, hands, fits }: PieceProps<"division"> & { hands: boolean; fits: boolean }) {
   const wd = w.division;
-  const numbers = (patch: Partial<LiveDivision>) => set({ ...d, ...divisionNumbers({ ...d, ...patch }), step: 0, share: null });
+  const numbers = (patch: Partial<LiveDivision>) => set({ ...d, ...divisionNumbers({ ...d, ...patch }), step: 0, share: null, lots: null });
   const A = digitWheels(0, 6, d.a, String(DIVISION_LIMITS.a).length, wd.dividend, wd.digit, (a) => numbers({ a }));
   const B = digitWheels(A.end + 32, 6, d.b, String(DIVISION_LIMITS.b).length, wd.divisor, wd.digit, (b) => numbers({ b }));
   const tabsW = DIVISION_STYLES.reduce((s, k) => s + Math.max(60, wd.styles[k].length * 13 * 0.6 + 24) + 6, 0);
@@ -70,7 +73,7 @@ function Head({ state: d, set, w, hands, fits }: PieceProps<"division"> & { hand
       <Pill x={tabsW + 14} y={62} w={140} h={28} size={13} text={`✋ ${wd.turn}`} title={wd.turn} on={d.turn && !hands} disabled={hands}
         onTap={() => set({ ...d, turn: !d.turn })} />
       <Pill x={tabsW + 162} y={62} w={110} h={28} size={13} text={`🧱 ${wd.blocks}`} title={fits ? wd.blocks : wd.blocksOff} on={hands} disabled={!fits}
-        onTap={() => set({ ...d, blocks: !d.blocks, share: null })} />
+        onTap={() => set({ ...d, blocks: !d.blocks, share: null, lots: null })} />
       <Pill x={tabsW + 280} y={62} w={Math.max(100, wd.labels.length * 8 + 44)} h={28} size={13} text={`➜ ${wd.labels}`} title={wd.labelsTitle}
         on={!!d.labels && d.style !== "short"} disabled={d.style === "short"} onTap={() => set({ ...d, labels: !d.labels })} />
     </svg>
@@ -104,13 +107,16 @@ function Working(props: PieceProps<"division">) {
   const { state: d, set, w, svgRef } = props;
   const { a, b, decimals, style } = d;
   const wd = w.division;
-  const fits = blocksFit(a, b, decimals);
+  const fits = groupFit(a, b, decimals);
   const hands = d.blocks && fits;
+  // Sharing needs a group for each of b; past 9 the blocks are grouped into lots of b instead.
+  const by = blocksFit(a, b, decimals) ? (d.by ?? "share") : "group";
   const plan = useMemo(() => planDivision(a, b, decimals), [a, b, decimals]);
   const n = divisionStepCount(specOf(d, 0));
   // With blocks the arrangement decides how far the working has got; otherwise the step does.
-  const share = hands ? (d.share && d.share.groups.length === b ? withThousands(d.share) : sharingAt(plan, b, 0)) : null;
-  const k = share ? stepsShared(plan, b, share) : Math.min(d.step, n);
+  const share = hands && by === "share" ? (d.share && d.share.groups.length === b ? withThousands(d.share) : sharingAt(plan, b, 0)) : null;
+  const lots = hands && by === "group" ? (d.lots && groupingValue(d.lots, b) === a ? d.lots : groupingAt(plan, b, 0)) : null;
+  const k = share ? stepsShared(plan, b, share) : lots ? stepsGrouped(plan, b, lots) : Math.min(d.step, n);
   const special = divisionCase(a, b);
   const labels = useMemo<DivisionLabels | undefined>(
     () => (d.labels ? { each: wd.each, taken: wd.taken, left: wd.leftOf, leftAny: wd.leftAny } : undefined),
@@ -132,7 +138,7 @@ function Working(props: PieceProps<"division">) {
 
   const go = (step: number) => {
     const to = Math.max(0, Math.min(n, step));
-    set(hands ? { ...d, share: sharingAt(plan, b, to) } : { ...d, step: to });
+    set(share ? { ...d, share: sharingAt(plan, b, to) } : lots ? { ...d, lots: groupingAt(plan, b, to) } : { ...d, step: to });
   };
   const guess = (g: number) => {
     if (!ask) return;
@@ -144,6 +150,7 @@ function Working(props: PieceProps<"division">) {
     } else setSaid({ step: k, text: fill(wd[verdict], { g, b: ask.b, p, cur: ask.cur, r: ask.cur - p }), ok: false });
   };
   const status = share && shareStatus(share);
+  const lotStatus = lots && groupStatus(lots, b);
   const trackX = (i: number) => TRACK.x0 + (n ? (i / n) * (TRACK.x1 - TRACK.x0) : 0);
   const stepAt = (x: number) => Math.round(((x - TRACK.x0) / (TRACK.x1 - TRACK.x0)) * n);
   const { drag, begin, svgProps } = useDrag<object>((h) => !h.moved && go(stepAt(h.x)), (h) => h.moved && stepAt(h.x) !== k && go(stepAt(h.x)));
@@ -178,7 +185,18 @@ function Working(props: PieceProps<"division">) {
       {special && (
         <p className="live-said info"><b>{fill(wd.cases[special].rule, { a, b })}</b> {wd.cases[special].why}</p>
       )}
+      {hands && (
+        <svg className="hand-pic" width={PW} height={36} viewBox={`0 0 ${PW} 36`} fontFamily={FONT} style={{ userSelect: "none" }}>
+          {blocksFit(a, b, decimals) ? (
+            <Tabs x={0} y={4} keys={["share", "group"] as const} on={by} names={{ share: fill(wd.byShare, { b }), group: fill(wd.byGroup, { b }) }} size={13}
+              onPick={(v) => set({ ...d, by: v, share: null, lots: null })} />
+          ) : (
+            <text x={0} y={23} fontSize={13} fill="#495057">{fill(wd.byGroupOnly, { b })}</text>
+          )}
+        </svg>
+      )}
       {share && <SharingBoard share={share} onChange={(s) => set({ ...d, share: s })} change={wd.change} />}
+      {lots && <GroupingBoard lots={lots} b={b} onChange={(g) => set({ ...d, lots: g })} change={wd.change} lotOf={wd.lotOf} made={wd.lotsMade} />}
       <svg className="hand-pic" width={PW} height={ask ? 112 : 44} viewBox={`0 0 ${PW} ${ask ? 112 : 44}`} fontFamily={FONT} {...svgProps}
         style={{ touchAction: "none", userSelect: "none" }}>
         <text x={0} y={TRACK.y + 5} fontSize={14} fill="#495057">{fill(wd.step, { k, n })}</text>
@@ -214,6 +232,16 @@ function Working(props: PieceProps<"division">) {
               : status.kind === "trade"
                 ? fill(wd.trade, { n: status.n, place: place(status.place), b })
                 : fill(status.left ? wd.shared : wd.sharedExact, { each: status.each, left: status.left })}
+        </p>
+      ) : lotStatus ? (
+        <p className={`live-said${lotStatus.kind === "done" ? " ok" : " info"}`}>
+          {lotStatus.kind === "filling"
+            ? fill(wd.lotFilling, { n: lotStatus.n, b, place: place(lotStatus.place) })
+            : lotStatus.kind === "more"
+              ? fill(wd.lotMore, { b, place: place(lotStatus.place) })
+              : lotStatus.kind === "trade"
+                ? fill(wd.lotTrade, { n: lotStatus.n, place: place(lotStatus.place), b })
+                : fill(lotStatus.left ? wd.lotDone : wd.lotDoneExact, { q: lotStatus.lots, b, left: lotStatus.left })}
         </p>
       ) : (
         d.turn && k >= n && <p className="live-hint">{wd.done}</p>

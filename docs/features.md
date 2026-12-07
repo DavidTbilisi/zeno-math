@@ -3147,10 +3147,12 @@ The front page for schools and universities is published at **[davidtbilisi.gith
   - *Long division, step by step*: any whole number divided by up to 9999, to up to 10 decimal places, in the bracket,
     corner or short layout (remainders as mixed numbers, repeating decimals such as 1 ÷ 7 = 0.(142857)), stepped
     forward and back; "Your turn" asks for each quotient digit first and answers a
-    wrong one with the multiplication or subtraction that shows why. With 🧱 blocks (up to 999 ÷ 9) the pupil shares
-    hundreds, tens and ones into the groups by hand: drag a block into a group (or tap it to deal it), drop one that
+    wrong one with the multiplication or subtraction that shows why. With 🧱 blocks (up to 9 999 ÷ 9) the pupil shares
+    thousands, hundreds, tens and ones into the groups by hand: drag a block into a group (or tap it to deal it), drop one that
     can't go round on "1 → 10" to change it for ten of the next place, and the written working fills in as each place
-    is shared out. "Labels" names the step just done beside the working, with arrows: what each group gets (the
+    is shared out. "Make lots of b" groups instead ("how many b's fit?"), and is the only way past 9, up to 9 999 ÷ 99:
+    drag a block onto the lot to fill it with b of that place (or tap blocks to count them in), a full lot closes into
+    a counter, and the counters of each place are that digit of the answer. "Labels" names the step just done beside the working, with arrows: what each group gets (the
     quotient digit, ringed), what was taken away, and what is left of that place (hundreds, tens, ones)
   - *Rubik's cube*: a cube to turn, drawn twice — in 3D (click a sticker to turn its face, drag to look round it) and
     on Borromean rings: three bands of three circles, one per axis, each face's nine dots where two bands cross, so a
