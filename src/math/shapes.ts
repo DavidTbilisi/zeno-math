@@ -1645,6 +1645,14 @@ function signLabPreview(): Piece[] {
   ];
 }
 
+function forkLabPreview(): Piece[] {
+  // A chain that splits in two after its second block: the longer branch green, the other grey.
+  return [
+    ...[0, 1, 2, 3].map((k) => rect(6 + k * 46, 24, 36, 28, { fill: "#ebfbee", color: "#2f9e44", width: 1.5 })),
+    rect(98, 66, 36, 28, { fill: "#f1f3f5", color: "#adb5bd", width: 1.5 }),
+  ];
+}
+
 function ioLabPreview(): Piece[] {
   // A timeline: the device's bytes above, the CPU's ticks below, green work broken by orange interrupts.
   const acts = ["#b2f2bb", "#b2f2bb", "#ffd8a8", "#a5d8ff", "#ffd8a8", "#b2f2bb", "#b2f2bb", "#ffd8a8", "#a5d8ff", "#ffd8a8", "#b2f2bb", "#b2f2bb"];
@@ -3108,6 +3116,7 @@ export const SHAPES: readonly ShapeDef[] = [
   { id: "liveMineLab", build: mineLabPreview, live: "mineLab" },
   { id: "liveChainLab", build: chainLabPreview, live: "chainLab" },
   { id: "liveSignLab", build: signLabPreview, live: "signLab" },
+  { id: "liveForkLab", build: forkLabPreview, live: "forkLab" },
   { id: "livePipelineLab", build: pipelineLabPreview, live: "pipelineLab" },
   { id: "livePagingLab", build: pagingLabPreview, live: "pagingLab" },
   { id: "liveSurface", build: surfacePreview, live: "surface" },
