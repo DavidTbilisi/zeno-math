@@ -160,6 +160,7 @@ import { STAKE_START, type LiveStake } from "./stakeLab";
 import { TOY_START, type LiveToyChain } from "./toyChain";
 import { BOOK_START, type LiveShareBook } from "./shareBook";
 import { DICE_START, type LiveDiceRace } from "./diceRace";
+import { STAMP_START, type LiveStampCheck } from "./stampCheck";
 import { PIPE_START, type LivePipe } from "./pipelineLab";
 import { PAGING_START, type LivePaging } from "./pagingLab";
 import { DESCENT_START, type LiveDescent } from "./descentLab";
@@ -794,6 +795,7 @@ export type LiveStates = {
   toyChain: LiveToyChain;
   shareBook: LiveShareBook;
   diceRace: LiveDiceRace;
+  stampCheck: LiveStampCheck;
   pipelineLab: LivePipe;
   pagingLab: LivePaging;
   surface: LiveSurface;
@@ -1003,6 +1005,7 @@ export const LIVE_SIZES: Record<LiveKind, [number, number]> = {
   toyChain: [740, 620],
   shareBook: [740, 540],
   diceRace: [740, 600],
+  stampCheck: [740, 570],
   pipelineLab: [700, 620],
   pagingLab: [700, 720],
   surface: [680, 790],
@@ -1214,6 +1217,7 @@ export function initialLive<K extends LiveKind>(kind: K): LiveStates[K] {
     toyChain: TOY_START,
     shareBook: BOOK_START,
     diceRace: DICE_START,
+    stampCheck: STAMP_START,
     pipelineLab: PIPE_START,
     pagingLab: PAGING_START,
     surface: SURFACE_START,
