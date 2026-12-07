@@ -11,6 +11,7 @@ import { MIN_STAKE, STAKE_START, endSlot, flaw, needed, pickBy, propose, report,
 import * as toy from "../src/math/toyChain.ts";
 import * as book from "../src/math/shareBook.ts";
 import * as dice from "../src/math/diceRace.ts";
+import * as stamps from "../src/math/stampCheck.ts";
 import { MINE_LADDER, MINE_START, mineStart, mined, movePay, nextBlock, refusal, spin, spinRoom, type LiveMine } from "../src/math/mineLab.ts";
 
 test("sha256 matches node's crypto, across block boundaries and non-ASCII text", () => {
@@ -398,4 +399,19 @@ test("dice race: three the same writes a page, about 1 roll in 9 for four player
   // Four players, each 1 in 36 a roll: a page every 9 rolls or so.
   assert.ok(rolls >= 10 && rolls <= 150, `${rolls} rolls`);
   assert.equal(dice.roll(s).said?.key, "full");
+});
+
+test("secret stamps: every fake differs from the stamp book, every real note matches it, and answers are scored", () => {
+  for (const n of stamps.NOTES) {
+    const book = stamps.STAMP_BOOK[n.from];
+    assert.equal(stamps.isFake(n), n.stamp.shape !== book.shape || n.stamp.color !== book.color, `${n.from}→${n.to}`);
+  }
+  let s = stamps.STAMP_START;
+  for (const n of stamps.NOTES) s = stamps.answer(s, stamps.isFake(n));
+  assert.equal(s.right, stamps.NOTES.length);
+  assert.equal(stamps.answer(s, true), s);
+  s = stamps.answer(stamps.STAMP_START, false);
+  assert.deepEqual(s.said, { key: "fakeMissed", note: 0 });
+  s = stamps.answer(s, true);
+  assert.deepEqual([s.said?.key, s.right], ["realRefused", 0]);
 });

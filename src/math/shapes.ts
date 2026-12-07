@@ -1692,6 +1692,17 @@ function diceRacePreview(): Piece[] {
   ]);
 }
 
+function stampCheckPreview(): Piece[] {
+  // A note with a round stamp in its corner, and the stamp book's stamp beside it to compare.
+  return [
+    rect(10, 20, 120, 72, { fill: "#fffdf5", color: "#d9c89e", width: 1.5 }),
+    rect(24, 36, 60, 6, { fill: "#adb5bd", color: "#adb5bd", width: 1 }),
+    rect(24, 52, 40, 6, { fill: "#adb5bd", color: "#adb5bd", width: 1 }),
+    ellipse(108, 72, 14, 14, { fill: "#fff", color: "#e03131", width: 2 }),
+    ellipse(170, 40, 16, 16, { fill: "#fff", color: "#e03131", width: 2 }),
+  ];
+}
+
 function forkLabPreview(): Piece[] {
   // A chain that splits in two after its second block: the longer branch green, the other grey.
   return [
@@ -3169,6 +3180,7 @@ export const SHAPES: readonly ShapeDef[] = [
   { id: "liveToyChain", build: toyChainPreview, live: "toyChain" },
   { id: "liveShareBook", build: shareBookPreview, live: "shareBook" },
   { id: "liveDiceRace", build: diceRacePreview, live: "diceRace" },
+  { id: "liveStampCheck", build: stampCheckPreview, live: "stampCheck" },
   { id: "livePipelineLab", build: pipelineLabPreview, live: "pipelineLab" },
   { id: "livePagingLab", build: pagingLabPreview, live: "pagingLab" },
   { id: "liveSurface", build: surfacePreview, live: "surface" },

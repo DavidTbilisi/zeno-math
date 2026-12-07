@@ -2874,6 +2874,10 @@ The front page for schools and universities is published at **[davidtbilisi.gith
   - *Dice race* (Blockchain → For little ones, grades 1–4): mining without hashes. You and three animals roll three dice
     each, one tap one roll for everyone; the first with three the same writes the next notebook page (1 in 36 a roll).
     "I found it!" with dice that don't match is checked in one look and refused: finding is slow, checking is fast.
+  - *Secret stamps* (Blockchain → For little ones, grades 1–4): signatures without keys. A stamp book shows each
+    friend's own stamp (a shape in a colour); eight notes arrive one at a time, each with a stamp, and you say Real or
+    Fake. The fox's fakes have the wrong shape, the wrong colour, or a star with one point too few; every answer says
+    what to compare.
   - *Proof of stake* (Blockchain → Keys and agreement): the same sandbox without mining. You lock coins as stake; each slot a
     lottery made from the newest block's hash picks a proposer by stake, the others vote, and votes from 2/3 of all stake
     add the block. Vote twice or propose twice in one slot and half your stake is burned; report Gio when he signs two

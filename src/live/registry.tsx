@@ -173,6 +173,7 @@ import { StakeLab } from "./StakeLab";
 import { ToyChain } from "./ToyChain";
 import { ShareBook } from "./ShareBook";
 import { DiceRace } from "./DiceRace";
+import { StampCheck } from "./StampCheck";
 import { PipelineLab } from "./PipelineLab";
 import { PagingLab } from "./PagingLab";
 import { DescentLab } from "./DescentLab";
@@ -389,6 +390,7 @@ export const PIECES: { [K in LiveKind]: ComponentType<PieceProps<K>> } = {
   toyChain: ToyChain,
   shareBook: ShareBook,
   diceRace: DiceRace,
+  stampCheck: StampCheck,
   pipelineLab: PipelineLab,
   pagingLab: PagingLab,
   surface: Surface,
