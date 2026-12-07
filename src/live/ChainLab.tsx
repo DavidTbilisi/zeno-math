@@ -115,9 +115,7 @@ export function ChainLab({ state: d, set, w: words, svgRef }: PieceProps<"chainL
                   <rect x={x} y={10} width={BW} height={262} rx={10} fill={good ? "#ebfbee" : "#fff5f5"} stroke={col} strokeWidth={2.5} />
                   <text x={x + 10} y={32} fontSize={15} fontWeight={700} fill={INK}>{fill(w.block, { n: k + 1 })}</text>
                   <text x={x + BW - 10} y={32} fontSize={15} fontWeight={700} textAnchor="end" fill={col}>{good ? "✓" : "✗"}</text>
-                  <text x={x + 10} y={52} fontSize={10} fill={MUTED}>{w.prev}</text>
-                  <text x={x + 10} y={66} fontSize={11} fontFamily={MONO} fill={INK}>{short(k ? hashes[k - 1] : "0".repeat(64))}</text>
-                  <text x={x + 10} y={90} fontSize={10} fill={MUTED}>{w.pays}</text>
+                  <text x={x + 10} y={60} fontSize={11} fontFamily={MONO} fill={MUTED}>{`← ${short(k ? hashes[k - 1] : "0".repeat(64))}`}<title>{w.prev}</title></text>
                 </g>
                 {c.txs.map((t, j) => {
                   const cheat = p?.goal !== "find" && t.amount !== CHAIN_TXS[k][j].amount;
@@ -134,8 +132,7 @@ export function ChainLab({ state: d, set, w: words, svgRef }: PieceProps<"chainL
                   );
                 })}
                 <text x={x + 10} y={178} fontSize={10} fill={MUTED}>{fill(w.nonce, { n: c.nonce })}</text>
-                <text x={x + 10} y={198} fontSize={10} fill={MUTED}>{w.hash}</text>
-                <text x={x + 10} y={212} fontSize={11} fontFamily={MONO} fontWeight={700} fill={col} data-hash={hashes[k]}>{short(hashes[k])}</text>
+                <text x={x + 10} y={208} fontSize={12} fontFamily={MONO} fontWeight={700} fill={col} data-hash={hashes[k]}>{short(hashes[k])}<title>{w.hash}</title></text>
                 {p?.goal !== "find" && (
                   <Pill x={x + 10} y={230} w={BW - 20} h={30} size={13} text={`⛏ ${w.mine}`} title={fill(w.mineLabel, { n: k + 1 })} strong={!good} disabled={good || d.done} onTap={() => mine(k)} />
                 )}
@@ -158,7 +155,7 @@ export function ChainLab({ state: d, set, w: words, svgRef }: PieceProps<"chainL
           <text x={W / 2} y={372} fontSize={14} fontWeight={700} textAnchor="middle" fill={broken === -1 ? GREEN : RED}>
             {broken === -1 ? w.chainOk : fill(w.chainBroken, { n: broken + 1 })}
           </text>
-          <text x={W / 2} y={398} fontSize={12} textAnchor="middle" fill={MUTED} data-work={d.work}>{fill(w.work, { work: d.work.toLocaleString(), n: d.remined })}</text>
+          {d.work > 0 && <text x={W / 2} y={398} fontSize={12} textAnchor="middle" fill={MUTED} data-work={d.work}>{fill(w.work, { work: d.work.toLocaleString(), n: d.remined })}</text>}
         </svg>
       </Stage>
       <GameActions game={game} g={g} done={d.done && !!p} />

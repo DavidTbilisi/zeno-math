@@ -27,7 +27,6 @@ export function ToyChain({ state: d, set, w: words, svgRef }: PieceProps<"toyCha
       <p className="live-said geo-prompt">{w.ask}</p>
       <svg ref={svgRef} className="hand-pic" width={W} height={H} viewBox={`0 0 ${W} ${H}`} fontFamily={FONT} style={{ userSelect: "none" }}>
         <rect width={W} height={H} fill="#fff" />
-        <text x={sx0} y={16} fontSize={13} fill={MUTED}>{w.shelf}</text>
         {TOYS.map((t, i) => {
           const x = sx0 + i * SHELF;
           const on = d.held === t;
@@ -49,7 +48,7 @@ export function ToyChain({ state: d, set, w: words, svgRef }: PieceProps<"toyCha
               <rect x={x} y={92} width={BW} height={258} rx={14} fill={good ? "#f4fce3" : "#fff5f5"} stroke={good ? GREEN : RED} strokeWidth={2.5} />
               <text x={x + BW / 2} y={116} fontSize={16} fontWeight={700} textAnchor="middle" fill={INK}>{fill(w.box, { n: k + 1 })}</text>
               {/* The sticker: the fingerprint the box before had when this box was stamped. */}
-              <text x={x + 12} y={140} fontSize={12} fill={MUTED}>{w.sticker}</text>
+              {k === 0 && <text x={x + 12} y={140} fontSize={12} fill={MUTED}>{w.sticker}</text>}
               <rect x={x + 10} y={146} width={BW - 20} height={34} rx={8} fill="#fff" stroke={good ? "#adb5bd" : RED} strokeDasharray={k ? undefined : "4 3"} />
               <text x={x + BW / 2} y={170} fontSize={k ? 20 : 12} textAnchor="middle" fill={k ? INK : MUTED} data-sticker={d.stickers[k]}>{k ? d.stickers[k] : w.none}</text>
               {toys.map((t, j) => {
@@ -62,7 +61,7 @@ export function ToyChain({ state: d, set, w: words, svgRef }: PieceProps<"toyCha
                   </g>
                 );
               })}
-              <text x={x + 12} y={262} fontSize={12} fill={MUTED}>{w.print}</text>
+              {k === 0 && <text x={x + 12} y={262} fontSize={12} fill={MUTED}>{w.print}</text>}
               <rect x={x + 10} y={268} width={BW - 20} height={34} rx={8} fill={changed ? "#fff3bf" : "#f8f9fa"} stroke="#adb5bd" />
               <text x={x + BW / 2} y={292} fontSize={20} textAnchor="middle" data-print={p[k]}>{p[k]}</text>
               {k > 0 && <g data-stamp={k + 1}><Pill x={x + 10} y={312} w={BW - 20} h={30} size={13} text={`🏷 ${w.newSticker}`} title={fill(w.newStickerLabel, { n: k + 1 })} strong={!good} onTap={() => set(stamp(d, k))} /></g>}

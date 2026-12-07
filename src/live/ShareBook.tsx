@@ -3,7 +3,7 @@
 // Compare lets the animals vote line by line, and more than half wins.
 import type { KeyboardEvent } from "react";
 import { BOOK_START, ME, MAX_LINES, OWNERS, compare, give, myCandy, scribble } from "../math/shareBook";
-import { MUTED, Pill, RED, keyTap } from "./hand";
+import { Pill, RED, keyTap } from "./hand";
 import { fill, FONT, INK, type PieceProps } from "./ui";
 
 const W = 720;
@@ -40,7 +40,6 @@ export function ShareBook({ state: d, set, w: words, svgRef }: PieceProps<"share
                 <text x={x + BW / 2 + 30} y={50} fontSize={14}>🍬</text>
               </g>
               <rect x={x} y={TOP - 14} width={BW} height={30 + MAX_LINES * LH} rx={10} fill="#fffdf5" stroke="#d9c89e" strokeWidth={1.5} />
-              <text x={x + BW / 2} y={TOP + 4} fontSize={12} textAnchor="middle" fill={MUTED}>{fill(w.book, { who })}</text>
               {d.lines.map((l, i) => {
                 const y = TOP + 14 + i * LH;
                 const gift = d.copies[c][i];

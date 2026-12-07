@@ -176,8 +176,7 @@ export function SignLab({ state, set, w: words, svgRef }: PieceProps<"signLab">)
             <text x={x + WALLET.w / 2} y={164} fontSize={13} fontWeight={700} textAnchor="middle" fill="#d9480f" pointerEvents="none">{fill(w.privateKey, { d: k.d })}</text>
           </g>
         )}
-        <text x={x + 14} y={200} fontSize={12} fill={INK}>{fill(w.publicKey, { n: k.n, e: k.e })}</text>
-        <text x={x + 14} y={220} fontSize={10} fill={MUTED}>{fill(w.keyMath, { p: k.p, q: k.q, n: k.n })}</text>
+        <text x={x + 14} y={200} fontSize={12} fill={INK}>{fill(w.publicKey, { n: k.n, e: k.e })}<title>{fill(w.keyMath, { p: k.p, q: k.q, n: k.n })}</title></text>
       </g>
     );
   };

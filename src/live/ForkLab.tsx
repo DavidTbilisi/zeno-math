@@ -160,11 +160,14 @@ export function ForkLab({ state: d, set, w: words, svgRef }: PieceProps<"forkLab
           </text>
           {Array.from({ length: NODES }, (_, k) => {
             const t = follow(k);
-            const x = 16 + k * 112;
+            const x = 30 + k * 40;
+            const b = isSplit && k >= NODES / 2;
+            const said = `${fill(w.follows, { n: heightOf(d.blocks, t.id) })}${isSplit ? ` ${TIE[top.indexOf(t)]}` : ""}`;
             return (
               <g key={k} data-node={k} data-follows={t.id}>
-                <circle cx={x + 12} cy={H - 34} r={10} fill={isSplit && k >= NODES / 2 ? "#ffe8cc" : "#d3f9d8"} stroke={isSplit && k >= NODES / 2 ? "#f08c00" : GREEN} />
-                <text x={x + 28} y={H - 29} fontSize={12} fill={INK}>{`${fill(w.follows, { n: heightOf(d.blocks, t.id) })}${isSplit ? ` ${TIE[top.indexOf(t)]}` : ""}`}</text>
+                <title>{said}</title>
+                <circle cx={x} cy={H - 34} r={14} fill={b ? "#ffe8cc" : "#d3f9d8"} stroke={b ? "#f08c00" : GREEN} strokeWidth={1.5} />
+                <text x={x} y={H - 29} fontSize={12} fontWeight={700} textAnchor="middle" fill={b ? "#e8590c" : GREEN}>{isSplit ? TIE[top.indexOf(t)] : "✓"}</text>
               </g>
             );
           })}
