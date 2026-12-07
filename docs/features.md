@@ -2870,6 +2870,12 @@ The front page for schools and universities is published at **[davidtbilisi.gith
     the block to the network, which refuses one that is not mined. Four puzzles: one zero by tapping (about 16 tries),
     two zeros by holding (about 256), a payment added to a mined block so it must be mined again, and three zeros
     (about 4 096). Free play sets the zeros (1–4) and builds each block on the hash of the one sent before.
+  - *Break the chain* (Blockchain menu): five mined blocks in a row, each showing the hash of the block before. Tap
+    an amount to change it (ten times as much, or back): that block and every later one turn red. ⛏ Mine mines a
+    block again; mining one while a block before it is still red is wasted (it breaks again once that block is
+    mined). Under the chain the other nodes' copy shows that a repaired chain still differs from theirs. Three
+    puzzles: find the changed block (the first red one), change block 2 and repair the chain, and cheat for the
+    fewest blocks mined again (the last block).
   - *Talking to devices* (#856; Discrete → Computer, and the Computer stage of the Software engineer goal): a disk,
     an interrupt bell, a DMA controller, the CPU and memory above a timeline of twenty ticks. The clock steps one tick;
     at the right tick the learner acts instead: takes the byte when the disk's light is on (polling), answers the bell
