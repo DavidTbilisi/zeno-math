@@ -1645,6 +1645,14 @@ function signLabPreview(): Piece[] {
   ];
 }
 
+function netLabPreview(): Piece[] {
+  // An inbox of payments beside a block being built.
+  return [
+    ...[0, 1, 2].map((k) => rect(6, 10 + k * 26, 70, 20, { fill: "#fff", color: "#868e96", width: 1 })),
+    rect(90, 10, 80, 72, { fill: "#fcf7fe", color: "#9c36b5", width: 1.5 }),
+  ];
+}
+
 function forkLabPreview(): Piece[] {
   // A chain that splits in two after its second block: the longer branch green, the other grey.
   return [
@@ -3117,6 +3125,7 @@ export const SHAPES: readonly ShapeDef[] = [
   { id: "liveChainLab", build: chainLabPreview, live: "chainLab" },
   { id: "liveSignLab", build: signLabPreview, live: "signLab" },
   { id: "liveForkLab", build: forkLabPreview, live: "forkLab" },
+  { id: "liveNetLab", build: netLabPreview, live: "netLab" },
   { id: "livePipelineLab", build: pipelineLabPreview, live: "pipelineLab" },
   { id: "livePagingLab", build: pagingLabPreview, live: "pagingLab" },
   { id: "liveSurface", build: surfacePreview, live: "surface" },
