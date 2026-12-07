@@ -73,8 +73,8 @@ export function NetLab({ state, set, w: words, svgRef }: PieceProps<"netLab">) {
     const bw = named ? text.length * 6.5 + 14 : 18;
     return (
       <Tap label={fill(w.whatIs, { part: w.partNames[part] })} onTap={() => setInfo(info === part ? null : part)} data={{ "data-part": part }}>
-        <rect x={x - 9} y={y - 9} width={bw} height={18} rx={9} fill={info === part ? BLUE : "#e7f5ff"} stroke={BLUE} />
-        <text x={x - 9 + bw / 2} y={y + 4} fontSize={11} fontWeight={700} textAnchor="middle" fill={info === part ? "#fff" : BLUE} pointerEvents="none">{text}</text>
+        <rect x={x - 9} y={y - 9} width={bw} height={18} rx={9} fill={info === part ? BLUE : "#fff"} stroke={info === part ? BLUE : "#dee2e6"} />
+        <text x={x - 9 + bw / 2} y={y + 4} fontSize={11} fontWeight={700} textAnchor="middle" fill={info === part ? "#fff" : MUTED} pointerEvents="none">{text}</text>
       </Tap>
     );
   };
@@ -110,7 +110,6 @@ export function NetLab({ state, set, w: words, svgRef }: PieceProps<"netLab">) {
     <g>
       <text x={IX} y={TOP + 12} fontSize={14} fontWeight={700} fill={INK}>{fill(w.inboxTitle, { n: d.inbox.length })}</text>
       {ask("inbox", after(fill(w.inboxTitle, { n: d.inbox.length }), 14), TOP + 8)}
-      {ask("signature", after(fill(w.inboxTitle, { n: d.inbox.length }), 14) + 26, TOP + 8, true)}
       {!d.inbox.length && <text x={IX} y={y + 16} fontSize={12} fill={MUTED}>{w.inboxEmpty}</text>}
       {d.inbox.map((t) => {
         const open = d.checked.includes(t.id);
@@ -186,13 +185,12 @@ export function NetLab({ state, set, w: words, svgRef }: PieceProps<"netLab">) {
         <text x={BX + 22} y={by + 276} fontSize={11} fill={MUTED} pointerEvents="none">{mined ? w.minedHint : fill(w.holdHint, { n: d.tries.toLocaleString() })}</text>
       </g>
       {ask("nonce", BX + BW - 22, by + 248)}
-      {[0, 1].map((r) => (
-        <text key={r} x={BX + 14} y={by + 304 + r * 15} fontSize={11.5} fontFamily={MONO} fill={INK} data-hash={r === 0 ? hash : undefined}>
-          {hash.slice(r * 32, r * 32 + 32).split("").map((ch, k) => (
-            <tspan key={k} fill={r === 0 && k < ZEROS ? (ch === "0" ? GREEN : RED) : INK} fontWeight={r === 0 && k < ZEROS ? 700 : 400}>{ch}</tspan>
-          ))}
-        </text>
-      ))}
+      <text x={BX + 14} y={by + 310} fontSize={15} fontFamily={MONO} fill={INK} data-hash={hash}>
+        {hash.slice(0, 20).split("").map((ch, k) => (
+          <tspan key={k} fill={k < ZEROS ? (ch === "0" ? GREEN : RED) : INK} fontWeight={k < ZEROS ? 700 : 400}>{ch}</tspan>
+        ))}
+        <tspan fill={MUTED}>…</tspan>
+      </text>
       {ask("hash", BX + BW - 22, by + 300)}
       <Pill x={BX + 10} y={by + 330} w={BW - 20} h={34} text={w.send} strong onTap={() => set(send(d))} />
       <Pill x={BX + 10} y={by + 372} w={BW - 20} h={30} size={13} text={w.wait} onTap={() => set(networkMines(d))} />

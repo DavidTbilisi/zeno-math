@@ -62,8 +62,8 @@ export function StakeLab({ state: d, set, w: words, svgRef }: PieceProps<"stakeL
 
   const ask = (part: Part, x: number, y: number) => (
     <Tap label={fill(w.whatIs, { part: w.partNames[part] })} onTap={() => setInfo(info === part ? null : part)} data={{ "data-part": part }}>
-      <rect x={x - 9} y={y - 9} width={18} height={18} rx={9} fill={info === part ? BLUE : "#e7f5ff"} stroke={BLUE} />
-      <text x={x} y={y + 4} fontSize={11} fontWeight={700} textAnchor="middle" fill={info === part ? "#fff" : BLUE} pointerEvents="none">?</text>
+      <rect x={x - 9} y={y - 9} width={18} height={18} rx={9} fill={info === part ? BLUE : "#fff"} stroke={info === part ? BLUE : "#dee2e6"} />
+      <text x={x} y={y + 4} fontSize={11} fontWeight={700} textAnchor="middle" fill={info === part ? "#fff" : MUTED} pointerEvents="none">?</text>
     </Tap>
   );
   const after = (x: number, title: string, size = 13) => x + title.length * size * 0.55 + 16;
