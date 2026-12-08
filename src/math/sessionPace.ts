@@ -25,6 +25,11 @@ export function keepLength(n: Length) {
   }
 }
 
+/** How long before a timed class session ends the student is told it is ending, so the change does not come unannounced. */
+export const WARN_BEFORE = 2 * 60_000;
+/** Whether a timed session ending at `ends` is inside its last stretch at `now` (and not over yet). */
+export const endingSoon = (ends: number | null, now: number) => ends !== null && now >= ends - WARN_BEFORE && now < ends;
+
 /** Answering this long without a break brings the break prompt. */
 export const BREAK_AFTER = 25 * 60_000;
 /** A gap this long between two answers was a break already: the next answer starts a new stretch. */

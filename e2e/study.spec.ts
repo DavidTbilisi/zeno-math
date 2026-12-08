@@ -416,7 +416,7 @@ test("a teacher tests spaced review in a class: two arms, the delayed post-test 
   await student.addInitScript((s) => localStorage.setItem("zeno.student.v1", s), JSON.stringify(on[0]));
   await student.goto(`/#/b/${board.id}`);
   await openPractice(student);
-  await expect(student.getByText("Delayed post-test", { exact: true })).toBeVisible();
+  await expect(student.getByRole("strong").filter({ hasText: /^Delayed post-test$/ })).toBeVisible();
   await expect(student.getByText("Question 1 of 4")).toBeVisible();
   await student.context().close();
 

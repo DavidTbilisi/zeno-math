@@ -46,3 +46,13 @@ test("a gap of more than five minutes was a break: the next answer starts a new 
   assert.deepEqual(s, { since: 24 * min + AWAY + 1, last: 24 * min + AWAY + 1 });
   assert.equal(breakDue(stretchAfter(s, s.last + 4 * min)), false);
 });
+
+test("a timed session is ending soon only in its last two minutes, and not once it is over", async () => {
+  const { WARN_BEFORE, endingSoon } = await import("../src/math/sessionPace.ts");
+  const ends = 30 * 60_000;
+  assert.equal(endingSoon(null, 0), false);
+  assert.equal(endingSoon(ends, ends - WARN_BEFORE - 1), false);
+  assert.equal(endingSoon(ends, ends - WARN_BEFORE), true);
+  assert.equal(endingSoon(ends, ends - 1), true);
+  assert.equal(endingSoon(ends, ends), false);
+});
