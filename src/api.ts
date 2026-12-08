@@ -228,6 +228,9 @@ export function teacherApi() {
     games: (code: string, games: GameId[]) =>
       req<{ games: GameId[] }>("POST", `/api/classes/${encodeURIComponent(code)}/games`, { games }, false, headers),
     /** The class's payments (#757): the lesson price, the register and the payments recorded. */
+    /** A student added by name, before they sign in: they take the record over by entering its code. */
+    addStudent: (code: string, name: string) =>
+      req<{ id: string; code: string; name: string }>("POST", `/api/classes/${encodeURIComponent(code)}/students`, { name }, false, headers),
     payments: (code: string) => req<ClassPayments>("GET", `/api/classes/${encodeURIComponent(code)}/payments`, undefined, false, headers),
     /** The price of one lesson, in minor units, and its currency. */
     price: (code: string, price: number, currency: string) =>

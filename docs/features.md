@@ -2417,7 +2417,9 @@ The front page for schools and universities is published at **[davidtbilisi.gith
     a tick for each student who came, and the payments the teacher records. Each student owes the price of every lesson
     they attended (a lesson keeps the price it had when it was added); per student and for the whole class the tab
     shows the month's lessons, due and paid, and the balance over all months. Each student's site says whether they
-    have paid or what is still to pay. No money passes through Zeno — see [Payments](api.md#payments)
+    have paid or what is still to pay. A student who hasn't signed in yet can be added by name: the tab gives their
+    code, and once they enter it on their own site the record and its payments are theirs. No money passes through
+    Zeno — see [Payments](api.md#payments)
   - *Site usage*: the teacher's page links to anonymous counts of the last 7, 30 or 90 days: visits per day, the
     steps from arriving to practising, and the pages, board tools, practice skills, referring sites, screens,
     languages and script errors seen most. Only names and numbers are kept: no cookie, no visitor id, no address —

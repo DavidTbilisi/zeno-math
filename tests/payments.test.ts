@@ -144,3 +144,23 @@ test("a class nobody joined can still be deleted with lessons in its register", 
   assert.equal((await call("POST", `/api/classes/${klass}/register`, { day: "2026-11-04", present: [] })).status, 201);
   assert.equal((await call("DELETE", `/api/classes/${klass}`)).status, 204);
 });
+
+test("a student the teacher adds by name owes for lessons before they sign in, and their code brings it all", async () => {
+  const klass = (await call("POST", "/api/classes", { name: "Private" })).body.code as string;
+  const enc = encodeURIComponent(klass);
+  assert.equal((await call("POST", `/api/classes/${enc}/students`, { name: "  " })).status, 400);
+  assert.equal((await call("POST", `/api/classes/${enc}/students`, { name: "Nino" }, false)).status, 403);
+  const nino = await call("POST", `/api/classes/${enc}/students`, { name: " Nino " });
+  assert.equal(nino.status, 201);
+  assert.equal(nino.body.name, "Nino");
+  const dash = (await call("GET", `/api/research/dashboard?class=${klass}`)).body as { students: { id: string; code: string; name: string | null }[] };
+  assert.deepEqual(dash.students.map((s) => [s.id, s.code, s.name]), [[nino.body.id, nino.body.code, "Nino"]]);
+
+  // Three lessons she missed paying for, back in November.
+  await call("POST", `/api/classes/${enc}/price`, { price: 1500 });
+  for (const day of ["2026-11-03", "2026-11-10", "2026-11-17"])
+    assert.equal((await call("POST", `/api/classes/${enc}/register`, { day, present: [nino.body.id] })).status, 201);
+  // Her code is her record: her site shows what is owed.
+  assert.deepEqual((await call("GET", `/api/students/${nino.body.code}`, undefined, false)).body.pay,
+    { attended: 3, due: 4500, paid: 0, owed: 4500, currency: "GEL", lastPaid: null });
+});
