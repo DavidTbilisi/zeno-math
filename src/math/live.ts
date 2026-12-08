@@ -155,6 +155,14 @@ import { MINE_START, type LiveMine } from "./mineLab";
 import { CHAIN_START, type LiveChain } from "./chainLab";
 import { SIGN_START, type LiveSign } from "./signLab";
 import { FORK_START, type LiveFork } from "./forkLab";
+import { NET_START, type LiveNet } from "./netLab";
+import { STAKE_START, type LiveStake } from "./stakeLab";
+import { COIN_LAB_START, type LiveCoin } from "./coinLab";
+import { CONTRACT_START, type LiveContract } from "./contractLab";
+import { TOY_START, type LiveToyChain } from "./toyChain";
+import { BOOK_START, type LiveShareBook } from "./shareBook";
+import { DICE_START, type LiveDiceRace } from "./diceRace";
+import { STAMP_START, type LiveStampCheck } from "./stampCheck";
 import { PIPE_START, type LivePipe } from "./pipelineLab";
 import { PAGING_START, type LivePaging } from "./pagingLab";
 import { DESCENT_START, type LiveDescent } from "./descentLab";
@@ -784,6 +792,14 @@ export type LiveStates = {
   chainLab: LiveChain;
   signLab: LiveSign;
   forkLab: LiveFork;
+  netLab: LiveNet;
+  stakeLab: LiveStake;
+  coinLab: LiveCoin;
+  contractLab: LiveContract;
+  toyChain: LiveToyChain;
+  shareBook: LiveShareBook;
+  diceRace: LiveDiceRace;
+  stampCheck: LiveStampCheck;
   pipelineLab: LivePipe;
   pagingLab: LivePaging;
   surface: LiveSurface;
@@ -988,6 +1004,14 @@ export const LIVE_SIZES: Record<LiveKind, [number, number]> = {
   chainLab: [700, 660],
   signLab: [700, 660],
   forkLab: [700, 640],
+  netLab: [740, 1000],
+  stakeLab: [740, 1000],
+  coinLab: [740, 1000],
+  contractLab: [740, 1000],
+  toyChain: [740, 620],
+  shareBook: [740, 540],
+  diceRace: [740, 600],
+  stampCheck: [740, 570],
   pipelineLab: [700, 620],
   pagingLab: [700, 720],
   surface: [680, 790],
@@ -1194,6 +1218,14 @@ export function initialLive<K extends LiveKind>(kind: K): LiveStates[K] {
     chainLab: CHAIN_START,
     signLab: SIGN_START,
     forkLab: FORK_START,
+    netLab: NET_START,
+    stakeLab: STAKE_START,
+    coinLab: COIN_LAB_START,
+    contractLab: CONTRACT_START,
+    toyChain: TOY_START,
+    shareBook: BOOK_START,
+    diceRace: DICE_START,
+    stampCheck: STAMP_START,
     pipelineLab: PIPE_START,
     pagingLab: PAGING_START,
     surface: SURFACE_START,

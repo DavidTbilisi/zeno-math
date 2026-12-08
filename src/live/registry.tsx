@@ -168,6 +168,14 @@ import { MineLab } from "./MineLab";
 import { ChainLab } from "./ChainLab";
 import { SignLab } from "./SignLab";
 import { ForkLab } from "./ForkLab";
+import { NetLab } from "./NetLab";
+import { StakeLab } from "./StakeLab";
+import { CoinLab } from "./CoinLab";
+import { ContractLab } from "./ContractLab";
+import { ToyChain } from "./ToyChain";
+import { ShareBook } from "./ShareBook";
+import { DiceRace } from "./DiceRace";
+import { StampCheck } from "./StampCheck";
 import { PipelineLab } from "./PipelineLab";
 import { PagingLab } from "./PagingLab";
 import { DescentLab } from "./DescentLab";
@@ -379,6 +387,14 @@ export const PIECES: { [K in LiveKind]: ComponentType<PieceProps<K>> } = {
   chainLab: ChainLab,
   signLab: SignLab,
   forkLab: ForkLab,
+  netLab: NetLab,
+  stakeLab: StakeLab,
+  coinLab: CoinLab,
+  contractLab: ContractLab,
+  toyChain: ToyChain,
+  shareBook: ShareBook,
+  diceRace: DiceRace,
+  stampCheck: StampCheck,
   pipelineLab: PipelineLab,
   pagingLab: PagingLab,
   surface: Surface,

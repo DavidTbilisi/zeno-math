@@ -1645,6 +1645,85 @@ function signLabPreview(): Piece[] {
   ];
 }
 
+function netLabPreview(): Piece[] {
+  // An inbox of payments beside a block being built.
+  return [
+    ...[0, 1, 2].map((k) => rect(6, 10 + k * 26, 70, 20, { fill: "#fff", color: "#868e96", width: 1 })),
+    rect(90, 10, 80, 72, { fill: "#fcf7fe", color: "#9c36b5", width: 1.5 }),
+  ];
+}
+
+function stakeLabPreview(): Piece[] {
+  // Stakes lined up as lottery tickets, a pointer on the picked one, and a block filling with votes up to 2/3.
+  const colors = ["#a5d8ff", "#b2f2bb", "#ffd8a8", "#fcc2d7", "#e5dbff"];
+  const widths = [52, 34, 34, 34, 26];
+  let x = 6;
+  return [
+    ...widths.map((w, k) => { const r = rect(x, 14, w, 22, { fill: colors[k], color: "#fff", width: 1.5 }); x += w; return r; }),
+    seg([100, 40], [100, 52], { color: "#212529", width: 2 }),
+    rect(40, 58, 110, 34, { fill: "#fff", color: "#adb5bd", width: 1 }),
+    rect(48, 78, 70, 8, { fill: "#2f9e44", color: "#2f9e44", width: 1 }),
+  ];
+}
+
+function toyChainPreview(): Piece[] {
+  // Four toy boxes in a row, each with a sticker on top: the last two red, their stickers no longer matching.
+  return [0, 1, 2, 3].flatMap((k) => [
+    rect(6 + k * 46, 30, 38, 48, { fill: k < 2 ? "#f4fce3" : "#fff5f5", color: k < 2 ? "#2f9e44" : "#c92a2a", width: 1.5 }, true),
+    rect(12 + k * 46, 36, 26, 10, { fill: "#fff3bf", color: "#f08c00", width: 1 }),
+  ]);
+}
+
+function shareBookPreview(): Piece[] {
+  // Five notebooks side by side, one of them orange: the copy that differs.
+  return [0, 1, 2, 3, 4].flatMap((k) => [
+    rect(6 + k * 38, 24, 32, 56, { fill: k === 2 ? "#ffe8cc" : "#fffdf5", color: k === 2 ? "#e8590c" : "#d9c89e", width: 1.5 }),
+    ...[0, 1, 2].map((j) => rect(11 + k * 38, 34 + j * 14, 22, 4, { fill: "#adb5bd", color: "#adb5bd", width: 1 })),
+  ]);
+}
+
+function diceRacePreview(): Piece[] {
+  // Three dice showing the same face (green), beside a row of three that don't match.
+  return [0, 1, 2].flatMap((k) => [
+    rect(20 + k * 40, 20, 32, 32, { fill: "#fff", color: "#2f9e44", width: 2 }, true),
+    ellipse(36 + k * 40, 36, 4, 4, { fill: "#212529", color: "#212529", width: 1 }),
+    rect(20 + k * 40, 62, 32, 32, { fill: "#fff", color: "#adb5bd", width: 1.5 }, true),
+    ...Array.from({ length: k + 1 }, (_, j) => ellipse(28 + k * 40 + j * 8, 78, 3, 3, { fill: "#212529", color: "#212529", width: 1 })),
+  ]);
+}
+
+function stampCheckPreview(): Piece[] {
+  // A note with a round stamp in its corner, and the stamp book's stamp beside it to compare.
+  return [
+    rect(10, 20, 120, 72, { fill: "#fffdf5", color: "#d9c89e", width: 1.5 }),
+    rect(24, 36, 60, 6, { fill: "#adb5bd", color: "#adb5bd", width: 1 }),
+    rect(24, 52, 40, 6, { fill: "#adb5bd", color: "#adb5bd", width: 1 }),
+    ellipse(108, 72, 14, 14, { fill: "#fff", color: "#e03131", width: 2 }),
+    ellipse(170, 40, 16, 16, { fill: "#fff", color: "#e03131", width: 2 }),
+  ];
+}
+
+function contractLabPreview(): Piece[] {
+  // A page of code lines, one struck out, and a lock: code that runs on the chain and cannot change.
+  return [
+    rect(20, 14, 110, 84, { fill: "#fff", color: "#1971c2", width: 2 }, true),
+    ...[0, 1, 2, 3].map((k) => seg([32, 32 + k * 18], [k === 2 ? 96 : 116, 32 + k * 18], { color: k === 2 ? "#e03131" : "#495057", width: 2.5 })),
+    rect(150, 50, 44, 36, { fill: "#ffe066", color: "#f08c00", width: 2 }, true),
+    ellipse(172, 46, 14, 14, { color: "#f08c00", width: 2.5 }),
+  ];
+}
+
+function coinLabPreview(): Piece[] {
+  // A coin beside three rule sliders, and a supply curve rising then flattening.
+  return [
+    ellipse(34, 50, 24, 24, { fill: "#ffe066", color: "#f08c00", width: 2 }),
+    ...[0, 1, 2].map((k) => rect(72, 24 + k * 20, 50, 8, { fill: "#e7f5ff", color: "#1971c2", width: 1 }, true)),
+    seg([132, 90], [150, 60], { color: "#f08c00", width: 2.5 }),
+    seg([150, 60], [170, 44], { color: "#f08c00", width: 2.5 }),
+    seg([170, 44], [194, 40], { color: "#f08c00", width: 2.5 }),
+  ];
+}
+
 function forkLabPreview(): Piece[] {
   // A chain that splits in two after its second block: the longer branch green, the other grey.
   return [
@@ -3117,6 +3196,14 @@ export const SHAPES: readonly ShapeDef[] = [
   { id: "liveChainLab", build: chainLabPreview, live: "chainLab" },
   { id: "liveSignLab", build: signLabPreview, live: "signLab" },
   { id: "liveForkLab", build: forkLabPreview, live: "forkLab" },
+  { id: "liveNetLab", build: netLabPreview, live: "netLab" },
+  { id: "liveStakeLab", build: stakeLabPreview, live: "stakeLab" },
+  { id: "liveCoinLab", build: coinLabPreview, live: "coinLab" },
+  { id: "liveContractLab", build: contractLabPreview, live: "contractLab" },
+  { id: "liveToyChain", build: toyChainPreview, live: "toyChain" },
+  { id: "liveShareBook", build: shareBookPreview, live: "shareBook" },
+  { id: "liveDiceRace", build: diceRacePreview, live: "diceRace" },
+  { id: "liveStampCheck", build: stampCheckPreview, live: "stampCheck" },
   { id: "livePipelineLab", build: pipelineLabPreview, live: "pipelineLab" },
   { id: "livePagingLab", build: pagingLabPreview, live: "pagingLab" },
   { id: "liveSurface", build: surfacePreview, live: "surface" },

@@ -27,7 +27,7 @@ import { GameActions, GameHead, Said, Stage, useGame, type Line } from "./useGam
 const W = 700;
 const H = 470;
 const MONO = "ui-monospace, Menlo, Consolas, monospace";
-const CH = 11.5;
+const CH = 14;
 const CHIP_W = 158;
 
 export function MineLab({ state, set, w: words, svgRef }: PieceProps<"mineLab">) {
@@ -99,15 +99,14 @@ export function MineLab({ state, set, w: words, svgRef }: PieceProps<"mineLab">)
       </g>
     );
   };
-  const hashRow = (row: number) => [...hash.slice(row * 32, row * 32 + 32)].map((c, i) => {
-    const at = row * 32 + i;
-    const need = at < d.zeros;
+  // Only the front of the hash matters here: its first digits are the ones that must be zeros.
+  const hashRow = [...hash.slice(0, 16)].map((c, i) => {
+    const need = i < d.zeros;
     const x = 268 + i * CH;
-    const y = 232 + row * 26;
     return (
-      <g key={at}>
-        {need && <rect x={x - 1} y={y - 17} width={CH} height={22} rx={3} fill={c === "0" ? "#d3f9d8" : "#ffe3e3"} stroke={c === "0" ? GREEN : RED} />}
-        <text x={x + CH / 2 - 1} y={y} fontSize={16} fontFamily={MONO} textAnchor="middle" fill={need ? (c === "0" ? GREEN : RED) : INK} fontWeight={need ? 700 : 400}>{c}</text>
+      <g key={i}>
+        {need && <rect x={x - 1} y={222} width={CH} height={28} rx={4} fill={c === "0" ? "#d3f9d8" : "#ffe3e3"} stroke={c === "0" ? GREEN : RED} />}
+        <text x={x + CH / 2 - 1} y={243} fontSize={20} fontFamily={MONO} textAnchor="middle" fill={need ? (c === "0" ? GREEN : RED) : INK} fontWeight={need ? 700 : 400}>{c}</text>
       </g>
     );
   });
@@ -124,7 +123,7 @@ export function MineLab({ state, set, w: words, svgRef }: PieceProps<"mineLab">)
           <text x={32} y={38} fontSize={18} fontWeight={700} fill={INK}>{fill(w.block, { h: d.height })}</text>
           <text x={W - 32} y={38} fontSize={13} textAnchor="end" fill={MUTED} data-tries={d.tries}>{fill(w.tries, { n: d.tries.toLocaleString(), e: expectedTries(d.zeros).toLocaleString() })}</text>
           <text x={32} y={64} fontSize={12} fill={MUTED}>{w.prev}</text>
-          <text x={32} y={82} fontSize={12} fontFamily={MONO} fill={INK}>{d.prev}</text>
+          <text x={32} y={82} fontSize={13} fontFamily={MONO} fill={INK}>{`${d.prev.slice(0, 16)}…`}</text>
           <text x={32} y={108} fontSize={12} fill={MUTED}>{w.pays}</text>
           {d.txs.length ? d.txs.map((t, k) => chip(t, k, 32 + k * CHIP_W, 116, false)) : <text x={32} y={136} fontSize={13} fill={MUTED}>{w.noPays}</text>}
           {/* The nonce: tap for one try, hold to spin. */}
@@ -134,10 +133,9 @@ export function MineLab({ state, set, w: words, svgRef }: PieceProps<"mineLab">)
             <rect x={32} y={182} width={210} height={64} rx={12} fill={hand.hot ? "#d0ebff" : "#fff"} stroke={BLUE} strokeWidth={2} />
             <text x={137} y={224} fontSize={30} fontWeight={700} fontFamily={MONO} textAnchor="middle" fill={INK} pointerEvents="none">{d.nonce.toLocaleString()}</text>
           </g>
-          <text x={137} y={264} fontSize={11} textAnchor="middle" fill={MUTED}>{w.nonceHow}</text>
           {/* Its hash, the digits that must be zeros boxed. */}
           <text x={268} y={174} fontSize={12} fill={MUTED}>{w.hash}</text>
-          <g data-hash={hash}>{hashRow(0)}{hashRow(1)}</g>
+          <g data-hash={hash}>{hashRow}<text x={268 + 16 * CH + 2} y={243} fontSize={20} fill={MUTED}>…</text></g>
           <text x={W / 2} y={306} fontSize={15} fontWeight={700} textAnchor="middle" fill={ok ? GREEN : RED}>{fill(ok ? w.minedYes : w.minedNo, { zs })}</text>
           {/* Payments waiting to go into a block. */}
           <text x={32} y={354} fontSize={12} fill={MUTED}>{w.waiting}</text>

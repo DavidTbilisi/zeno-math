@@ -2863,6 +2863,43 @@ The front page for schools and universities is published at **[davidtbilisi.gith
     fill in the check bits of the circles and of the row (data bits stay fixed), find the flipped bit in each, and flip
     two bits yourself to see the code point at a third and "fix" the word into the wrong one (Stallings 5.2;
     Tanenbaum 2.2.4).
+  - *Toy boxes* (Blockchain → For little ones, grades 1–4): a hash chain without hex. Four boxes of toys, each with a
+    fingerprint of three pictures (a real SHA-256 of its toys and its sticker) and a sticker copied from the box before.
+    Swap a toy and the next box's sticker stops matching; a new sticker fixes that box but changes its fingerprint, so the
+    break moves on to the end. The friends' boxes underneath keep the old fingerprints.
+  - *Everyone's notebook* (Blockchain → For little ones, grades 1–4): five animals each keep a copy of one notebook of
+    gifts. Change one copy in secret and Compare: four copies outvote it and fix it. Change three the same way and the
+    lie wins, the reason a cheat needs more than half. Your one candy can be given once; a second gift is crossed out
+    (a double spend).
+  - *Dice race* (Blockchain → For little ones, grades 1–4): mining without hashes. You and three animals roll three dice
+    each, one tap one roll for everyone; the first with three the same writes the next notebook page (1 in 36 a roll).
+    "I found it!" with dice that don't match is checked in one look and refused: finding is slow, checking is fast.
+  - *Secret stamps* (Blockchain → For little ones, grades 1–4): signatures without keys. A stamp book shows each
+    friend's own stamp (a shape in a colour); eight notes arrive one at a time, each with a stamp, and you say Real or
+    Fake. The fox's fakes have the wrong shape, the wrong colour, or a star with one point too few; every answer says
+    what to compare.
+  - *Design your coin* (Blockchain → Keys and agreement): name a coin and set its rules (work or stake, block time,
+    reward, halving, block size, founder's share), then launch it for 100 block times. Results show blocks kept and lost
+    in forks (a block takes 2 s plus its size to spread), average wait for a payment, coins now and in the end, and the
+    founder's share, with charts of coins and payments waiting. Six rules can break (blocks too fast, payments jammed,
+    coins without end, nobody paid, founder controls a stake chain, founder owns half) and fill the shared rulebook.
+  - *Smart contract* (Blockchain → Keys and agreement): the code of a class trip fund (deposit, withdraw, close,
+    vote), where "need" checks are switched on and off and withdraw's lines reordered, then deployed: after that the
+    code cannot change. Send calls as anyone, see each call run line by line (a failed need undoes it all), or let the
+    fox attack. Five rules: no balance check, paying before lowering the balance (re-entry, as in The DAO), no owner
+    check, voting twice, and fixing code already on the chain.
+  - *Proof of stake* (Blockchain → Keys and agreement): the same sandbox without mining. You lock coins as stake; each slot a
+    lottery made from the newest block's hash picks a proposer by stake, the others vote, and votes from 2/3 of all stake
+    add the block. Vote twice or propose twice in one slot and half your stake is burned; report Gio when he signs two
+    blocks. Eight rules fill a rulebook as you break them.
+  - *Run the network* (Blockchain → Blocks and mining): a sandbox where you are one computer in a payment network and
+    nothing stops a mistake. Payments arrive in an inbox, about half of them bad (signed with the wrong key, changed
+    after signing, more than the sender has, two that together overspend, a copy of one already on the chain). Check
+    any payment (🔍 shows the signature sum, the sender's coins and whether it is already in a block), put payments
+    in your block, set your own reward, hold to mine with real SHA-256 and send. The other computers judge the block by
+    eight rules and, for every one broken, say what happened with the numbers, why the rule exists and what to do
+    next time; each rule broken is written into your rulebook (k of 8 found). Meanwhile the rest of the network mines
+    too and can leave your block behind. Every part has a ? that explains it.
   - *Mine a block* (Blockchain menu, its own group beside AI): a block card with the hash of the block before, its
     payments, a nonce and its own SHA-256 (real SHA-256, written out in src/math/sha256.ts so thousands of nonces are
     tried in one frame). Tap the nonce for one try or hold it to spin through many; it stops on the first hash with
