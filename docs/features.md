@@ -2419,7 +2419,8 @@ The front page for schools and universities is published at **[davidtbilisi.gith
     shows the month's lessons, due and paid, and the balance over all months. Each student's site says whether they
     have paid or what is still to pay. A student who hasn't signed in yet can be added by name: the tab gives their
     personal join link (#/join/<class>/<student code>), and once they register or sign in through it the record and
-    its payments are theirs. Until then the teacher can take the student out again (a typo). No money passes through
+    its payments are theirs. Until then the teacher can take the student out again (a typo), or merge
+    them into the student who joined on their own: the lessons and payments move to that record. No money passes through
     Zeno — see [Payments](api.md#payments)
   - *Site usage*: the teacher's page links to anonymous counts of the last 7, 30 or 90 days: visits per day, the
     steps from arriving to practising, and the pages, board tools, practice skills, referring sites, screens,

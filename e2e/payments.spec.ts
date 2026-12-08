@@ -67,7 +67,7 @@ test("the teacher keeps the register and the payments; each student sees whether
 
 test("a student added by name, before they sign in, can be ticked and owes", async ({ page, request }) => {
   const name = `Private ${Date.now()}`;
-  await request.post("/api/classes", { data: { name }, headers: { "X-Teacher-Password": TEACHER } });
+  const { code } = await (await request.post("/api/classes", { data: { name }, headers: { "X-Teacher-Password": TEACHER } })).json();
   await page.goto("/#/teacher");
   await page.locator(".class-item", { hasText: name }).click();
   await page.getByRole("tab", { name: w.tabs.payments }).click();
@@ -94,4 +94,14 @@ test("a student added by name, before they sign in, can be ticked and owes", asy
   await expect(card.locator(".pay-table tbody tr")).toHaveCount(2);
   await card.getByRole("button", { name: w.removeStudent.replace("{name}", "Ninoo") }).click();
   await expect(card.locator(".pay-table tbody tr")).toHaveCount(1);
+
+  // Nino joins on her own instead of through her link: her lesson and what she owes merge into that record.
+  await request.post("/api/students", { data: { class: code, number: 7 } });
+  await page.getByRole("button", { name: en.teacher.refresh }).click();
+  await expect(card.locator(".pay-table tbody tr")).toHaveCount(2);
+  await card.getByLabel(w.mergeInto.replace("{name}", "Nino")).selectOption({ label: "№ 7" });
+  await card.getByRole("button", { name: w.merge, exact: true }).click();
+  await expect(card.locator(".pay-table tbody tr")).toHaveCount(1);
+  await expect(card.locator(".pay-table tbody tr th")).toContainText("№ 7");
+  await expect(card.locator(".pay-table tbody tr td.pay-owed")).toHaveText(/15/);
 });
