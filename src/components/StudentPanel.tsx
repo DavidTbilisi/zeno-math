@@ -7,7 +7,8 @@
 // Joining takes an account (#606): the record is then the account's, the teacher sees its name, and signing in on any
 // device brings the record back. Someone not signed in gets the sign-in form here, then the class code. A student from
 // before accounts still comes back with their student code; signed in, typing that code adds the record to the account.
-// A join link (#/join/<code>) opens the panel with the class code already typed in.
+// A join link (#/join/<code>) opens the panel with the class code already typed in; a personal one
+// (#/join/<code>/<student code>, for a student the teacher added by name) makes joining take that record over.
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { account, accountState, useAccount } from "../account";
 import { ApiError, study } from "../api";
@@ -17,7 +18,7 @@ import { fill } from "../math/text";
 import type { Hold } from "../model/spacing";
 import { AccountForm } from "./AccountForm";
 
-export function StudentPanel({ student, pending, ui, skills, invite, onChange }: {
+export function StudentPanel({ student, pending, ui, skills, invite, claim, onChange }: {
   student: Student | null;
   pending: number;
   ui: PracticeWords["ui"];
@@ -25,6 +26,8 @@ export function StudentPanel({ student, pending, ui, skills, invite, onChange }:
   skills?: Record<Hold, string[]>;
   /** The class code from a join link: the panel opens with it typed in. */
   invite?: string;
+  /** The student code from a personal join link: joining adds that record to the account. */
+  claim?: string;
   /** forgot: the student's records were deleted on the server. */
   onChange: (s: Student | null, forgot?: boolean) => void;
 }) {
@@ -100,7 +103,7 @@ export function StudentPanel({ student, pending, ui, skills, invite, onChange }:
     );
   }
 
-  const join = () => agreed && run(async () => onChange(await study.join(classCode)), ui.noClass);
+  const join = () => agreed && run(async () => onChange(claim ? await account.addCode(claim) : await study.join(classCode)), ui.noClass);
   // A student code from before accounts: signed in, it joins the account; otherwise it signs the browser in as before.
   const signIn = () =>
     run(async () => {
@@ -141,8 +144,9 @@ export function StudentPanel({ student, pending, ui, skills, invite, onChange }:
             <p className="hint">{ui.needAccount}</p>
             {/* An account that is already in a class brings its record: the student is signed in to it at once. */}
             <AccountForm onDone={() => {
+              // A personal link waits for the Join button: it brings the teacher's record, not the account's own.
               const mine = accountState().student;
-              if (mine) onChange(mine);
+              if (mine && !claim) onChange(mine);
             }} />
           </div>
         )}

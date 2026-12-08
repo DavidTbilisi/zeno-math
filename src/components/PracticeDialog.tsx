@@ -127,7 +127,7 @@ function markQueuedTests(plan: ClassPlan, studentCode: string) {
 type Props = { initial?: PracticeSpec; start?: string } & (
   | { onSubmit: (spec: PracticeSpec, rendered: RenderedSvg) => void; onClose: () => void; docked?: boolean }
   // The page; noClass where there is no server to join a class on (the copy published on GitHub Pages).
-  | { onSubmit?: undefined; onClose?: undefined; docked?: undefined; noClass?: boolean; invite?: string }
+  | { onSubmit?: undefined; onClose?: undefined; docked?: undefined; noClass?: boolean; invite?: string; claim?: string }
 );
 
 export function PracticeDialog(props: Props) {
@@ -774,7 +774,8 @@ export function PracticeDialog(props: Props) {
   const held = planStatus === "ready" && planRef.current ? holds(planRef.current.spacing, planRef.current.skills) : null;
   const skillHolds = held && (Object.fromEntries(Object.entries(held).map(([h, ks]) => [h, ks.map((k) => w.skills[k as SkillId])])) as Record<Hold, string[]>);
   const invite = onSubmit ? undefined : props.invite;
-  const studentPanel = <StudentPanel student={student} pending={pending} ui={w.ui} skills={skillHolds ?? undefined} invite={invite} onChange={changeStudent} />;
+  const claim = onSubmit ? undefined : props.claim;
+  const studentPanel = <StudentPanel student={student} pending={pending} ui={w.ui} skills={skillHolds ?? undefined} invite={invite} claim={claim} onChange={changeStudent} />;
   const resetButton = progress.answered > 0 && (
     <button
       className="btn small add-fn"

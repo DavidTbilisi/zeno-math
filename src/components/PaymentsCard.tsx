@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { studentName, type ClassPayments, type ClassSummary, type Dashboard, type teacherApi } from "../api";
 import type { Dict } from "../locales/en";
 import { fill } from "../math/text";
+import { joinLink } from "./JoinLink";
 import { monthOf, money, parseMoney, paySummary, type PayLine } from "../model/payments";
 
 const CURRENCIES = ["GEL", "USD", "EUR", "GBP", "RUB", "UAH", "TRY", "AMD", "AZN", "KZT"];
@@ -38,6 +39,7 @@ export function PaymentsCard({ klass, data, api, t, lang, showCodes, onStudentAd
   const [badAmount, setBadAmount] = useState(false);
   const [newName, setNewName] = useState("");
   const [added, setAdded] = useState<{ name: string; code: string } | null>(null);
+  const [copied, setCopied] = useState("");
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -136,6 +138,21 @@ export function PaymentsCard({ klass, data, api, t, lang, showCodes, onStudentAd
     setNewName("");
     onStudentAdded();
   });
+  // A student the teacher added: the join link that makes the record theirs once they sign in or register through it.
+  const ownLink = (code: string) => `${joinLink(klass.code)}/${code}`;
+  const copyLink = async (s: { code: string; name: string | null }) => {
+    try {
+      await navigator.clipboard.writeText(ownLink(s.code));
+      setCopied(s.code);
+    } catch {
+      setAdded({ name: s.name ?? "", code: s.code }); // no clipboard (plain http, old browser): the link shows to copy by hand
+    }
+  };
+  const removeStudent = (id: string) => void run(async () => {
+    await api.removeStudent(klass.code, id);
+    setAdded(null);
+    onStudentAdded();
+  });
   const unpay = (id: number) => void run(async () => {
     await api.unpay(klass.code, id);
     setPay({ ...pay, payments: pay.payments.filter((p) => p.id !== id) });
@@ -181,7 +198,7 @@ export function PaymentsCard({ klass, data, api, t, lang, showCodes, onStudentAd
         </label>
         <button className="btn small" disabled={busy || !newName.trim()} onClick={addStudent}>{w.addStudent}</button>
       </div>
-      {added && <p className="hint" role="status">{fill(w.studentAdded, added)}</p>}
+      {added && <p className="hint" role="status">{fill(w.studentAdded, { name: added.name, link: ownLink(added.code) })}</p>}
       {!students.length ? <p className="muted">{t.teacher.noStudents}</p> : (
         <div className="heat-wrap">
           <table className="data-table pay-table">
@@ -205,7 +222,19 @@ export function PaymentsCard({ klass, data, api, t, lang, showCodes, onStudentAd
                 const row = summary.students[s.id];
                 return (
                   <tr key={s.id}>
-                    <th scope="row">{nameOf(s.id)}</th>
+                    <th scope="row">
+                      {nameOf(s.id)}
+                      {s.added && (
+                        <>
+                          <button className="pay-x" disabled={busy} title={w.studentLink} aria-label={`${w.studentLink}: ${nameOf(s.id)}`} onClick={() => void copyLink(s)}>
+                            {copied === s.code ? "✓" : "🔗"}
+                          </button>
+                          {s.answered === 0 && (
+                            <button className="pay-x" disabled={busy} title={fill(w.removeStudent, { name: nameOf(s.id) })} aria-label={fill(w.removeStudent, { name: nameOf(s.id) })} onClick={() => removeStudent(s.id)}>×</button>
+                          )}
+                        </>
+                      )}
+                    </th>
                     {lessons.map((l) => (
                       <td key={l.id} className="pay-tick">
                         <input type="checkbox" disabled={busy} checked={l.present.includes(s.id)} aria-label={`${nameOf(s.id)}, ${shortDay(l.day)}`}

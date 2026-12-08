@@ -276,3 +276,28 @@ test("stars won on one browser are there on another, and a shared tablet keeps o
   await signInOn(tablet, email);
   await expect.poll(async () => (await starsOf(tablet))?.slice(0, 3)).toEqual([2, 3, 0]);
 });
+
+test("a personal join link: registering through it takes over the record the teacher added by name", async ({ browser, request }) => {
+  const stamp = Date.now();
+  const headers = { "X-Teacher-Password": TEACHER };
+  const { code } = await (await request.post("/api/classes", { data: { name: `Personal ${stamp}` }, headers })).json();
+  const nino = await (await request.post(`/api/classes/${code}/students`, { data: { name: "Nino" }, headers })).json();
+
+  const phone = await fresh(browser, { width: 390, height: 780 });
+  await phone.goto(`/#/join/${code}/${nino.code}`);
+  const panel = phone.locator(".practice-join");
+  await panel.getByRole("button", { name: w.create }).first().click();
+  await panel.getByLabel(w.name).fill("Nino Beridze");
+  await panel.getByLabel(w.email).fill(`nino${stamp}@school.example`);
+  await panel.getByLabel(w.password, { exact: true }).fill(PASSWORD);
+  await panel.getByRole("button", { name: w.create }).last().click();
+  // Signed in, the page opens afresh: wait for it before agreeing.
+  await expect(panel.getByLabel(pw.classCode)).toHaveValue(code);
+  await panel.getByLabel(pw.consentAgree).check();
+  await panel.getByRole("button", { name: pw.join, exact: true }).click();
+  await expect(phone.locator(".practice-class strong.mono")).toHaveText(`Student ${nino.code}`);
+
+  // The teacher's record, now under the account's name; no second student in the class.
+  const dash = await (await request.get(`/api/research/dashboard?class=${code}`, { headers })).json();
+  expect(dash.students.map((s: { code: string; name: string; added: boolean }) => [s.code, s.name, s.added])).toEqual([[nino.code, "Nino Beridze", false]]);
+});

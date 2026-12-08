@@ -640,10 +640,17 @@ export async function handleResearch(
     return { id, code, class: klass.code, condition, feature: klass.feature, arm };
   };
 
-  // A student the teacher adds by name ({ name }), to keep their payments before they sign in.
+  // A student the teacher adds by name ({ name }), to keep their payments before they sign in; or takes out again.
   if (resource === "classes" && id && sub === "students" && req.method === "POST") {
     const classCode = classFor(db, staff(req, db), normalizeCode(decodeURIComponent(id)));
     const body = await readJson(req, 4096);
+    // { id: "s12", remove: true }: a student the teacher added and nobody has used yet (no account, no answers) goes.
+    if (body.remove === true) {
+      const sid = typeof body.id === "string" && /^s\d+$/.test(body.id) ? Number(body.id.slice(1)) : NaN;
+      const gone = stmt(db, `DELETE FROM students WHERE id = ? AND class_code = ? AND name IS NOT NULL AND account_id IS NULL
+        AND NOT EXISTS (SELECT 1 FROM attempts WHERE student_id = students.id)`).run(sid, classCode).changes;
+      return gone ? send(res, 204) : send(res, 404, { error: "no student the teacher added and nobody has used yet" });
+    }
     const name = typeof body.name === "string" ? body.name.trim() : "";
     if (!name || name.length > 80) throw new HttpError(400, "name must be 1 to 80 characters");
     const made = transaction(db, () => {
