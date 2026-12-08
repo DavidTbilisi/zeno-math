@@ -70,8 +70,8 @@ export function dashboard(db: DatabaseSync, classCode: string) {
     { code: string; name: string; skills: string | null; feature: Feature; createdAt: number } | undefined;
   if (!klass) return null;
   const skills: SkillId[] = klass.skills ? JSON.parse(klass.skills) : [...CURRICULUM];
-  const students = stmt(db, "SELECT s.id, s.code, s.arm, s.condition, s.list_no, COALESCE(a.name, s.name) AS name FROM students s LEFT JOIN accounts a ON a.id = s.account_id WHERE s.class_code = ? ORDER BY s.id")
-    .all(classCode) as { id: number; code: string; arm: Arm; condition: string; list_no: number | null; name: string | null }[];
+  const students = stmt(db, "SELECT s.id, s.code, s.arm, s.condition, s.list_no, COALESCE(a.name, s.name) AS name, s.account_id IS NULL AND s.name IS NOT NULL AS added FROM students s LEFT JOIN accounts a ON a.id = s.account_id WHERE s.class_code = ? ORDER BY s.id")
+    .all(classCode) as { id: number; code: string; arm: Arm; condition: string; list_no: number | null; name: string | null; added: number }[];
   const attempts = classAttempts(db, classCode);
 
   const model = currentModel(db);
@@ -104,6 +104,8 @@ export function dashboard(db: DatabaseSync, classCode: string) {
       number: s.list_no,
       /** The name on the student's account (#606), else the one the teacher gave them (for the teacher only: never exported). */
       name: s.name,
+      /** Added by the teacher by name and not yet signed in to: the teacher can send its link or take it out. */
+      added: s.added === 1,
       arm: s.arm,
       condition: s.condition,
       answered: mine.length,

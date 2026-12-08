@@ -231,6 +231,9 @@ export function teacherApi() {
     /** A student added by name, before they sign in: they take the record over by entering its code. */
     addStudent: (code: string, name: string) =>
       req<{ id: string; code: string; name: string }>("POST", `/api/classes/${encodeURIComponent(code)}/students`, { name }, false, headers),
+    /** Takes out a student the teacher added that nobody has used yet. */
+    removeStudent: (code: string, id: string) =>
+      req<void>("POST", `/api/classes/${encodeURIComponent(code)}/students`, { id, remove: true }, false, headers),
     payments: (code: string) => req<ClassPayments>("GET", `/api/classes/${encodeURIComponent(code)}/payments`, undefined, false, headers),
     /** The price of one lesson, in minor units, and its currency. */
     price: (code: string, price: number, currency: string) =>

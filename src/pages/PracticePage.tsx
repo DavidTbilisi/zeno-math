@@ -11,7 +11,7 @@ import { PracticeDialog } from "../components/PracticeDialog";
 import { useI18n } from "../i18n";
 import { pageLang } from "../langs";
 
-export function PracticePage({ start, invite, standalone }: { start?: string; invite?: string; standalone?: boolean }) {
+export function PracticePage({ start, invite, claim, standalone }: { start?: string; invite?: string; claim?: string; standalone?: boolean }) {
   const { t } = useI18n();
   // Reached in a language by its address (?lang=), the way back keeps it.
   const front = `../${pageLang() ? `?lang=${pageLang()}` : ""}`;
@@ -30,7 +30,7 @@ export function PracticePage({ start, invite, standalone }: { start?: string; in
             { pic: <BarIcon name="edit" />, text: t.help.practice.answer },
             { pic: <BarIcon name="games" />, text: t.help.practice.back },
           ]} />
-          <PracticeDialog start={start} invite={invite} noClass={standalone} />
+          <PracticeDialog start={start} invite={invite} claim={claim} noClass={standalone} />
         </main>
       </div>
     </div>

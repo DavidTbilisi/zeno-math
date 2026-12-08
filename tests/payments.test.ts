@@ -164,3 +164,20 @@ test("a student the teacher adds by name owes for lessons before they sign in, a
   assert.deepEqual((await call("GET", `/api/students/${nino.body.code}`, undefined, false)).body.pay,
     { attended: 3, due: 4500, paid: 0, owed: 4500, currency: "GEL", lastPaid: null });
 });
+
+test("only a student the teacher added and nobody has used can be taken out again", async () => {
+  const klass = (await call("POST", "/api/classes", { name: "Typos" })).body.code as string;
+  const enc = encodeURIComponent(klass);
+  const typo = (await call("POST", `/api/classes/${enc}/students`, { name: "Ninoo" })).body;
+  const joined = (await call("POST", "/api/students", { class: klass }, false)).body.code as string;
+  const dash = async () => (await call("GET", `/api/research/dashboard?class=${klass}`)).body.students as { id: string; code: string; added: boolean }[];
+  const before = await dash();
+  assert.deepEqual(before.map((s) => s.added), [true, false]);
+  const joinedId = before.find((s) => s.code === joined)!.id;
+
+  assert.equal((await call("POST", `/api/classes/${enc}/students`, { id: typo.id, remove: true }, false)).status, 403);
+  assert.equal((await call("POST", `/api/classes/${enc}/students`, { id: joinedId, remove: true })).status, 404);
+  assert.equal((await call("POST", `/api/classes/${enc}/students`, { id: typo.id, remove: true })).status, 204);
+  assert.equal((await call("POST", `/api/classes/${enc}/students`, { id: typo.id, remove: true })).status, 404);
+  assert.deepEqual((await dash()).map((s) => s.code), [joined]);
+});

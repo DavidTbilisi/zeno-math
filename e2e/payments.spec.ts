@@ -87,4 +87,11 @@ test("a student added by name, before they sign in, can be ticked and owes", asy
   await expect(row.locator("th")).toContainText("Nino");
   await row.locator("td.pay-tick input").check();
   await expect(row.locator("td.pay-owed")).toHaveText(/15/);
+
+  // A typo is taken out again with its ×.
+  await card.getByLabel(w.addStudentName).fill("Ninoo");
+  await card.getByRole("button", { name: w.addStudent }).click();
+  await expect(card.locator(".pay-table tbody tr")).toHaveCount(2);
+  await card.getByRole("button", { name: w.removeStudent.replace("{name}", "Ninoo") }).click();
+  await expect(card.locator(".pay-table tbody tr")).toHaveCount(1);
 });
