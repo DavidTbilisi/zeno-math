@@ -216,9 +216,9 @@ export function teacherApi() {
     setPhase: (code: string, phase: Phase, minutes?: number) =>
       req<{ phase: Phase; sessionEnds: number | null }>("POST", `/api/classes/${encodeURIComponent(code)}/phase`, { phase, minutes }, false, headers),
     dashboard: (code: string) => req<Dashboard>("GET", `/api/research/dashboard?class=${encodeURIComponent(code)}`, undefined, false, headers),
-    /** Homework for every student in the class, each from their own records (409 until the delayed post-test). */
-    homework: (code: string, length: number) =>
-      req<{ students: number; length: number; createdAt: number }>("POST", `/api/classes/${encodeURIComponent(code)}/homework`, { length }, false, headers),
+    /** Homework for every student in the class, each from their own records, on one skill or all the class's (409 until the delayed post-test). */
+    homework: (code: string, length: number, skill: SkillId | null = null) =>
+      req<{ students: number; length: number; createdAt: number; skill: SkillId | null }>("POST", `/api/classes/${encodeURIComponent(code)}/homework`, { length, skill }, false, headers),
     /** Deletes a class nobody has joined (409 once someone has: close it instead). */
     remove: (code: string) => req<void>("DELETE", `/api/classes/${encodeURIComponent(code)}`, undefined, false, headers),
     /** Picks the class's roadmap goal (#461), or null for none. */

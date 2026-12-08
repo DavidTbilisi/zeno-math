@@ -12813,6 +12813,8 @@ export const en = {
     homeworkLocked: "Homework opens once the class has taken its delayed post-test. Before then it would be extra practice during the study and change what the two groups are compared on.",
     homeworkHint: "Each student gets their own: if they are on the stuck list, two easier questions on that skill first; then reviews that are due, then questions they get right about three times in four, aimed at their weakest idea, then one harder question. They find it at the start of class practice, even when the class is closed. Making it again replaces what they have.",
     homeworkLength: "Questions each",
+    homeworkTopic: "Topic",
+    homeworkAllTopics: "All the class's topics",
     homeworkMake: "Make homework for every student",
     homeworkRemake: "Make new homework (replaces the last)",
     homeworkFailed: "Couldn't make the homework. Try again.",

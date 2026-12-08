@@ -1133,9 +1133,18 @@ test("homework (issue #297): refused until the delayed post-test, each student's
   assert.deepEqual([mine.items.length, mine.done, mine.items.at(-1).why], [6, [], "stretch"]);
   assert.ok(mine.items.every((i: { skill: string }) => skills.includes(i.skill)));
   assert.notEqual(mine.id, theirs.id);
+  // On one topic: every question on it; a skill the class doesn't have is refused. Then back to all the class's skills.
+  assert.equal((await call("POST", `/api/classes/${code}/homework`, { length: 6, skill: "percent" }, TEACHER)).status, 400);
+  const topical = await call("POST", `/api/classes/${code}/homework`, { length: 20, skill: "linear" }, TEACHER);
+  assert.deepEqual([topical.status, topical.body.skill], [201, "linear"]);
+  const onTopic = (await plan(a)).homework.items as { skill: string }[];
+  assert.deepEqual([onTopic.length, onTopic.every((i) => i.skill === "linear")], [20, true]);
+  assert.equal((await make(6)).status, 201);
+  const again = (await plan(a)).homework;
+  assert.equal(again.items.length, 6);
 
   // An answer to a homework question is stored (the class is closed, but homework isn't class practice) and done.
-  const [q0, q1] = mine.items;
+  const [q0, q1] = again.items;
   const answer = (student: string, q: { skill: string; level: number; seed: number }, answers: { verdict: string; ms: number }[]) =>
     call("POST", "/api/attempts", attempt(student, { policy: "homework", skill: q.skill, level: q.level, seed: q.seed, answers }));
   assert.equal((await answer(a, q0, [{ verdict: "correct", ms: 9000 }])).status, 201);
