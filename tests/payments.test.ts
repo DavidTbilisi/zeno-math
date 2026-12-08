@@ -181,3 +181,25 @@ test("only a student the teacher added and nobody has used can be taken out agai
   assert.equal((await call("POST", `/api/classes/${enc}/students`, { id: typo.id, remove: true })).status, 404);
   assert.deepEqual((await dash()).map((s) => s.code), [joined]);
 });
+
+test("a student the teacher added merges into the one who joined: lessons and payments move, nothing counts twice", async () => {
+  const klass = (await call("POST", "/api/classes", { name: "Merge" })).body.code as string;
+  const enc = encodeURIComponent(klass);
+  const added = (await call("POST", `/api/classes/${enc}/students`, { name: "Nia" })).body;
+  const joined = (await call("POST", "/api/students", { class: klass }, false)).body.code as string;
+  const ids = (await call("GET", `/api/research/dashboard?class=${klass}`)).body.students as { id: string; code: string }[];
+  const real = ids.find((s) => s.code === joined)!.id;
+  await call("POST", `/api/classes/${enc}/price`, { price: 1500 });
+  // Both ticked on the first lesson by mistake; only the added one on the second.
+  await call("POST", `/api/classes/${enc}/register`, { day: "2026-11-03", present: [added.id, real] });
+  await call("POST", `/api/classes/${enc}/register`, { day: "2026-11-10", present: [added.id] });
+  await call("POST", `/api/classes/${enc}/payments`, { student: added.id, amount: 1500, day: "2026-11-10" });
+
+  assert.equal((await call("POST", `/api/classes/${enc}/students`, { id: added.id, into: added.id })).status, 404);
+  assert.equal((await call("POST", `/api/classes/${enc}/students`, { id: real, into: added.id })).status, 404);
+  assert.equal((await call("POST", `/api/classes/${enc}/students`, { id: added.id, into: "s99999" })).status, 404);
+  assert.equal((await call("POST", `/api/classes/${enc}/students`, { id: added.id, into: real })).status, 204);
+  assert.deepEqual((await call("GET", `/api/students/${joined}`, undefined, false)).body.pay,
+    { attended: 2, due: 3000, paid: 1500, owed: 1500, currency: "GEL", lastPaid: "2026-11-10" });
+  assert.equal((await call("GET", `/api/research/dashboard?class=${klass}`)).body.students.length, 1);
+});

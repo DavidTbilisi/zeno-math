@@ -234,6 +234,9 @@ export function teacherApi() {
     /** Takes out a student the teacher added that nobody has used yet. */
     removeStudent: (code: string, id: string) =>
       req<void>("POST", `/api/classes/${encodeURIComponent(code)}/students`, { id, remove: true }, false, headers),
+    /** Moves the lessons and payments of a student the teacher added to another student, and takes the added one out. */
+    mergeStudent: (code: string, id: string, into: string) =>
+      req<void>("POST", `/api/classes/${encodeURIComponent(code)}/students`, { id, into }, false, headers),
     payments: (code: string) => req<ClassPayments>("GET", `/api/classes/${encodeURIComponent(code)}/payments`, undefined, false, headers),
     /** The price of one lesson, in minor units, and its currency. */
     price: (code: string, price: number, currency: string) =>

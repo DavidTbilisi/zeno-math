@@ -40,6 +40,8 @@ export function PaymentsCard({ klass, data, api, t, lang, showCodes, onStudentAd
   const [newName, setNewName] = useState("");
   const [added, setAdded] = useState<{ name: string; code: string } | null>(null);
   const [copied, setCopied] = useState("");
+  // A student the teacher added → the student it is the same person as, chosen before pressing Merge.
+  const [mergeInto, setMergeInto] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -153,6 +155,13 @@ export function PaymentsCard({ klass, data, api, t, lang, showCodes, onStudentAd
     setAdded(null);
     onStudentAdded();
   });
+  const mergeStudent = (id: string) => void run(async () => {
+    await api.mergeStudent(klass.code, id, mergeInto[id]);
+    setAdded(null);
+    onStudentAdded();
+    // The lessons and payments now count for the other student: load them again.
+    setPay(await api.payments(klass.code));
+  });
   const unpay = (id: number) => void run(async () => {
     await api.unpay(klass.code, id);
     setPay({ ...pay, payments: pay.payments.filter((p) => p.id !== id) });
@@ -231,6 +240,16 @@ export function PaymentsCard({ klass, data, api, t, lang, showCodes, onStudentAd
                           </button>
                           {s.answered === 0 && (
                             <button className="pay-x" disabled={busy} title={fill(w.removeStudent, { name: nameOf(s.id) })} aria-label={fill(w.removeStudent, { name: nameOf(s.id) })} onClick={() => removeStudent(s.id)}>×</button>
+                          )}
+                          {s.answered === 0 && students.length > 1 && (
+                            <span className="pay-merge">
+                              <select value={mergeInto[s.id] ?? ""} disabled={busy} aria-label={fill(w.mergeInto, { name: nameOf(s.id) })} title={w.mergeHint}
+                                onChange={(e) => setMergeInto({ ...mergeInto, [s.id]: e.target.value })}>
+                                <option value="">{w.sameAs}</option>
+                                {students.filter((o) => o.id !== s.id).map((o) => <option key={o.id} value={o.id}>{nameOf(o.id)}</option>)}
+                              </select>
+                              {mergeInto[s.id] && <button className="btn small" disabled={busy} onClick={() => mergeStudent(s.id)}>{w.merge}</button>}
+                            </span>
                           )}
                         </>
                       )}

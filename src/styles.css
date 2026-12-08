@@ -2138,6 +2138,8 @@ span.board-home:hover { background: none; }
 .pay-table td.pay-ahead { color: var(--good, #2a7a3b); }
 .pay-x { border: 0; background: none; color: var(--muted); cursor: pointer; padding: 0 0 0 4px; font: inherit; }
 .pay-x:hover { color: var(--danger); }
+.pay-merge { display: inline-flex; gap: 4px; margin-left: 6px; font-weight: normal; }
+.pay-merge select { font-size: 0.85em; max-width: 9em; }
 .pay-totals { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 12px 0; }
 .pay-totals dt { font-weight: 700; }
 .pay-totals dd { margin: 0; }

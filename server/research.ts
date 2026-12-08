@@ -645,11 +645,25 @@ export async function handleResearch(
     const classCode = classFor(db, staff(req, db), normalizeCode(decodeURIComponent(id)));
     const body = await readJson(req, 4096);
     // { id: "s12", remove: true }: a student the teacher added and nobody has used yet (no account, no answers) goes.
-    if (body.remove === true) {
-      const sid = typeof body.id === "string" && /^s\d+$/.test(body.id) ? Number(body.id.slice(1)) : NaN;
-      const gone = stmt(db, `DELETE FROM students WHERE id = ? AND class_code = ? AND name IS NOT NULL AND account_id IS NULL
-        AND NOT EXISTS (SELECT 1 FROM attempts WHERE student_id = students.id)`).run(sid, classCode).changes;
-      return gone ? send(res, 204) : send(res, 404, { error: "no student the teacher added and nobody has used yet" });
+    // { id: "s12", into: "s14" }: the same, but its lessons and payments move to s14 first (the student joined on
+    // their own instead of through their link).
+    const sid = (v: unknown) => (typeof v === "string" && /^s\d+$/.test(v) ? Number(v.slice(1)) : NaN);
+    if (body.remove === true || body.into !== undefined) {
+      const from = sid(body.id);
+      const into = sid(body.into);
+      const done = transaction(db, () => {
+        const unused = stmt(db, `SELECT 1 FROM students WHERE id = ? AND class_code = ? AND name IS NOT NULL AND account_id IS NULL
+          AND NOT EXISTS (SELECT 1 FROM attempts WHERE student_id = students.id)`).get(from, classCode);
+        if (!unused) return false;
+        if (body.into !== undefined) {
+          if (into === from || !stmt(db, "SELECT 1 FROM students WHERE id = ? AND class_code = ?").get(into, classCode)) return false;
+          stmt(db, "INSERT OR IGNORE INTO register_present (lesson_id, student_id) SELECT lesson_id, ? FROM register_present WHERE student_id = ?").run(into, from);
+          stmt(db, "UPDATE payments SET student_id = ? WHERE student_id = ?").run(into, from);
+        }
+        stmt(db, "DELETE FROM students WHERE id = ?").run(from);
+        return true;
+      });
+      return done ? send(res, 204) : send(res, 404, { error: "no student the teacher added and nobody has used yet, or no such student to merge into" });
     }
     const name = typeof body.name === "string" ? body.name.trim() : "";
     if (!name || name.length > 80) throw new HttpError(400, "name must be 1 to 80 characters");
