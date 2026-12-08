@@ -23,6 +23,7 @@ export function HomeworkCard({ klass, data, api, t, lang, showCodes, onChanged }
 }) {
   const w = t.teacher;
   const [length, setLength] = useState(HOMEWORK_LENGTH);
+  const [topic, setTopic] = useState<SkillId | "">("");
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
   const { open, study, rows } = data.homework;
@@ -36,7 +37,7 @@ export function HomeworkCard({ klass, data, api, t, lang, showCodes, onChanged }
     setBusy(true);
     setFailed(null);
     try {
-      await api.homework(klass.code, length);
+      await api.homework(klass.code, length, topic || null);
       onChanged();
     } catch (e) {
       setFailed(e instanceof ApiError && e.status === 409 ? w.homeworkLocked : w.homeworkFailed);
@@ -89,6 +90,13 @@ export function HomeworkCard({ klass, data, api, t, lang, showCodes, onChanged }
               <span>{w.homeworkLength}</span>
               <input type="number" min={MIN_HOMEWORK} max={MAX_HOMEWORK} value={length} style={{ width: 70 }}
                 onChange={(e) => setLength(Math.min(MAX_HOMEWORK, Math.max(MIN_HOMEWORK, Math.round(Number(e.target.value) || HOMEWORK_LENGTH))))} />
+            </label>
+            <label className="field-row">
+              <span>{w.homeworkTopic}</span>
+              <select value={topic} onChange={(e) => setTopic(e.target.value as SkillId | "")}>
+                <option value="">{w.homeworkAllTopics}</option>
+                {klass.skills.map((k) => <option key={k} value={k}>{skillName(k)}</option>)}
+              </select>
             </label>
             <button className="btn primary small" disabled={busy || !data.students.length} onClick={() => void make()}>
               {rows.length ? w.homeworkRemake : w.homeworkMake}

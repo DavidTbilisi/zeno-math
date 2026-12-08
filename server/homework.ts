@@ -117,8 +117,9 @@ export function repairOf(rows: readonly StuckRow[], skills: readonly SkillId[], 
 }
 
 /**
- * POST /api/classes/:code/homework (teacher): { length? } — new homework for every student in the class, each made
- * from their own records, replacing what they had. Refused (409) while homeworkOpen says no.
+ * POST /api/classes/:code/homework (teacher): { length?, skill? } — new homework for every student in the class, each
+ * made from their own records, replacing what they had. With a skill (one of the class's), every question is on that
+ * topic, still at each student's own level. Refused (409) while homeworkOpen says no.
  */
 export async function makeHomework(req: IncomingMessage, res: ServerResponse, db: DatabaseSync, classCode: string) {
   const body = await readJson(req, 4096);
@@ -126,7 +127,9 @@ export async function makeHomework(req: IncomingMessage, res: ServerResponse, db
   const klass = stmt(db, "SELECT skills FROM classes WHERE code = ?").get(classCode) as { skills: string | null } | undefined;
   if (!klass) return send(res, 404, { error: "no such class" });
   if (!homeworkOpen(db, classCode)) throw new HttpError(409, "homework opens once the class has taken its delayed post-test (or is out of the study), never during a test");
-  const skills: SkillId[] = klass.skills ? JSON.parse(klass.skills) : [...CURRICULUM];
+  const classSkills: SkillId[] = klass.skills ? JSON.parse(klass.skills) : [...CURRICULUM];
+  if (body.skill !== undefined && body.skill !== null && !classSkills.includes(body.skill as SkillId)) throw new HttpError(400, "skill must be one of the class's skills");
+  const skills: SkillId[] = body.skill ? [body.skill as SkillId] : classSkills;
   const students = stmt(db, "SELECT id FROM students WHERE class_code = ? ORDER BY id").all(classCode) as { id: number }[];
   const model = currentModel(db);
   const unlockFloor = newcomerChance(model);
@@ -144,7 +147,7 @@ export async function makeHomework(req: IncomingMessage, res: ServerResponse, db
     const insert = stmt(db, "INSERT INTO homework (student_id, items, created_at) VALUES (?, ?, ?)");
     for (const m of made) insert.run(m.id, JSON.stringify(m.items), now);
   });
-  return send(res, 201, { students: made.length, length, createdAt: now });
+  return send(res, 201, { students: made.length, length, createdAt: now, skill: body.skill ?? null });
 }
 
 /** A homework question as the teacher sees it: the question, why it was chosen, and how the student did (null: not yet). */
