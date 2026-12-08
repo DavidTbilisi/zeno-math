@@ -16,6 +16,7 @@ import { PlateauList } from "../components/PlateauList";
 import { PredictionList } from "../components/PredictionList";
 import { HomeworkCard } from "../components/HomeworkCard";
 import { GamesCard } from "../components/GamesCard";
+import { PaperWorkCard } from "../components/PaperWorkCard";
 import { PaymentsCard } from "../components/PaymentsCard";
 import { JoinLink } from "../components/JoinLink";
 import { SiteBar } from "../components/SiteBar";
@@ -601,6 +602,7 @@ export function TeacherPage() {
                       <GamesCard key={current.code} klass={current} data={data} api={api} t={t} showCodes={showCodes} onChanged={() => {
                         if (selected) void load(selected);
                       }} />
+                      {!!data.students.length && <PaperWorkCard key={current.code} klass={current} data={data} api={api} t={t} onSaved={() => void load(current.code)} />}
                     </>
                   )}
                   {tab === "payments" && data && data.class.code === selected && (
