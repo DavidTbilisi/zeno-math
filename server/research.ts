@@ -5,7 +5,7 @@
 // says nothing of who they are and can't be used to sign in.
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { DatabaseSync } from "node:sqlite";
-import { randomInt } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 import { ALL_SKILLS, AREAS, FIRST_SKILLS, SKILLS, areaOf, type Area, type SkillId } from "../src/math/practiceSkills.ts";
 import { CURRICULUM, GRADES, inCurriculumOrder, skillsOfGrade, YEARS, type Grade } from "../src/model/curriculum.ts";
 import { ClassModel } from "../src/model/classModel.ts";
@@ -235,7 +235,9 @@ function replay(db: DatabaseSync): Replay {
       learnEma(cache.ema.get(r.student_id) ?? cache.ema.set(r.student_id, {}).get(r.student_id)!, r.skill, correct);
     }
     // On a skill made of ideas, the question is rebuilt and the student's ideas move as the browser's did (learner.ts).
-    if (hasIdeas(r.skill)) {
+    // Work on paper has no question to rebuild: it moves the skill, not its ideas, and nothing fades.
+    const paper = r.policy === "paper";
+    if (hasIdeas(r.skill) && !paper) {
       const ideas = cache.ideas.get(r.student_id) ?? cache.ideas.set(r.student_id, {}).get(r.student_id)!;
       trackIdeas(ideas, q, r.outcome, answers, json<string[]>(r.hard), steps, r.faded ?? undefined, json<BreakAnswer>(r.breaks));
     }
@@ -246,7 +248,7 @@ function replay(db: DatabaseSync): Replay {
       learnClassSpacing(spacing, cache.model, `s${r.student_id}`, ema, cache.ideas.get(r.student_id) ?? {}, r.skill, correct, r.shown_at);
     }
     // And the fading of worked examples, on the skills worked in steps.
-    trackFading(cache.fading.get(r.student_id) ?? cache.fading.set(r.student_id, {}).get(r.student_id)!, q, r.outcome, answers, steps, r.faded ?? undefined);
+    if (!paper) trackFading(cache.fading.get(r.student_id) ?? cache.fading.set(r.student_id, {}).get(r.student_id)!, q, r.outcome, answers, steps, r.faded ?? undefined);
     // And, for the arm with it, the step-down, with the ideas as they stand after this answer.
     if (hasFeature(r, "stepdown")) {
       const stepDown = cache.stepDown.get(r.student_id) ?? cache.stepDown.set(r.student_id, noStepDown()).get(r.student_id)!;
@@ -561,6 +563,32 @@ export async function handleResearch(
   // A test written on paper, typed in by the teacher.
   if (resource === "classes" && id && sub === "paper" && req.method === "POST") {
     return recordPaperTest(req, res, db, classFor(db, staff(req, db), normalizeCode(decodeURIComponent(id))), findStudent);
+  }
+
+  // Work done on paper (a homework sheet, a test from the book), marked by the teacher: { student: code, skill, level,
+  // marks: [true, false, …] } in the order on the sheet. Each mark is stored as an answer of its own so the learner
+  // model counts it as it counts one typed online; policy "paper" tells them apart in the exports.
+  if (resource === "classes" && id && sub === "paperwork" && req.method === "POST") {
+    const code = classFor(db, staff(req, db), normalizeCode(decodeURIComponent(id)));
+    const body = (await readJson(req, 4096)) as Record<string, unknown>;
+    const student = findStudent(body.student);
+    if (!student || student.class !== code) return send(res, 404, { error: "no such student in this class" });
+    if (!oneOf(ALL_SKILLS, body.skill)) throw new HttpError(400, "invalid skill");
+    if (!isInt(body.level, 1, 3)) throw new HttpError(400, "invalid level");
+    const marks = body.marks;
+    if (!Array.isArray(marks) || !marks.length || marks.length > 50 || marks.some((m) => typeof m !== "boolean")) throw new HttpError(400, "invalid marks");
+    const now = Date.now();
+    const batch = randomUUID();
+    const insert = stmt(db, `
+      INSERT INTO attempts (client_id, student_id, skill, level, seed, review, outcome, policy, predicted, first_correct, wrongs, retries,
+        solution_viewed, ms_first, ms_total, answers, shown_at, remarked, late, created_at)
+      VALUES (?, ?, ?, ?, 0, 0, ?, 'paper', NULL, ?, ?, 0, 0, 0, 0, ?, ?, 0, 0, ?)
+    `);
+    transaction(db, () => marks.forEach((right, i) => insert.run(
+      `paper-${batch}-${i}`, student.id, body.skill as SkillId, body.level as number, right ? "solved" : "skipped", Number(right), Number(!right),
+      JSON.stringify([{ input: "", verdict: right ? "correct" : "wrong", ms: 0 }]), now, now,
+    )));
+    return send(res, 201, { stored: marks.length });
   }
 
   // The teacher has seen a stuck student ({ student: "s3", skill, through: attempt id }).

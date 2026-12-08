@@ -135,7 +135,7 @@ export function dashboard(db: DatabaseSync, classCode: string) {
   const itt = (people: typeof rows, phase: TestPhase) => people.map((r) => r[phase]?.score ?? 0);
   const group = (arm: Arm) => {
     // Homework comes only after the study (homework.ts), so the arms are compared without it.
-    const mine = attempts.filter((a) => a.arm === arm && a.policy !== "homework");
+    const mine = attempts.filter((a) => a.arm === arm && a.policy !== "homework" && a.policy !== "paper");
     const chosen = mine.filter((a) => a.policy === a.condition);
     const people = rows.filter((r) => r.arm === arm);
     return {

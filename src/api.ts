@@ -257,6 +257,9 @@ export function teacherApi() {
     /** A test written on paper, typed in: one answer per question in the printout's order, "" for one left blank. */
     paper: (code: string, student: string, phase: TestPhase, form: Form, answers: string[]) =>
       req<PaperResult>("POST", `/api/classes/${encodeURIComponent(code)}/paper`, { student, phase, form, answers }, false, headers),
+    /** Work done on paper, marked by the teacher: one right (true) or wrong (false) per exercise, in the sheet's order. */
+    paperWork: (code: string, student: string, skill: SkillId, level: 1 | 2 | 3, marks: boolean[]) =>
+      req<{ stored: number }>("POST", `/api/classes/${encodeURIComponent(code)}/paperwork`, { student, skill, level, marks }, false, headers),
     /** The class's students' boards, to open read only. */
     boards: (code: string) => req<ClassBoard[]>("GET", `/api/boards?class=${encodeURIComponent(code)}`, undefined, false, headers),
     /** The teacher has seen a stuck student: off the stuck list until ten more questions after attempt `through`. */
