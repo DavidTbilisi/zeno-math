@@ -64,3 +64,27 @@ test("the teacher keeps the register and the payments; each student sees whether
   await b.goto("/#/");
   await expect(b.locator(".site-pay .pay-state.owed")).toContainText("20");
 });
+
+test("a student added by name, before they sign in, can be ticked and owes", async ({ page, request }) => {
+  const name = `Private ${Date.now()}`;
+  await request.post("/api/classes", { data: { name }, headers: { "X-Teacher-Password": TEACHER } });
+  await page.goto("/#/teacher");
+  await page.locator(".class-item", { hasText: name }).click();
+  await page.getByRole("tab", { name: w.tabs.payments }).click();
+  const card = page.locator(".pay-card");
+  await card.getByLabel(w.payPrice).fill("15");
+  await card.getByRole("button", { name: w.paySavePrice }).click();
+  await expect(card.getByText(w.payPriceNote)).toBeVisible();
+
+  await card.getByLabel(w.addStudentName).fill("Nino");
+  await card.getByRole("button", { name: w.addStudent }).click();
+  await expect(card.getByRole("status")).toContainText("Nino");
+  await card.getByLabel(w.lessonDay).first().fill("2026-11-04");
+  await card.getByRole("button", { name: w.addLesson }).click();
+  await card.getByLabel(w.payMonth).fill("2026-11");
+  const row = card.locator(".pay-table tbody tr");
+  await expect(row).toHaveCount(1);
+  await expect(row.locator("th")).toContainText("Nino");
+  await row.locator("td.pay-tick input").check();
+  await expect(row.locator("td.pay-owed")).toHaveText(/15/);
+});

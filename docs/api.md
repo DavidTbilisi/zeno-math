@@ -79,6 +79,7 @@ method and path on these resources must answer 404 or 405, so a route added with
 | GET | `/api/classes/:code/payments` | teacher | the class's lesson price, register and payments; see *Payments* |
 | POST | `/api/classes/:code/payments` | teacher | a payment: `{ student, amount, day, note? }`, 201; `{ id, remove: true }` takes one out, 204; see *Payments* |
 | POST | `/api/classes/:code/price` | teacher | the price of one lesson: `{ price, currency? }`, in minor units; see *Payments* |
+| POST | `/api/classes/:code/students` | teacher | a student added by name before they sign in: `{ name }` → 201 `{ id, code, name }`; entering the code on their site makes the record theirs |
 | POST | `/api/classes/:code/register` | teacher | a lesson in the register: `{ id?, day, present }`; `{ id, remove: true }` takes it out, 204; see *Payments* |
 | POST | `/api/classes/:code/seen` | teacher | take a stuck student off the list: `{ student, skill, through }`, 204; see *Dashboard* |
 | POST | `/api/students` | anyone | join a class: `{ class, number?, again? }` gives 201 `{ code, class, condition, feature, arm }`, randomised in blocks of four; signed in to an account the record is the account's, and joining a class it is already in gives that record again (200); `number` is the student's number in the class list (1–99, shown only on the teacher page, never exported), and 409 when someone in the class already gave it, unless `again: true` |

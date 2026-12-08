@@ -149,6 +149,8 @@ export function initResearch(db: DatabaseSync) {
   // The student's number in the class list, if they gave one: the teacher finds a lost student code by it. It stays on
   // the teacher's page and is never exported, so the research data still knows students only by their own number.
   add("students", "list_no", "INTEGER");
+  // The name the teacher gave a student they added (payments before the student signs in); an account's name wins.
+  add("students", "name", "TEXT");
   // 0: the class isn't in the study (issue #299), e.g. a pilot: homework at any time, and the all-classes exports
   // leave it out. Every class is in the study unless the teacher takes it out.
   add("classes", "study", "INTEGER NOT NULL DEFAULT 1");
@@ -622,6 +624,36 @@ export async function handleResearch(
     return send(res, 405, { error: "method not allowed" });
   }
 
+  // A new record in the class: the next arm of its block, a fresh code. name: the teacher's, for a student added before
+  // they signed in (payments); the student takes the record over by entering its code.
+  const newStudent = (klass: { code: string; block: string; feature: Feature }, listNo: number | null, accountId: number | null, name: string | null) => {
+    let block = JSON.parse(klass.block) as Arm[];
+    if (!block.length) block = shuffled(BLOCK);
+    const arm = block.shift()!;
+    const condition = conditionOf(klass.feature, arm);
+    let code = randomCode(STUDENT_LEN);
+    while (findStudent(code)) code = randomCode(STUDENT_LEN);
+    code = normalizeCode(code);
+    stmt(db, "UPDATE classes SET block = ? WHERE code = ?").run(JSON.stringify(block), klass.code);
+    const id = Number(stmt(db, "INSERT INTO students (code, class_code, condition, arm, test_order, list_no, account_id, name, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
+      .run(code, klass.code, condition, arm, nextTestOrder(db, klass.code, arm), listNo, accountId, name, Date.now()).lastInsertRowid);
+    return { id, code, class: klass.code, condition, feature: klass.feature, arm };
+  };
+
+  // A student the teacher adds by name ({ name }), to keep their payments before they sign in.
+  if (resource === "classes" && id && sub === "students" && req.method === "POST") {
+    const classCode = classFor(db, staff(req, db), normalizeCode(decodeURIComponent(id)));
+    const body = await readJson(req, 4096);
+    const name = typeof body.name === "string" ? body.name.trim() : "";
+    if (!name || name.length > 80) throw new HttpError(400, "name must be 1 to 80 characters");
+    const made = transaction(db, () => {
+      const klass = stmt(db, "SELECT code, block, feature FROM classes WHERE code = ?").get(classCode) as { code: string; block: string; feature: Feature } | undefined;
+      return klass ? newStudent(klass, null, null, name) : null;
+    });
+    if (!made) return send(res, 404, { error: "no such class" });
+    return send(res, 201, { id: `s${made.id}`, code: made.code, name });
+  }
+
   if (resource === "students") {
     if (!id && req.method === "POST") {
       const body = await readJson(req, MAX_ATTEMPT_BODY);
@@ -644,17 +676,8 @@ export async function handleResearch(
         // split their record (and could land in the other arm). Joined again only when they say it isn't them.
         if (listNo !== null && body.again !== true && stmt(db, "SELECT 1 FROM students WHERE class_code = ? AND list_no = ?").get(klass.code, listNo))
           return "taken" as const;
-        let block = JSON.parse(klass.block) as Arm[];
-        if (!block.length) block = shuffled(BLOCK);
-        const arm = block.shift()!;
-        const condition = conditionOf(klass.feature, arm);
-        let code = randomCode(STUDENT_LEN);
-        while (findStudent(code)) code = randomCode(STUDENT_LEN);
-        code = normalizeCode(code);
-        stmt(db, "UPDATE classes SET block = ? WHERE code = ?").run(JSON.stringify(block), klass.code);
-        stmt(db, "INSERT INTO students (code, class_code, condition, arm, test_order, list_no, account_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
-          .run(code, klass.code, condition, arm, nextTestOrder(db, klass.code, arm), listNo, account?.id ?? null, Date.now());
-        return { code, class: klass.code, condition, feature: klass.feature, arm };
+        const { id: _id, ...student } = newStudent(klass, listNo, account?.id ?? null, null);
+        return student;
       });
       if (joined === "taken") return send(res, 409, { error: "a student in this class already gave that number" });
       if (!joined) return send(res, 404, { error: "no such class" });

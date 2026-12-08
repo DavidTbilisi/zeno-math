@@ -15,13 +15,15 @@ const today = () => {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 };
 
-export function PaymentsCard({ klass, data, api, t, lang, showCodes }: {
+export function PaymentsCard({ klass, data, api, t, lang, showCodes, onStudentAdded }: {
   klass: ClassSummary;
   data: Dashboard;
   api: ReturnType<typeof teacherApi>;
   t: Dict;
   lang: string;
   showCodes: boolean;
+  /** A student was added by name: the dashboard loads again to list them. */
+  onStudentAdded: () => void;
 }) {
   const w = t.site.teach;
   const [pay, setPay] = useState<ClassPayments | null>(null);
@@ -34,6 +36,8 @@ export function PaymentsCard({ klass, data, api, t, lang, showCodes }: {
   const [payDay, setPayDay] = useState(today);
   const [note, setNote] = useState("");
   const [badAmount, setBadAmount] = useState(false);
+  const [newName, setNewName] = useState("");
+  const [added, setAdded] = useState<{ name: string; code: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -126,6 +130,12 @@ export function PaymentsCard({ klass, data, api, t, lang, showCodes }: {
       setMonth(monthOf(payDay));
     });
   };
+  const addStudent = () => void run(async () => {
+    const s = await api.addStudent(klass.code, newName.trim());
+    setAdded(s);
+    setNewName("");
+    onStudentAdded();
+  });
   const unpay = (id: number) => void run(async () => {
     await api.unpay(klass.code, id);
     setPay({ ...pay, payments: pay.payments.filter((p) => p.id !== id) });
@@ -164,6 +174,14 @@ export function PaymentsCard({ klass, data, api, t, lang, showCodes }: {
         <button className="btn small primary" disabled={busy || pay.price === null} onClick={addLesson}>{w.addLesson}</button>
       </div>
       <p className="hint">{lessons.length ? w.registerHint : w.noLessons}</p>
+      <div className="field-row wrap">
+        <label className="field-row">
+          <span>{w.addStudentName}</span>
+          <input value={newName} maxLength={80} onChange={(e) => setNewName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && newName.trim() && addStudent()} />
+        </label>
+        <button className="btn small" disabled={busy || !newName.trim()} onClick={addStudent}>{w.addStudent}</button>
+      </div>
+      {added && <p className="hint" role="status">{fill(w.studentAdded, added)}</p>}
       {!students.length ? <p className="muted">{t.teacher.noStudents}</p> : (
         <div className="heat-wrap">
           <table className="data-table pay-table">
