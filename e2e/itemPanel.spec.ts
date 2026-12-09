@@ -161,7 +161,7 @@ test("one click on a piece reaches its button; its right-click panel holds only 
   await expect(panel.getByRole("heading", { name: "Number patterns as dots" })).toBeVisible();
   await expect(page.locator(".context-menu")).toHaveCount(0);
   await expect(panel.getByRole("combobox")).toHaveCount(0);
-  await expect(panel.getByRole("button")).toHaveText(["×", /Reset/, /Copy as a picture/, "Duplicate", "Delete"]);
+  await expect(panel.getByRole("button")).toHaveText(["×", /Reset/, /Copy as a picture/, /Full screen/, "Duplicate", "Delete"]);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/panel-piece.png` });
 
   await panel.getByRole("button", { name: /Reset/ }).click();
