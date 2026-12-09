@@ -7,6 +7,7 @@ import { isPredictKind, PREDICTIONS, readGuesses } from "../model/predict";
 import { isLabKind } from "../model/roadmap";
 import { initialLive, LIVE_SIZES, type LiveKind, type LiveStates } from "../math/live";
 import { Predict } from "./Predict";
+import { useFullscreen } from "./fullscreen";
 import { PIECES } from "./registry";
 import type { PieceProps } from "./ui";
 
@@ -26,6 +27,7 @@ export function InlinePiece<K extends LiveKind>({ kind, label, predict }: { kind
   const [W, H0] = LIVE_SIZES[kind];
   const [width, setWidth] = useState(W);
   const [tall, setTall] = useState(H0);
+  const full = useFullscreen(outer);
   useLayoutEffect(() => {
     const o = outer.current, b = box.current;
     if (!o || !b) return;
@@ -39,8 +41,10 @@ export function InlinePiece<K extends LiveKind>({ kind, label, predict }: { kind
     for (const c of Array.from(b.children)) ro.observe(c);
     return () => ro.disconnect();
   }, [kind]);
-  const s = Math.min(1, width / W);
   const H = Math.max(H0, tall);
+  // On the whole screen the piece may grow past its design size; in the column it only shrinks.
+  const s = full.size ? Math.min(full.size[0] / W, full.size[1] / H) : Math.min(1, width / W);
+  const fullLabel = full.size ? t.live.exitFullscreen : t.live.fullscreen;
   const Piece = PIECES[kind] as ComponentType<PieceProps<K>>;
   // A roadmap's lab item (#461) is done once the learner has tried the lab: their first press or key in it.
   const tried = () => {
@@ -50,11 +54,12 @@ export function InlinePiece<K extends LiveKind>({ kind, label, predict }: { kind
     <>
     {asks && <Predict kind={kind as keyof typeof PREDICTIONS} show={(s: LiveStates[K]) => (setState(s), setGuessed(true))} />}
     <div ref={outer} className="inline-piece" inert={!guessed} role="group" aria-label={label} style={{ height: H * s }} onPointerDownCapture={tried} onKeyDownCapture={tried}>
-      <div ref={box} className={`live live-${kind}`} style={{ width: W, minHeight: H0, transform: `translate(${Math.max(0, (width - W * s) / 2)}px, 0) scale(${s})` }}>
+      <div ref={box} className={`live live-${kind}`} style={{ width: W, minHeight: H0, transform: full.size ? `translate(${(full.size[0] - W * s) / 2}px, ${(full.size[1] - H * s) / 2}px) scale(${s})` : `translate(${Math.max(0, (width - W * s) / 2)}px, 0) scale(${s})` }}>
         <Suspense fallback={null}>
           <Piece state={state} set={setState} w={t.live} svgRef={svgRef} />
         </Suspense>
         <button className="live-snap" title={t.live.reset} aria-label={t.live.reset} onClick={() => setState(initialLive(kind))}>↺</button>
+        <button className="live-snap live-full" title={fullLabel} aria-label={fullLabel} onClick={full.toggle}>{full.size ? "✕" : "⛶"}</button>
       </div>
     </div>
     </>

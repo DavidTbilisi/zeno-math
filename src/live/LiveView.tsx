@@ -8,6 +8,7 @@ import { useI18n } from "../i18n";
 import { initialLive, LIVE_SIZES, type LiveGraphState, type LiveKind } from "../math/live";
 import { PanelSlot } from "../components/ItemPanel";
 import { liveDataOf, type LiveData } from "./element";
+import { useFullscreen } from "./fullscreen";
 import { PIECES } from "./registry";
 import type { PieceProps } from "./ui";
 
@@ -27,6 +28,8 @@ export function LiveView({ element, host }: { element: NonDeleted<ExcalidrawEmbe
   const { t } = useI18n();
   const svgRef = useRef<SVGSVGElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
+  const hostRef = useRef<HTMLDivElement>(null);
+  const full = useFullscreen(hostRef);
   const data = liveDataOf(element);
   // The right-click panel, when it is open on this piece: its reset and copy buttons go there.
   const slot = useContext(PanelSlot);
@@ -55,16 +58,17 @@ export function LiveView({ element, host }: { element: NonDeleted<ExcalidrawEmbe
   const kind = data.live;
   const W = LIVE_SIZES[kind][0];
   const H = Math.max(H0, tall);
-  // The element's padding is its stroke width on each side.
-  const [w, h] = [element.width - 2 * element.strokeWidth, element.height - 2 * element.strokeWidth];
+  // The element's padding is its stroke width on each side; on the whole screen, the screen is the box.
+  const [w, h] = full.size ?? [element.width - 2 * element.strokeWidth, element.height - 2 * element.strokeWidth];
   const s = Math.max(0.05, Math.min(w / W, h / H));
   const Piece = PIECES[kind] as ComponentType<PieceProps<typeof kind>>;
   const snapshot = () => {
     if (kind === "graph") host.freezeGraph(element.id, data.state as LiveGraphState);
     else if (svgRef.current) host.snapshot(element.id, svgRef.current);
   };
+  const fullLabel = full.size ? t.live.exitFullscreen : t.live.fullscreen;
   return (
-    <div className="live-host">
+    <div ref={hostRef} className="live-host">
       <div
         ref={boxRef}
         className={`live live-${kind}`}
@@ -79,6 +83,7 @@ export function LiveView({ element, host }: { element: NonDeleted<ExcalidrawEmbe
             <span className="piece-panel-part" onPointerDown={stop} onMouseDown={stop} onClick={stop} onKeyDown={stop} onContextMenu={stop}>
               <button className="btn" onClick={() => host.update(element.id, { live: kind, state: initialLive(kind) })}>↺ {t.live.reset}</button>
               <button className="btn" onClick={snapshot}>📷 {kind === "graph" ? t.live.freeze : t.live.snapshot}</button>
+              <button className="btn" onClick={full.toggle}>⛶ {t.live.fullscreen}</button>
             </span>,
             panelNode,
           )}
@@ -89,6 +94,9 @@ export function LiveView({ element, host }: { element: NonDeleted<ExcalidrawEmbe
           onClick={snapshot}
         >
           📷
+        </button>
+        <button className="live-snap live-full" title={fullLabel} aria-label={fullLabel} onClick={full.toggle}>
+          {full.size ? "✕" : "⛶"}
         </button>
       </div>
     </div>

@@ -945,6 +945,12 @@ input.invalid { border-color: var(--danger); }
 }
 .live:hover .live-snap, .live-snap:focus-visible { opacity: 0.6; }
 .live .live-snap:hover { opacity: 1; }
+.live-snap.live-full { right: 28px; }
+/* On the whole screen: white round the piece (turned round with it on a dark board), square (Excalidraw rounds every
+   embeddable with a rule more specific than this), and pressable even where the board leaves its embeddables inert. */
+.live-host:fullscreen, .inline-piece:fullscreen { background: #fff; border-radius: 0 !important; filter: var(--theme-filter); pointer-events: auto; }
+.live-host:fullscreen .live, .inline-piece:fullscreen .live { filter: none; }
+.inline-piece:fullscreen { border: 0; }
 .live-bag { display: inline-flex; align-items: center; gap: 2px; }
 .live-bag i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; }
 .live-fns { align-self: stretch; display: flex; flex-direction: column; gap: 4px; padding-right: 24px; }
