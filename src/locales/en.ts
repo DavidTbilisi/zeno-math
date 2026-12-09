@@ -5621,6 +5621,8 @@ export const en = {
     snapshot: "Copy as a picture",
     freeze: "Copy as an ordinary graph",
     reset: "Reset",
+    fullscreen: "Full screen",
+    exitFullscreen: "Leave full screen",
     clock: {
       snap: "Hands go in whole 5 minutes",
       noSnap: "Hands go in single minutes",

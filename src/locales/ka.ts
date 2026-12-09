@@ -5620,6 +5620,8 @@ export const ka: Dict = {
     snapshot: "სურათად კოპირება",
     freeze: "ჩვეულებრივ გრაფიკად კოპირება",
     reset: "თავიდან",
+    fullscreen: "მთელ ეკრანზე",
+    exitFullscreen: "მთელი ეკრანიდან გასვლა",
     clock: {
       snap: "ისრები 5-5 წუთით მიდის",
       noSnap: "ისრები 1-1 წუთით მიდის",
