@@ -876,7 +876,7 @@ export const LIVE_SIZES: Record<LiveKind, [number, number]> = {
   tileDrop: [640, 580],
   doubleLine: [680, 580],
   pizzaSlice: [640, 560],
-  ruleCard: [680, 700],
+  ruleCard: [680, 920],
   balance: [680, 560],
   machine: [600, 610],
   growing: [600, 660],

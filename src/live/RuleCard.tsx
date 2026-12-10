@@ -1,13 +1,14 @@
 // The fraction rule cards (src/math/ruleCard.ts): the rule in a sentence, the question, and under it the working in
 // colour, tops blue, bottoms red, the answer green, with arrows for what is multiplied with what. Each step is asked
 // under the card and answered by tapping a tile; the card fills in as the steps are answered. Tabs pick ×, ÷, + or −,
-// the die deals new numbers.
+// the die deals new numbers. Under the working a picture shows why the rule works: × as a square cut both ways, ÷ as
+// how many of the second fit in the first, + and − as bars cut into pieces of one size.
 import { gcd, RULE_OPS, ruleTap, ruleTask, type RuleOp } from "../math/ruleCard";
 import { DieButton, GREEN, Pill, RED, Tabs, wrapWords } from "./hand";
 import { fill, FONT, INK, type PieceProps } from "./ui";
 
 const W = 640;
-const H = 600;
+const H = 820;
 const BLUE = "#1c5fd4";
 const ORANGE = "#e8590c";
 const GREY = "#adb5bd";
@@ -36,14 +37,45 @@ const Sym = ({ x, y, t, c = INK }: { x: number; y: number; t: string; c?: string
   <text x={x} y={y + 11} fontSize={SIZE} textAnchor="middle" fill={c}>{t}</text>
 );
 
+/** The picture's band, between the working and the step to answer. */
+const PY = 460;
+const [BX, BW, BH] = [40, 400, 34];
+const PALE = { blue: "#a5c8ff", red: "#ffc9c9", green: "#8ce99a" };
+type Run = [from: number, to: number, color: string];
+
+/** A bar of one whole cut into `cut` pieces, a strong line every `major` of them, runs of pieces coloured in. */
+function Bar({ y, cut, major, runs }: { y: number; cut: number; major: number; runs: Run[] }) {
+  const u = BW / cut;
+  return (
+    <g>
+      {runs.map(([i, j, c]) => <rect key={i} x={BX + i * u} y={y} width={(j - i) * u} height={BH} fill={c} />)}
+      {Array.from({ length: cut - 1 }, (_, i) => i + 1).map((i) => (
+        <line key={i} x1={BX + i * u} y1={y} x2={BX + i * u} y2={y + BH} stroke={INK} strokeWidth={i % major ? 0.6 : 2} opacity={i % major ? 0.5 : 1} />
+      ))}
+      <rect x={BX} y={y} width={BW} height={BH} fill="none" stroke={INK} strokeWidth={2} />
+    </g>
+  );
+}
+
+const Say = ({ x, y, lines, c = INK, bold }: { x: number; y: number; lines: string[]; c?: string; bold?: boolean }) => (
+  <g fontSize={17} fill={c} fontWeight={bold ? 700 : 400}>
+    {lines.map((l, i) => <text key={i} x={x} y={y + i * 21}>{l}</text>)}
+  </g>
+);
+
 /** An arc from one top to the other (up) or one bottom to the other (down), with what it works out written on it. */
 function Arc({ x1, x2, y, up, c, label }: { x1: number; x2: number; y: number; up: boolean; c: string; label: string }) {
   const s = up ? -1 : 1;
-  const [y0, peak] = [y + s * 48, y + s * 82];
+  const [y0, peak, mx, ex] = [y + s * 48, y + s * 82, (x1 + x2) / 2, x2 - 6];
+  // A solid head pointing along the curve where it ends, the line from the control point to the end.
+  const [dx, dy] = [ex - mx, y0 - peak];
+  const k = Math.hypot(dx, dy);
+  const [ux, uy] = [dx / k, dy / k];
+  const head = [[ex, y0], [ex - 13 * ux - 6 * uy, y0 - 13 * uy + 6 * ux], [ex - 13 * ux + 6 * uy, y0 - 13 * uy - 6 * ux]];
   return (
     <g>
-      <path d={`M${x1} ${y0} Q${(x1 + x2) / 2} ${peak} ${x2 - 6} ${y0}`} fill="none" stroke={c} strokeWidth={2.5} />
-      <path d={`M${x2 - 6} ${y0} l${-11} ${s * -1} M${x2 - 6} ${y0} l${-3} ${s * -11}`} stroke={c} strokeWidth={2.5} strokeLinecap="round" />
+      <path d={`M${x1} ${y0} Q${mx} ${peak} ${ex - 8 * ux} ${y0 - 8 * uy}`} fill="none" stroke={c} strokeWidth={2.5} strokeLinecap="round" />
+      <polygon points={head.map((q) => q.join(",")).join(" ")} fill={c} stroke={c} strokeWidth={1} strokeLinejoin="round" />
       <text x={(x1 + x2) / 2} y={up ? peak - 10 : peak + 26} fontSize={20} fontWeight={700} textAnchor="middle" fill={c}>{label}</text>
     </g>
   );
@@ -87,6 +119,67 @@ export function RuleCard({ state: s, set, w: words, svgRef }: PieceProps<"ruleCa
   const tileW = 110;
   const tilesX = (W - (now?.choices.length ?? 0) * (tileW + 12) + 12) / 2;
   const say = s.miss ? { text: fill(w.why[s.miss], { ...vars, L }), c: RED } : finished ? { text: fill(w.done, { q, r: answer }), c: GREEN } : null;
+
+  // The picture: × a square cut into b columns and d rows, the overlap the top and all the cells the bottom; ÷ both
+  // fractions in pieces of 1/(bd), so the answer is how many of the second's pieces fit in the first's; + and − bars
+  // cut into pieces of one size once the common bottom is found.
+  const p = w.pic;
+  const q2 = (v: number, shown: boolean) => (shown ? v : "?");
+  let picture;
+  if (s.op === "×") {
+    const [G, gx, gy, tx] = [180, 40, PY + 10, 250];
+    const cells = [];
+    for (let i = 0; i < b; i++)
+      for (let j = 0; j < d; j++)
+        cells.push(<rect key={`${i}-${j}`} x={gx + (i * G) / b} y={gy + (j * G) / d} width={G / b} height={G / d} stroke={INK} strokeWidth={1}
+          fill={i < a && j < c ? PALE.green : i < a ? PALE.blue : j < c ? PALE.red : "#fff"} />);
+    const grid = wrapWords(fill(p.grid, { a, b, c, d }), 38);
+    const both = wrapWords(fill(p.both, { a, c, n: q2(n, did("tops")) }), 38);
+    const all = wrapWords(fill(p.all, { b, d, m: q2(m, did("bottoms")) }), 38);
+    let y = PY + 30;
+    const row = (k: number) => { const y0 = y; y += k * 21 + 12; return y0; };
+    picture = (
+      <g>
+        {cells}
+        <rect x={gx} y={gy} width={G} height={G} fill="none" stroke={INK} strokeWidth={2.5} />
+        <Say x={tx} y={row(grid.length)} lines={grid} />
+        <Say x={tx} y={row(both.length)} lines={both} c={BLUE} bold />
+        <Say x={tx} y={row(all.length)} lines={all} c={RED} bold />
+      </g>
+    );
+  } else if (s.op === "÷") {
+    const pp = b * d;
+    const title = wrapWords(fill(p.fit, { a, b, c, d, p: pp }), 66);
+    picture = (
+      <g>
+        <Say x={BX} y={PY + 22} lines={title} />
+        <Bar y={PY + 60} cut={pp} major={d} runs={[[0, n, PALE.blue]]} />
+        <Bar y={PY + 110} cut={pp} major={b} runs={[[0, m, PALE.red]]} />
+        <Say x={BX + BW + 14} y={PY + 83} lines={[`${a}/${b} = ${q2(n, did("tops"))} × 1/${pp}`]} c={BLUE} bold />
+        <Say x={BX + BW + 14} y={PY + 133} lines={[`${c}/${d} = ${q2(m, did("bottoms"))} × 1/${pp}`]} c={RED} bold />
+        {did("bottoms") && <Say x={BX} y={PY + 175} lines={wrapWords(fill(p.fits, { n, m, r: `${n}/${m}` }), 66)} c={GREEN} bold />}
+      </g>
+    );
+  } else {
+    const [A, C] = [(a * L) / b, (c * L) / d];
+    const title = wrapWords(fill(common ? p.same : p.own, { b, d, L }), 66);
+    const label = (x: number, y: number, k: number, ask: "renameA" | "renameB") => `${x}/${y}${y !== L && renamed(ask) ? ` = ${k}/${L}` : ""}`;
+    picture = (
+      <g>
+        <Say x={BX} y={PY + 22} lines={title} />
+        <Bar y={PY + 60} cut={common ? L : b} major={common ? L / b : 1} runs={[[0, common ? A : a, PALE.blue]]} />
+        <Bar y={PY + 106} cut={common ? L : d} major={common ? L / d : 1} runs={[[0, common ? C : c, PALE.red]]} />
+        <Say x={BX + BW + 14} y={PY + 83} lines={[label(a, b, A, "renameA")]} c={BLUE} bold />
+        <Say x={BX + BW + 14} y={PY + 129} lines={[label(c, d, C, "renameB")]} c={RED} bold />
+        {did("sum") && (
+          <>
+            <Bar y={PY + 152} cut={L} major={L} runs={s.op === "+" ? [[0, n, PALE.green]] : [[0, n, PALE.green], [n, A, "#dee2e6"]]} />
+            <Say x={BX + BW + 14} y={PY + 175} lines={[`${n}/${L}`]} c={GREEN} bold />
+          </>
+        )}
+      </g>
+    );
+  }
 
   return (
     <>
@@ -154,13 +247,16 @@ export function RuleCard({ state: s, set, w: words, svgRef }: PieceProps<"ruleCa
           </>
         )}
 
+        {/* Why the rule works. */}
+        {picture}
+
         {/* The step to answer, its tiles, and what was said. */}
-        <line x1={14} y1={448} x2={W - 14} y2={448} stroke="#dee2e6" />
-        {now && <text x={W / 2} y={478} fontSize={17} textAnchor="middle" fill={INK}>{fill(w.ask[now.ask], vars)}</text>}
+        <line x1={14} y1={668} x2={W - 14} y2={668} stroke="#dee2e6" />
+        {now && <text x={W / 2} y={698} fontSize={17} textAnchor="middle" fill={INK}>{fill(w.ask[now.ask], vars)}</text>}
         {now?.choices.map((ch, i) => (
-          <Pill key={ch.text} x={tilesX + i * (tileW + 12)} y={494} w={tileW} h={42} size={20} text={ch.text} title={fill(w.tile, { t: ch.text })} onTap={() => pass(ch.text)} />
+          <Pill key={ch.text} x={tilesX + i * (tileW + 12)} y={714} w={tileW} h={42} size={20} text={ch.text} title={fill(w.tile, { t: ch.text })} onTap={() => pass(ch.text)} />
         ))}
-        {say && wrapWords(say.text, 70).map((l, i) => <text key={i} x={W / 2} y={(finished ? 490 : 562) + i * 20} fontSize={16} textAnchor="middle" fill={say.c}>{l}</text>)}
+        {say && wrapWords(say.text, 70).map((l, i) => <text key={i} x={W / 2} y={(finished ? 710 : 782) + i * 20} fontSize={16} textAnchor="middle" fill={say.c}>{l}</text>)}
       </svg>
       <p className="live-hint">{w.hint}</p>
     </>

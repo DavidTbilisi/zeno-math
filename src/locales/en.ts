@@ -6585,6 +6585,15 @@ export const en = {
       tile: "Answer {t}",
       done: "Done: {q} = {r}. The die deals new numbers.",
       die: "New numbers",
+      pic: {
+        grid: "{a} of {b} columns blue, {c} of {d} rows red.",
+        both: "Pieces in both colours: {a} × {c} = {n}. That is the top.",
+        all: "Pieces in the whole square: {b} × {d} = {m}. That is the bottom.",
+        fit: "How many {c}/{d} fit in {a}/{b}? Cut the whole into small pieces of 1/{p}.",
+        fits: "How many groups of {m} small pieces fit in {n}? {n} ÷ {m} = {r}.",
+        own: "Pieces of 1/{b} and 1/{d} are not the same size, so they can't be counted together yet.",
+        same: "All the pieces are 1/{L} now: count them. Their size, the bottom, stays {L}.",
+      },
       hint: "Pick ×, ÷, + or − at the top. Each step is asked under the card: tap the right tile, and a wrong one tells you why. Tops are blue, bottoms red, the answer green.",
     },
     pizzaSlice: {

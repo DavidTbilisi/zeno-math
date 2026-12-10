@@ -76,7 +76,9 @@ The front page for schools and universities is published at **[davidtbilisi.gith
   - *Fraction rule cards* (a live piece, Arithmetic → Fractions): the rule for ×, ÷, + or − in one sentence ("times
     the top, times the bottom"), the question, and the working under it in colour, tops blue, bottoms red, the
     answer green, with arrows for what is multiplied with what (÷ flips the second fraction first, + and − rename
-    both over the smallest common bottom). Each step is answered by tapping one of a few tiles; a wrong tile is a
+    both over the smallest common bottom). A picture under the working shows why: × as a square cut into columns and
+    rows (the overlap is the top, all the cells the bottom), ÷ as how many of the second fraction's small pieces fit
+    in the first's, + and − as bars re-cut into pieces of one size. Each step is answered by tapping one of a few tiles; a wrong tile is a
     common mistake (adding the tops, flipping the first fraction, adding the bottoms) and says why. The die deals
     new numbers
   - *Percentages & ratios*: step-by-step solvers with Singapore bar models — p% of a number (the 1% method),
