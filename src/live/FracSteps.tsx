@@ -1,14 +1,16 @@
 // A sum with fractions worked out a sign at a time (src/math/fracSteps.ts): the sum typed above (plainly or in LaTeX)
 // or dealt by the die, the working written under it a line per sign, the number each sign made in green and the
-// numbers it came from underlined. Tap the sign to work out next, then tap its answer; a wrong tap says why.
-import { useState } from "react";
-import { dealSum, fsLines, fsNow, fsTapSign, fsTapTile, qText, readSum, FRAC_STEPS_MAX, type FsLine, type Tok } from "../math/fracSteps";
+// numbers it came from underlined. Tap the sign to work out next, then tap its answer; a wrong tap says why. Under the
+// tiles a picture of that sign's two numbers (fsPicture): bars, groups of dots or the square cut both ways.
+import { useState, type ReactElement } from "react";
+import { dealSum, fsLines, fsNow, fsPicture, fsTapSign, fsTapTile, qText, readSum, FRAC_STEPS_MAX, type FsLine, type FsPic, type Tok } from "../math/fracSteps";
 import type { RuleWhy } from "../math/ruleCard";
 import { BLUE, DieButton, GREEN, Pill, RED, wrapWords } from "./hand";
+import { Bar, BH, BW, BX, PALE, type Run } from "./RuleCard";
 import { fill, FONT, INK, type PieceProps } from "./ui";
 
 const W = 640;
-const H = 760;
+const H0 = 760;
 const TOP = 64;
 const LH = 74;
 const SIGN = { "+": "+", "-": "−", "×": "×", "÷": "÷" } as const;
@@ -61,6 +63,88 @@ function Line({ line, y, first, made, worked, chosen, tap, title }: {
   );
 }
 
+type Words = PieceProps<"fracSteps">["w"];
+
+/** Whole numbers under a bar of `wholes` wholes: 0, 1, 2, … at its strong lines. */
+const Ticks = ({ y, wholes }: { y: number; wholes: number }) => (
+  <g fontSize={13} textAnchor="middle" fill={INK}>
+    {Array.from({ length: wholes + 1 }, (_, i) => <text key={i} x={BX + (i * BW) / wholes} y={y + BH + 15}>{i}</text>)}
+  </g>
+);
+
+/** The picture of a sign's two numbers, from y down, and how tall it is. */
+function picture(pic: FsPic, y: number, words: Words): [ReactElement, number] {
+  const p = words.fracSteps.pic;
+  const head = (t: string) => wrapWords(t, 72);
+  const Head = ({ lines }: { lines: string[] }) => (
+    <g fontSize={16} fill={INK}>{lines.map((l, i) => <text key={i} x={BX} y={y + 16 + i * 20}>{l}</text>)}</g>
+  );
+  if (pic.kind === "add" || pic.kind === "sub") {
+    const lines = head(fill(pic.kind === "add" ? p.add : p.sub, pic));
+    const top = y + lines.length * 20 + 10;
+    const { L, X, Y } = pic;
+    const runs: Run[] = pic.kind === "add" ? [[0, X, PALE.blue], [X, X + Y, PALE.red]] : [[0, X - Y, PALE.blue], [X - Y, X, "#dee2e6"]];
+    return [<g key="pic"><Head lines={lines} /><Bar y={top} cut={pic.wholes * L} major={L} runs={runs} /><Ticks y={top} wholes={pic.wholes} /></g>, top - y + BH + 22];
+  }
+  if (pic.kind === "lots") {
+    const lines = head(fill(p.lots, { ...pic, k: pic.N * pic.p }));
+    const top = y + lines.length * 20 + 10;
+    const runs: Run[] = Array.from({ length: pic.N }, (_, i) => [i * pic.p, (i + 1) * pic.p, i % 2 ? "#74c0fc" : PALE.blue]);
+    return [<g key="pic"><Head lines={lines} /><Bar y={top} cut={pic.wholes * pic.q} major={pic.q} runs={runs} /><Ticks y={top} wholes={pic.wholes} /></g>, top - y + BH + 22];
+  }
+  if (pic.kind === "of") {
+    // N dots in q groups of g; the box holds the whole N, the blue groups are the p taken (more than q spill out of it).
+    const lines = head(fill(p.of, pic));
+    const top = y + lines.length * 20 + 14;
+    const groups = Math.max(pic.p, pic.q);
+    const gw = Math.min(24, (W - 2 * BX) / groups);
+    const r = Math.min(5, gw / 2 - 2);
+    const dots = [];
+    for (let i = 0; i < groups; i++)
+      for (let j = 0; j < pic.g; j++)
+        dots.push(<circle key={`${i}.${j}`} cx={BX + i * gw + gw / 2} cy={top + 10 + j * 13} r={r} fill={i < pic.p ? BLUE : "#fff"} stroke={i < pic.p ? BLUE : "#868e96"} />);
+    const h = pic.g * 13 + 8;
+    return [
+      <g key="pic">
+        <Head lines={lines} />
+        <rect x={BX - 3} y={top} width={pic.q * gw + 6} height={h} rx={6} fill="none" stroke={INK} strokeWidth={2} />
+        <text x={BX + (pic.q * gw) / 2} y={top + h + 16} fontSize={14} textAnchor="middle" fill={INK}>{pic.N}</text>
+        {dots}
+      </g>,
+      top - y + h + 24,
+    ];
+  }
+  if (pic.kind === "area") {
+    const G = 150;
+    const { a, b, c, d } = pic;
+    const cells = [];
+    for (let i = 0; i < b; i++)
+      for (let j = 0; j < d; j++)
+        cells.push(<rect key={`${i}-${j}`} x={BX + (i * G) / b} y={y + 6 + (j * G) / d} width={G / b} height={G / d} stroke={INK} strokeWidth={1}
+          fill={i < a && j < c ? PALE.green : i < a ? PALE.blue : j < c ? PALE.red : "#fff"} />);
+    const lines = wrapWords(fill(words.ruleCard.pic.grid, pic), 40).concat(wrapWords(p.area, 40));
+    return [
+      <g key="pic">
+        {cells}
+        <rect x={BX} y={y + 6} width={G} height={G} fill="none" stroke={INK} strokeWidth={2.5} />
+        <g fontSize={16} fill={INK}>{lines.map((l, i) => <text key={i} x={BX + G + 24} y={y + 30 + i * 20}>{l}</text>)}</g>
+      </g>,
+      G + 16,
+    ];
+  }
+  const lines = head(fill(p.fit, pic));
+  const top = y + lines.length * 20 + 10;
+  return [
+    <g key="pic">
+      <Head lines={lines} />
+      <Bar y={top} cut={pic.wholes * pic.per} major={pic.per} runs={[[0, pic.n, PALE.blue]]} />
+      <Bar y={top + BH + 12} cut={pic.wholes * pic.per} major={pic.per} runs={[[0, pic.m, PALE.red]]} />
+      <Ticks y={top + BH + 12} wholes={pic.wholes} />
+    </g>,
+    top - y + 2 * BH + 34,
+  ];
+}
+
 export function FracSteps({ state: s, set, w: words, svgRef }: PieceProps<"fracSteps">) {
   const w = words.fracSteps;
   const [typed, setTyped] = useState<string | null>(null);
@@ -84,6 +168,11 @@ export function FracSteps({ state: s, set, w: words, svgRef }: PieceProps<"fracS
   // Where the tiles stand: under the question, the rule (one or two lines) and the written help.
   const ty = by + 66 + rule.length * 20 + (ask?.how ? 24 : 0);
   const result = last?.toks[0];
+  const said = say ? wrapWords(say, 70).length : 0;
+  const pic = ask && fsPicture(ask.op, ask.x, ask.y);
+  const py = ty + 62 + said * 20;
+  const [picEl, picH] = pic ? picture(pic, py, words) : [null, 0];
+  const H = Math.max(H0, py + picH + 10);
   const back = () => set(s.at !== null ? { ...s, at: null, miss: null } : { ...s, picks: s.picks.slice(0, -1), miss: null });
 
   return (
@@ -139,6 +228,7 @@ export function FracSteps({ state: s, set, w: words, svgRef }: PieceProps<"fracS
         {say && wrapWords(say, 70).map((l, i) => (
           <text key={i} x={W / 2} y={(ask ? ty + 66 : by + 62) + i * 20} fontSize={16} textAnchor="middle" fill={RED}>{l}</text>
         ))}
+        {picEl}
       </svg>
       <p className="live-hint">{w.hint}</p>
     </>

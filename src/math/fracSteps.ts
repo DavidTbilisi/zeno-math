@@ -232,6 +232,52 @@ export function fsTapTile(s: LiveFracSteps, text: string): LiveFracSteps {
   return pick.why ? { ...s, miss: pick.why } : { ...s, picks: [...s.picks, s.at], at: null, miss: null };
 }
 
+/**
+ * The picture for a sign, or null when it would be too fine to read or there is nothing to see (two whole numbers
+ * times, a value below 0). + and −: one bar in pieces of the common bottom, the second number after the first or
+ * taken off its end. Whole × fraction: p/q of N as N in q groups when q goes into N, else N lots of p/q on a bar.
+ * Fraction × fraction (both under 1): the square cut both ways. ÷: both in small pieces of 1/(bd), to see how many of
+ * the second fit in the first.
+ */
+export type FsPic =
+  | { kind: "add"; L: number; wholes: number; X: number; Y: number }
+  | { kind: "sub"; L: number; wholes: number; X: number; Y: number }
+  | { kind: "lots"; N: number; p: number; q: number; wholes: number }
+  | { kind: "of"; N: number; p: number; q: number; g: number }
+  | { kind: "area"; a: number; b: number; c: number; d: number }
+  | { kind: "fit"; per: number; wholes: number; n: number; m: number };
+/** Most pieces a bar is cut into before they get too thin to see. */
+export const PIC_PIECES = 96;
+
+export function fsPicture(op: FsOp, x: Q, y: Q): FsPic | null {
+  if (x.n < 0 || y.n < 0) return null;
+  const fits = (wholes: number, per: number) => wholes * per <= PIC_PIECES;
+  if (op === "+" || op === "-") {
+    const L = lcm(x.d, y.d);
+    const [X, Y] = [(x.n * L) / x.d, (y.n * L) / y.d];
+    if (op === "-" && X < Y) return null;
+    const wholes = Math.max(1, Math.ceil((op === "+" ? X + Y : X) / L));
+    if (!fits(wholes, L)) return null;
+    return op === "+" ? { kind: "add", L, wholes, X, Y } : { kind: "sub", L, wholes, X, Y };
+  }
+  if (op === "×") {
+    if (x.d === 1 && y.d === 1) return null;
+    if (x.d === 1 || y.d === 1) {
+      const [N, f] = x.d === 1 ? [x.n, y] : [y.n, x];
+      const g = N / f.d;
+      if (N > 0 && Number.isInteger(g) && g <= 12 && Math.max(f.n, f.d) <= 24) return { kind: "of", N, p: f.n, q: f.d, g };
+      const wholes = Math.max(1, Math.ceil((N * f.n) / f.d));
+      return N > 0 && fits(wholes, f.d) ? { kind: "lots", N, p: f.n, q: f.d, wholes } : null;
+    }
+    return x.n < x.d && y.n < y.d ? { kind: "area", a: x.n, b: x.d, c: y.n, d: y.d } : null;
+  }
+  if (y.n === 0) return null;
+  const per = x.d * y.d;
+  const [n, m] = [x.n * y.d, y.n * x.d];
+  const wholes = Math.max(1, Math.ceil(Math.max(n, m) / per));
+  return fits(wholes, per) ? { kind: "fit", per, wholes, n, m } : null;
+}
+
 /** A sum the die deals: a few fractions with bottoms 2–9 and a whole number that clears them, no answer below 0. */
 export function dealSum(seed: number): string {
   const next = rng(seed * 13 + 5);
