@@ -971,6 +971,19 @@ function pizzaSlicePreview(): Piece[] {
   return [...out, text(190, 128, "1/4", 18)];
 }
 
+function ruleCardPreview(): Piece[] {
+  // 2/3 × 4/5 = 8/15 in the rule card's colours: tops blue, bottoms red, the answer green.
+  const [blue, red, green] = ["#1c5fd4", "#c92a2a", "#2f9e44"];
+  return [
+    rect(0, 0, 230, 120, { fill: "#fff9db", width: 1.5 }),
+    text(30, 40, "2", 26, "center", blue), text(30, 82, "3", 26, "center", red), seg([18, 60], [42, 60], { width: 2 }),
+    text(70, 60, "×", 24),
+    text(110, 40, "4", 26, "center", blue), text(110, 82, "5", 26, "center", red), seg([98, 60], [122, 60], { width: 2 }),
+    text(150, 60, "=", 24),
+    text(195, 40, "8", 26, "center", green), text(195, 82, "15", 26, "center", green), seg([178, 60], [212, 60], { width: 2 }),
+  ];
+}
+
 function doubleLinePreview(): Piece[] {
   // Two lines tied at 0 and at 3 ↔ 12, the gap split into three (1 ↔ 4), and a flag on 5 with a "?" across from it.
   const x = (v: number) => 20 + v * 36;
@@ -3064,6 +3077,7 @@ export const SHAPES: readonly ShapeDef[] = [
   { id: "liveTileDrop", build: tileDropPreview, live: "tileDrop" },
   { id: "liveDoubleLine", build: doubleLinePreview, live: "doubleLine" },
   { id: "livePizzaSlice", build: pizzaSlicePreview, live: "pizzaSlice" },
+  { id: "liveRuleCard", build: ruleCardPreview, live: "ruleCard" },
   { id: "liveBalance", build: balancePreview, live: "balance" },
   { id: "liveMachine", build: machinePreview, live: "machine" },
   { id: "liveGrowing", build: growingPreview, live: "growing" },

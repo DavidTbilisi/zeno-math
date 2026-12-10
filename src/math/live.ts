@@ -31,6 +31,7 @@ import { MAKE_START, type LiveMakeOne } from "./makeOne";
 import { TILE_START, type LiveTileDrop } from "./tileDrop";
 import { DOUBLE_START, type LiveDouble } from "./doubleLine";
 import { PIZZA_START, type LivePizza } from "./pizzaSlice";
+import { RULE_START, type LiveRuleCard } from "./ruleCard";
 import type { LiveBalance } from "./balance";
 import type { LiveMachine } from "./machine";
 import type { LiveGrow } from "./growing";
@@ -662,6 +663,7 @@ export type LiveStates = {
   tileDrop: LiveTileDrop;
   doubleLine: LiveDouble;
   pizzaSlice: LivePizza;
+  ruleCard: LiveRuleCard;
   balance: LiveBalance;
   machine: LiveMachine;
   growing: LiveGrow;
@@ -874,6 +876,7 @@ export const LIVE_SIZES: Record<LiveKind, [number, number]> = {
   tileDrop: [640, 580],
   doubleLine: [680, 580],
   pizzaSlice: [640, 560],
+  ruleCard: [680, 920],
   balance: [680, 560],
   machine: [600, 610],
   growing: [600, 660],
@@ -1088,6 +1091,7 @@ export function initialLive<K extends LiveKind>(kind: K): LiveStates[K] {
     tileDrop: TILE_START,
     doubleLine: DOUBLE_START,
     pizzaSlice: PIZZA_START,
+    ruleCard: RULE_START,
     balance: { mode: "puzzle", stage: 0, level: 1, seed: 1, guess: [], weighed: false, misses: 0, done: false, streak: 0, said: null },
     machine: { mode: "puzzle", stage: 0, level: 1, seed: 1, tried: [], typed: "", misses: 0, done: false, streak: 0, said: null },
     growing: { mode: "puzzle", stage: 0, level: 1, seed: 1, built: [], typed: "", misses: 0, done: false, streak: 0, said: null },

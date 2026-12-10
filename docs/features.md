@@ -73,6 +73,14 @@ The front page for schools and universities is published at **[davidtbilisi.gith
     "how many times does it fit" for ÷. Two more pictures for the same working: **sharing** (3 ÷ 4 as three wholes
     shared among four, each whole cut into quarters and one share, a piece of each, picked out; 1/3 ÷ 4 = 1/12 the
     same way) and **a fraction of a number** (2/3 of 12 as twelve counters in three equal rows, two rows picked out)
+  - *Fraction rule cards* (a live piece, Arithmetic → Fractions): the rule for ×, ÷, + or − in one sentence ("times
+    the top, times the bottom"), the question, and the working under it in colour, tops blue, bottoms red, the
+    answer green, with arrows for what is multiplied with what (÷ flips the second fraction first, + and − rename
+    both over the smallest common bottom). A picture under the working shows why: × as a square cut into columns and
+    rows (the overlap is the top, all the cells the bottom), ÷ as how many of the second fraction's small pieces fit
+    in the first's, + and − as bars re-cut into pieces of one size. Each step is answered by tapping one of a few tiles; a wrong tile is a
+    common mistake (adding the tops, flipping the first fraction, adding the bottoms) and says why. The die deals
+    new numbers
   - *Percentages & ratios*: step-by-step solvers with Singapore bar models — p% of a number (the 1% method),
     what percent, the whole from a part, increase/decrease with a multiplier, percentage change, reverse
     percentages (with the classic mistake shown in red), simple vs compound interest; simplifying ratios (also

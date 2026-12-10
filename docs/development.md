@@ -224,6 +224,7 @@ src/math/geometry.ts      plane geometry: measurements, classification, drawing
 src/components/GeometryDialog.tsx  the drag-the-points geometry editor
 src/math/percratio.ts     percentages and ratios: steps + percent bars and unit bar models
 src/math/fracop.ts        fraction arithmetic: steps (lcm, cancelling, reciprocal, gcd) + bar / area / fitting pictures
+src/math/ruleCard.ts      fraction rule cards: numbers, the steps of × ÷ + −, and the mistake tiles with their reasons
 src/math/division.ts      long division: bracket, corner and short layouts, decimals and repeating decimals
 src/math/multiply.ts      multiplication models (groups, array, number line, area, lattice) → SVG
 src/math/placeValue.ts    base-ten blocks: layout, trading rules, board image
