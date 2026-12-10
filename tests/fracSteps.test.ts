@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { dealSum, fsAsk, fsLines, fsTapSign, fsTapTile, fsValue, FRAC_STEPS_START, mayDo, qText, readSum, type LiveFracSteps, type Tok } from "../src/math/fracSteps";
+import { dealSum, fsAsk, fsPicture, fsLines, fsTapSign, fsTapTile, fsValue, FRAC_STEPS_START, mayDo, qText, readSum, type LiveFracSteps, type Tok } from "../src/math/fracSteps";
 
 const line = (t: Tok[]) => t.map((x) => (x.k === "num" ? qText(x.q) : x.k === "op" ? x.op : x.k)).join(" ");
 const opAt = (t: Tok[], n: number) => t.findIndex((x, i) => x.k === "op" && t.slice(0, i + 1).filter((y) => y.k === "op").length === n);
@@ -66,4 +66,17 @@ test("dealt sums: readable, not below 0, and every step has one right tile among
     }
     assert.equal(line(fsLines(s)!.at(-1)!.toks), qText(v!), src);
   }
+});
+
+test("pictures: the user's sum gets one for every step, and none when too fine to read", () => {
+  const Q = (n: number, d = 1) => ({ n, d });
+  assert.deepEqual(fsPicture("+", Q(1, 2), Q(1, 3)), { kind: "add", L: 6, wholes: 1, X: 3, Y: 2 });
+  assert.deepEqual(fsPicture("+", Q(5, 6), Q(1, 4)), { kind: "add", L: 12, wholes: 2, X: 10, Y: 3 });
+  assert.deepEqual(fsPicture("×", Q(13, 12), Q(24)), { kind: "of", N: 24, p: 13, q: 12, g: 2 });
+  assert.deepEqual(fsPicture("×", Q(3), Q(2, 5)), { kind: "lots", N: 3, p: 2, q: 5, wholes: 2 });
+  assert.deepEqual(fsPicture("×", Q(2, 3), Q(4, 5)), { kind: "area", a: 2, b: 3, c: 4, d: 5 });
+  assert.deepEqual(fsPicture("÷", Q(1, 2), Q(1, 3)), { kind: "fit", per: 6, wholes: 1, n: 3, m: 2 });
+  assert.equal(fsPicture("×", Q(3), Q(4)), null);
+  assert.equal(fsPicture("-", Q(1, 4), Q(1, 2)), null);
+  assert.equal(fsPicture("+", Q(7, 9), Q(80, 7)), null);
 });

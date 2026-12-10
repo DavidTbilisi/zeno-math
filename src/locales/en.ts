@@ -6549,6 +6549,14 @@ export const en = {
       },
     },
     fracSteps: {
+      pic: {
+        add: "In pieces of 1/{L}: {X} blue, then {Y} red after them.",
+        sub: "In pieces of 1/{L}: {X} blue, and the last {Y} taken away (grey).",
+        lots: "{N} lots of {p}/{q}: {N} × {p} = {k} pieces of 1/{q}.",
+        of: "{p}/{q} of {N}: {N} in {q} equal groups of {g} (the box), then {p} of those groups (blue).",
+        area: "The cells in both colours over all the cells.",
+        fit: "In small pieces of 1/{per}: the first is {n} pieces (blue), the second {m} (red). How many lots of {m} fit in {n}?",
+      },
       sum: "Sum",
       bad: "Can't read that. Use whole numbers, fractions like 3/4, + − × ÷ and brackets, at most {max} signs.",
       back: "Back",

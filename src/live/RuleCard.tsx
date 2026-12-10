@@ -39,12 +39,12 @@ const Sym = ({ x, y, t, c = INK }: { x: number; y: number; t: string; c?: string
 
 /** The picture's band, between the working and the step to answer. */
 const PY = 460;
-const [BX, BW, BH] = [40, 400, 34];
-const PALE = { blue: "#a5c8ff", red: "#ffc9c9", green: "#8ce99a" };
-type Run = [from: number, to: number, color: string];
+export const [BX, BW, BH] = [40, 400, 34];
+export const PALE = { blue: "#a5c8ff", red: "#ffc9c9", green: "#8ce99a" };
+export type Run = [from: number, to: number, color: string];
 
 /** A bar of one whole cut into `cut` pieces, a strong line every `major` of them, runs of pieces coloured in. */
-function Bar({ y, cut, major, runs }: { y: number; cut: number; major: number; runs: Run[] }) {
+export function Bar({ y, cut, major, runs }: { y: number; cut: number; major: number; runs: Run[] }) {
   const u = BW / cut;
   return (
     <g>

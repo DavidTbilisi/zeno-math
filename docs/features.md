@@ -85,7 +85,9 @@ The front page for schools and universities is published at **[davidtbilisi.gith
     plainly or in LaTeX or dealt by the die, worked out one sign at a time, each step on a new line with the number it
     made in green and the numbers it came from underlined. The pupil taps the sign to work out next (a wrong one says
     why: brackets first, × and ÷ before + and −, − and ÷ from the left), then its answer among a few tiles, with the
-    rule and the working over the common bottom written above them; wrong tiles give the rule cards' reasons.
+    rule and the working over the common bottom written above them; wrong tiles give the rule cards' reasons. Under the tiles a
+    picture of the step: + and − on one bar in pieces of the common bottom, a whole number times a fraction as groups of
+    dots (13/12 of 24) or lots on a bar, two fractions times as the square cut both ways, ÷ in small pieces.
   - *Percentages & ratios*: step-by-step solvers with Singapore bar models — p% of a number (the 1% method),
     what percent, the whole from a part, increase/decrease with a multiplier, percentage change, reverse
     percentages (with the classic mistake shown in red), simple vs compound interest; simplifying ratios (also
