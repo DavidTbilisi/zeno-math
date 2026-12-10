@@ -574,14 +574,26 @@ function netCylinder(): Piece[] {
 // ——— Number ———
 
 function fractionWall(): Piece[] {
-  const [w, h] = [420, 40];
-  const fills = [FILL.red, FILL.yellow, FILL.green, FILL.blue, FILL.violet, FILL.pink];
-  return fills.flatMap((fill, row) => {
-    const n = row + 1;
-    return Array.from({ length: n }, (_, i): Piece[] => [
-      rect((i * w) / n, row * h, w / n, h, { fill, width: 1 }),
-      text(((i + 0.5) * w) / n, row * h + h / 2, n === 1 ? "1" : `1/${n}`, 16),
-    ]).flat();
+  // One whole, then halves to twelfths (no sevenths, ninths or elevenths), a bright colour a row, white fractions.
+  const [w, h] = [516, 40];
+  const rows: [number, string][] = [
+    [1, "#e8435a"], [2, "#f47f8c"], [3, "#a97fc4"], [4, "#3f6fb0"], [5, "#40b2bd"],
+    [6, "#a9c23f"], [8, "#fbb424"], [10, "#f0883e"], [12, "#e8582a"],
+  ];
+  const white = "#ffffff";
+  return rows.flatMap(([n, fill], row) => {
+    const y = row * h;
+    return Array.from({ length: n }, (_, i): Piece[] => {
+      const cx = ((i + 0.5) * w) / n;
+      const cell = rect((i * w) / n, y, w / n, h, { fill, color: white, width: 1 });
+      if (n === 1) return [cell, text(cx, y + h / 2, "1", 22, "center", white)];
+      return [
+        cell,
+        text(cx, y + h / 2 - 10, "1", 14, "center", white),
+        seg([cx - 8, y + h / 2], [cx + 8, y + h / 2], { color: white, width: 1.5 }),
+        text(cx, y + h / 2 + 10, String(n), 14, "center", white),
+      ];
+    }).flat();
   });
 }
 
