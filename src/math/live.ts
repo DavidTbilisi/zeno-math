@@ -32,6 +32,7 @@ import { TILE_START, type LiveTileDrop } from "./tileDrop";
 import { DOUBLE_START, type LiveDouble } from "./doubleLine";
 import { PIZZA_START, type LivePizza } from "./pizzaSlice";
 import { RULE_START, type LiveRuleCard } from "./ruleCard";
+import { FRAC_STEPS_START, type LiveFracSteps } from "./fracSteps";
 import type { LiveBalance } from "./balance";
 import type { LiveMachine } from "./machine";
 import type { LiveGrow } from "./growing";
@@ -664,6 +665,7 @@ export type LiveStates = {
   doubleLine: LiveDouble;
   pizzaSlice: LivePizza;
   ruleCard: LiveRuleCard;
+  fracSteps: LiveFracSteps;
   balance: LiveBalance;
   machine: LiveMachine;
   growing: LiveGrow;
@@ -877,6 +879,7 @@ export const LIVE_SIZES: Record<LiveKind, [number, number]> = {
   doubleLine: [680, 580],
   pizzaSlice: [640, 560],
   ruleCard: [680, 920],
+  fracSteps: [680, 900],
   balance: [680, 560],
   machine: [600, 610],
   growing: [600, 660],
@@ -1092,6 +1095,7 @@ export function initialLive<K extends LiveKind>(kind: K): LiveStates[K] {
     doubleLine: DOUBLE_START,
     pizzaSlice: PIZZA_START,
     ruleCard: RULE_START,
+    fracSteps: FRAC_STEPS_START,
     balance: { mode: "puzzle", stage: 0, level: 1, seed: 1, guess: [], weighed: false, misses: 0, done: false, streak: 0, said: null },
     machine: { mode: "puzzle", stage: 0, level: 1, seed: 1, tried: [], typed: "", misses: 0, done: false, streak: 0, said: null },
     growing: { mode: "puzzle", stage: 0, level: 1, seed: 1, built: [], typed: "", misses: 0, done: false, streak: 0, said: null },

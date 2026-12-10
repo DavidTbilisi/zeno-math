@@ -72,6 +72,7 @@ import { TileDrop } from "./TileDrop";
 import { DoubleLine } from "./DoubleLine";
 import { PizzaSlice } from "./PizzaSlice";
 import { RuleCard } from "./RuleCard";
+import { FracSteps } from "./FracSteps";
 import { Balance } from "./Balance";
 import { Machine } from "./Machine";
 import { Growing } from "./Growing";
@@ -258,6 +259,7 @@ export const PIECES: { [K in LiveKind]: ComponentType<PieceProps<K>> } = {
   doubleLine: DoubleLine,
   pizzaSlice: PizzaSlice,
   ruleCard: RuleCard,
+  fracSteps: FracSteps,
   balance: Balance,
   machine: Machine,
   growing: Growing,

@@ -81,6 +81,11 @@ The front page for schools and universities is published at **[davidtbilisi.gith
     in the first's, + and − as bars re-cut into pieces of one size. Each step is answered by tapping one of a few tiles; a wrong tile is a
     common mistake (adding the tops, flipping the first fraction, adding the bottoms) and says why. The die deals
     new numbers
+  - *Fraction sums, step by step* (a live piece, Arithmetic → Fractions): a sum such as (1/2 + 1/3 + 1/4) × 24, typed
+    plainly or in LaTeX or dealt by the die, worked out one sign at a time, each step on a new line with the number it
+    made in green and the numbers it came from underlined. The pupil taps the sign to work out next (a wrong one says
+    why: brackets first, × and ÷ before + and −, − and ÷ from the left), then its answer among a few tiles, with the
+    rule and the working over the common bottom written above them; wrong tiles give the rule cards' reasons.
   - *Percentages & ratios*: step-by-step solvers with Singapore bar models — p% of a number (the 1% method),
     what percent, the whole from a part, increase/decrease with a multiplier, percentage change, reverse
     percentages (with the classic mistake shown in red), simple vs compound interest; simplifying ratios (also
