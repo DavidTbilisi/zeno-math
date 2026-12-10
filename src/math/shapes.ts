@@ -984,6 +984,15 @@ function ruleCardPreview(): Piece[] {
   ];
 }
 
+function fracStepsPreview(): Piece[] {
+  // A sum written a line per sign, the answer in green.
+  return [
+    text(115, 20, "(1/2 + 1/3) × 12", 20, "center"),
+    text(115, 62, "= 5/6 × 12", 20, "center"),
+    text(115, 104, "= 10", 20, "center", "#2f9e44"),
+  ];
+}
+
 function doubleLinePreview(): Piece[] {
   // Two lines tied at 0 and at 3 ↔ 12, the gap split into three (1 ↔ 4), and a flag on 5 with a "?" across from it.
   const x = (v: number) => 20 + v * 36;
@@ -3078,6 +3087,7 @@ export const SHAPES: readonly ShapeDef[] = [
   { id: "liveDoubleLine", build: doubleLinePreview, live: "doubleLine" },
   { id: "livePizzaSlice", build: pizzaSlicePreview, live: "pizzaSlice" },
   { id: "liveRuleCard", build: ruleCardPreview, live: "ruleCard" },
+  { id: "liveFracSteps", build: fracStepsPreview, live: "fracSteps" },
   { id: "liveBalance", build: balancePreview, live: "balance" },
   { id: "liveMachine", build: machinePreview, live: "machine" },
   { id: "liveGrowing", build: growingPreview, live: "growing" },
