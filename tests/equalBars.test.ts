@@ -2,7 +2,7 @@
 // the target and a size not used above, a tile never overfills the whole, and the notices follow the rules.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { answersOf, EQBARS_LADDER, eqBarsNotice, eqBarsNow, eqBarsTask, fits, rowStates } from "../src/math/equalBars.ts";
+import { answersOf, EQBARS_LADDER, eqBarsNotice, eqBarsNow, eqBarsTask, fits, nextSize, rowStates } from "../src/math/equalBars.ts";
 
 test("a half has five other sizes, and every board's answers fill its bars right", () => {
   assert.deepEqual(answersOf(1, 2), [4, 6, 8, 10, 12]);
@@ -27,10 +27,18 @@ test("a tile goes in only while the bar holds no more than one whole", () => {
 });
 
 test("the endless run keeps to its level, and the notices", () => {
-  for (let seed = 1; seed < 50; seed++) assert.ok(eqBarsNow({ mode: "endless", stage: 0, level: 1, seed }).n === 1);
-  assert.equal(eqBarsNow({ mode: "puzzle", stage: 0, level: 1, seed: 1 }).rows, 5);
+  for (let seed = 1; seed < 50; seed++) assert.ok(eqBarsNow({ mode: "endless", stage: 0, level: 1, seed, n: 1, d: 2, bars: 5 }).n === 1);
+  assert.equal(eqBarsNow({ mode: "puzzle", stage: 0, level: 1, seed: 1, n: 1, d: 2, bars: 5 }).rows, 5);
   assert.equal(eqBarsNotice(eqBarsTask(4, 8), [[2]], 3), "smaller");
   assert.equal(eqBarsNotice(eqBarsTask(1, 1), [[2, 2]], 3), "whole");
   assert.equal(eqBarsNotice(eqBarsTask(1, 2), [[4, 4]], 10), "streak10");
   assert.equal(eqBarsNotice(eqBarsTask(1, 2), [[4, 4]], 3), null);
+});
+
+test("free play shows the teacher's top bar, and its bottom skips sizes with no tiles", () => {
+  assert.deepEqual(eqBarsNow({ mode: "free", stage: 0, level: 1, seed: 1, n: 2, d: 5, bars: 3 }), { n: 2, d: 5, rows: 3 });
+  assert.equal(nextSize(6, 7), 8);
+  assert.equal(nextSize(8, 7), 6);
+  assert.equal(nextSize(12, 13), 12);
+  assert.equal(nextSize(1, 0), 1);
 });
