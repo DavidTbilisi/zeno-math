@@ -2,8 +2,7 @@
 // each bar (or tap them: they go to the first bar not yet right) until every bar is as long as the target, each a size
 // of its own. Tap a tile in a bar, or drag it out, to take it out; drag it to another bar to move it. Built on the game
 // shell (useGame): the board is won when every bar is right, with three stars if no tile was taken out.
-import { BAR_SIZES, EQBARS_LADDER, EQBARS_NOTICES, eqBarsNotice, eqBarsNow, fits, rowStates, type LiveEqBars, type RowState } from "../math/equalBars";
-import { TILE_COLORS } from "../math/fractionWall";
+import { BAR_COLORS, BAR_SIZES, barInk, EQBARS_LADDER, EQBARS_NOTICES, eqBarsNotice, eqBarsNow, fits, rowStates, type LiveEqBars, type RowState } from "../math/equalBars";
 import { starText } from "./ladderUi";
 import { GREEN, keyTap, RED, useDrag } from "./hand";
 import { fill, FONT, INK, SvgFrac, type PieceProps } from "./ui";
@@ -17,8 +16,8 @@ const [TW, TH] = [58, 46];
 const FRESH: Partial<LiveEqBars> = { rows: [], outs: 0, best: 0, said: null };
 
 /** A tile's label: 1 alone, else 1 over its bottom. */
-const Label = ({ den, x, y }: { den: number; x: number; y: number }) =>
-  den === 1 ? <text x={x} y={y + 7} fontSize={20} textAnchor="middle" fill={INK}>1</text> : <SvgFrac n={1} d={den} x={x} y={y} />;
+const Label = ({ den, x, y, ink = barInk(den) }: { den: number; x: number; y: number; ink?: string }) =>
+  den === 1 ? <text x={x} y={y + 7} fontSize={20} textAnchor="middle" fill={ink}>1</text> : <SvgFrac n={1} d={den} x={x} y={y} color={ink} />;
 
 export function EqualBars({ state: d, set, w: words, svgRef }: PieceProps<"equalBars">) {
   const [w, g] = [words.equalBars, words.game];
@@ -86,8 +85,8 @@ export function EqualBars({ state: d, set, w: words, svgRef }: PieceProps<"equal
         <g key={at} role={r === null ? undefined : "button"} tabIndex={r === null ? undefined : 0} aria-label={r === null ? undefined : fill(w.takeOut, { f: `1/${den}` })}
           opacity={away ? 0.35 : 1} style={{ cursor: r === null ? "default" : "grab" }}
           onPointerDown={r === null ? undefined : (e) => begin(e, { den, from: { r, at } })} onKeyDown={r === null ? undefined : (e) => keyTap(e, () => take(r, at, null))}>
-          <rect x={rect.x} y={y} width={rect.w} height={BH} fill={past ? "#ffc9c9" : TILE_COLORS[den] ?? "#e9ecef"} stroke={past ? RED : "#495057"} strokeWidth={1.5} />
-          {rect.w >= 24 && <Label den={den} x={rect.x + rect.w / 2} y={y + BH / 2} />}
+          <rect x={rect.x} y={y} width={rect.w} height={BH} fill={past ? "#ffc9c9" : BAR_COLORS[den]} stroke={past ? RED : "#00000040"} strokeWidth={1.5} />
+          {rect.w >= 24 && <Label den={den} x={rect.x + rect.w / 2} y={y + BH / 2} ink={past ? INK : undefined} />}
         </g>
       );
     });
@@ -126,15 +125,15 @@ export function EqualBars({ state: d, set, w: words, svgRef }: PieceProps<"equal
               <g key={den} role="button" tabIndex={0} aria-label={den === 1 ? "1" : `1/${den}`} style={{ cursor: "grab" }}
                 onPointerDown={(e) => begin(e, { den, from: null })}
                 onKeyDown={(e) => keyTap(e, () => tapIn(den))}>
-                <rect x={x} y={TY} width={TW} height={TH} rx={6} fill={TILE_COLORS[den] ?? "#e9ecef"} stroke="#495057" strokeWidth={2} />
+                <rect x={x} y={TY} width={TW} height={TH} rx={6} fill={BAR_COLORS[den]} stroke="#00000040" strokeWidth={2} />
                 <Label den={den} x={x + TW / 2} y={TY + TH / 2} />
               </g>
             );
           })}
           {drag?.moved && (
             <g pointerEvents="none" opacity={0.85}>
-              <rect x={drag.x - TW / 2} y={drag.y - TH / 2} width={TW} height={TH} rx={6} fill={drag.from && into === null ? "#ffc9c9" : TILE_COLORS[drag.den] ?? "#e9ecef"} stroke={drag.from && into === null ? RED : "#495057"} strokeWidth={2} />
-              <Label den={drag.den} x={drag.x} y={drag.y} />
+              <rect x={drag.x - TW / 2} y={drag.y - TH / 2} width={TW} height={TH} rx={6} fill={drag.from && into === null ? "#ffc9c9" : BAR_COLORS[drag.den]} stroke={drag.from && into === null ? RED : "#00000040"} strokeWidth={2} />
+              <Label den={drag.den} x={drag.x} y={drag.y} ink={drag.from && into === null ? INK : undefined} />
             </g>
           )}
         </svg>

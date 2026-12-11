@@ -10,6 +10,9 @@ import { sumOf } from "./fractionWall";
 export type EqBarsLevel = 1 | 2 | 3;
 /** The tray: the sizes of the fraction wall, named by their bottoms. */
 export const BAR_SIZES = [1, 2, 3, 4, 5, 6, 8, 10, 12];
+/** Each size's bright colour, and the ink its label is written in (dark only on yellow). */
+export const BAR_COLORS: Record<number, string> = { 1: "#e03131", 2: "#e64980", 3: "#f08c00", 4: "#fcc419", 5: "#40c057", 6: "#1c9fe8", 8: "#3b3b98", 10: "#9c36b5", 12: "#495057" };
+export const barInk = (den: number) => (den === 4 ? "#1e1e1e" : "#ffffff");
 /** The target as `n` tiles of 1/`d`; `rows` are as many bars as there are other sizes that make it, five at most. */
 export type EqBarsTask = { n: number; d: number; rows: number };
 /** Level 1 a unit fraction, 2 one in lowest terms, 3 one that is not (so a smaller bottom also makes it). */
