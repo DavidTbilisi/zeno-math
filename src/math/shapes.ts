@@ -901,6 +901,16 @@ function foldStripPreview(): Piece[] {
   return [...out, rect(0, 0, 160, 46, { width: 2 }), text(80, 76, "2/3 = 4/6", 18)];
 }
 
+function equalBarsPreview(): Piece[] {
+  // A half on top, and two bars beneath it showing it again as two quarters and three sixths.
+  const h = 30;
+  const bar = (y: number, den: number, k: number, fill: string) => [
+    rect(0, y, 240, h, { width: 2 }),
+    ...Array.from({ length: k }, (_, i) => rect((i * 240) / den, y, 240 / den, h, { fill, width: 1.5 })),
+  ];
+  return [...bar(0, 2, 1, FILL.yellow), ...bar(44, 4, 2, FILL.green), ...bar(88, 6, 3, FILL.blue), text(270, 20, "1/2", 16), text(270, 64, "2/4", 16), text(270, 108, "3/6", 16)];
+}
+
 function fitTilesPreview(): Piece[] {
   // A 3/4 bar with 1/3 tiles laid under it: two whole, the third cut at the bar's end.
   const out: Piece[] = [rect(0, 0, 150, 30, { fill: FILL.red, width: 2 })];
@@ -3090,6 +3100,7 @@ export const SHAPES: readonly ShapeDef[] = [
   { id: "liveStripes", build: stripesPreview, live: "stripes" },
   { id: "liveFoldStrip", build: foldStripPreview, live: "foldStrip" },
   { id: "liveFitTiles", build: fitTilesPreview, live: "fitTiles" },
+  { id: "liveEqualBars", build: equalBarsPreview, live: "equalBars" },
   { id: "liveFindWhole", build: findWholePreview, live: "findWhole" },
   { id: "liveOverflowBars", build: overflowBarsPreview, live: "overflowBars" },
   { id: "liveShareBags", build: shareBagsPreview, live: "shareBags" },

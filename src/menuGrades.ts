@@ -49,7 +49,7 @@ export const GRADE_BANDS: Readonly<Record<string, Band>> = {
   growing: [2, 7], machine: [3, 8], divisible: [4, 7], primeSlice: [4, 7], doubleLine: [5, 8],
   // fraction sense
   shadeFrac: [2, 5], fractionWall: [2, 6], equivMatch: [3, 6], fracOrder: [3, 7], stripes: [3, 6], foldStrip: [3, 6],
-  fitTiles: [5, 7], findWhole: [3, 6], overflowBars: [4, 6], shareBags: [4, 6], frogJumps: [3, 6], makeOne: [3, 6],
+  fitTiles: [5, 7], equalBars: [3, 6], findWhole: [3, 6], overflowBars: [4, 6], shareBags: [4, 6], frogJumps: [3, 6], makeOne: [3, 6],
   tileDrop: [3, 6], pizzaSlice: [2, 5], ruleCard: [5, 8], fracSteps: [5, 8],
   // algebra sense
   balance: [6, 8], exprMatch: [6, 8],

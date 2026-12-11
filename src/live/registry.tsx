@@ -63,6 +63,7 @@ import { ShadeGame } from "./ShadeGame";
 import { Stripes } from "./Stripes";
 import { FoldStrip } from "./FoldStrip";
 import { FitTiles } from "./FitTiles";
+import { EqualBars } from "./EqualBars";
 import { FindWhole } from "./FindWhole";
 import { OverflowBars } from "./OverflowBars";
 import { ShareBags } from "./ShareBags";
@@ -250,6 +251,7 @@ export const PIECES: { [K in LiveKind]: ComponentType<PieceProps<K>> } = {
   stripes: Stripes,
   foldStrip: FoldStrip,
   fitTiles: FitTiles,
+  equalBars: EqualBars,
   findWhole: FindWhole,
   overflowBars: OverflowBars,
   shareBags: ShareBags,

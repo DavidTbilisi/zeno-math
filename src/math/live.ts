@@ -23,6 +23,7 @@ import type { LiveShade } from "./shadeFrac";
 import { STRIPES_START, type LiveStripes } from "./stripes";
 import { FOLD_START, type LiveFold } from "./fold";
 import { FIT_TILES_START, type LiveFitTiles } from "./fitTiles";
+import { EQBARS_START, type LiveEqBars } from "./equalBars";
 import { WHOLE_START, type LiveFindWhole } from "./findWhole";
 import { OVERFLOW_START, type LiveOverflow } from "./overflowBars";
 import { SHARE_START, type LiveShare } from "./shareBags";
@@ -656,6 +657,7 @@ export type LiveStates = {
   stripes: LiveStripes;
   foldStrip: LiveFold;
   fitTiles: LiveFitTiles;
+  equalBars: LiveEqBars;
   findWhole: LiveFindWhole;
   overflowBars: LiveOverflow;
   shareBags: LiveShare;
@@ -870,6 +872,7 @@ export const LIVE_SIZES: Record<LiveKind, [number, number]> = {
   stripes: [660, 680],
   foldStrip: [660, 620],
   fitTiles: [660, 560],
+  equalBars: [660, 600],
   findWhole: [660, 520],
   overflowBars: [660, 560],
   shareBags: [660, 580],
@@ -1086,6 +1089,7 @@ export function initialLive<K extends LiveKind>(kind: K): LiveStates[K] {
     stripes: STRIPES_START,
     foldStrip: FOLD_START,
     fitTiles: FIT_TILES_START,
+    equalBars: EQBARS_START,
     findWhole: WHOLE_START,
     overflowBars: OVERFLOW_START,
     shareBags: SHARE_START,

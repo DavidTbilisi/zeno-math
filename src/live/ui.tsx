@@ -46,12 +46,12 @@ export function Stepper({ value, min, max, onChange, less, more }: { value: numb
 }
 
 /** A fraction top over bottom, in SVG. */
-export function SvgFrac({ n, d, x, y, size = 16 }: { n: number; d: number; x: number; y: number; size?: number }) {
+export function SvgFrac({ n, d, x, y, size = 16, color = INK }: { n: number; d: number; x: number; y: number; size?: number; color?: string }) {
   const w = Math.max(String(n).length, String(d).length) * size * 0.6 + 4;
   return (
-    <g fontSize={size} textAnchor="middle" fill={INK}>
+    <g fontSize={size} textAnchor="middle" fill={color}>
       <text x={x} y={y - size * 0.15}>{n}</text>
-      <line x1={x - w / 2} y1={y + size * 0.05} x2={x + w / 2} y2={y + size * 0.05} stroke={INK} strokeWidth={1.5} />
+      <line x1={x - w / 2} y1={y + size * 0.05} x2={x + w / 2} y2={y + size * 0.05} stroke={color} strokeWidth={1.5} />
       <text x={x} y={y + size * 0.95}>{d}</text>
     </g>
   );

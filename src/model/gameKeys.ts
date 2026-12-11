@@ -29,6 +29,7 @@ export const GAME_KEYS = {
   stripes: "zeno.stripes.v1",
   foldStrip: "zeno.foldstrip.v1",
   fitTiles: "zeno.fittiles.v1",
+  equalBars: "zeno.equalbars.v1",
   findWhole: "zeno.findwhole.v1",
   overflowBars: "zeno.overflow.v1",
   shareBags: "zeno.sharebags.v1",
