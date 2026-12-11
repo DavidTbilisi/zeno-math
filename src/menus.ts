@@ -329,6 +329,7 @@ export const MENUS: MenuGroup[] = [
           { live: "shadeFrac", icon: "◔" },
           { live: "fractionWall", icon: "▤" },
           { live: "equivMatch", icon: "🃏" },
+          { live: "equalBars", icon: "▥" },
           { live: "fracOrder", icon: "⇢" },
           { live: "stripes", icon: "▦" },
           { live: "foldStrip", icon: "🗞" },
