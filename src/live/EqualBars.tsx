@@ -1,10 +1,12 @@
 // Equal bars: the target bar on top and empty bars of the same whole beneath; drag tiles of one size from the tray into
 // each bar (or tap them: they go to the first bar not yet right) until every bar is as long as the target, each a size
 // of its own. Tap a tile in a bar, or drag it out, to take it out; drag it to another bar to move it. Built on the game
-// shell (useGame): the board is won when every bar is right, with three stars if no tile was taken out.
-import { BAR_COLORS, BAR_SIZES, barInk, EQBARS_LADDER, EQBARS_NOTICES, eqBarsNotice, eqBarsNow, fits, rowStates, type LiveEqBars, type RowState } from "../math/equalBars";
+// shell (useGame): the board is won when every bar is right, with three stars if no tile was taken out. Free play is for
+// explaining: any top bar and any number of bars, nothing scored. Under the bars a ruler from 0 to 1 marks the cuts of
+// every right bar, so they all land on the same point.
+import { BAR_COLORS, BAR_SIZES, barInk, barText, EQBARS_LADDER, EQBARS_NOTICES, eqBarsNotice, eqBarsNow, fits, nextSize, rowStates, type LiveEqBars, type RowState } from "../math/equalBars";
 import { starText } from "./ladderUi";
-import { GREEN, keyTap, RED, useDrag } from "./hand";
+import { GREEN, keyTap, NumBox, RED, useDrag } from "./hand";
 import { fill, FONT, INK, SvgFrac, type PieceProps } from "./ui";
 import { GameActions, GameHead, Said, Stage, useGame, type Line } from "./useGame";
 
@@ -21,18 +23,21 @@ const Label = ({ den, x, y, ink = barInk(den) }: { den: number; x: number; y: nu
 
 export function EqualBars({ state: d, set, w: words, svgRef }: PieceProps<"equalBars">) {
   const [w, g] = [words.equalBars, words.game];
-  const game = useGame({ key: "zeno.equalbars.v1", size: EQBARS_LADDER.length, notices: EQBARS_NOTICES, modes: ["puzzle", "endless"], state: d, set, fresh: FRESH });
+  const game = useGame({ key: "zeno.equalbars.v1", size: EQBARS_LADDER.length, notices: EQBARS_NOTICES, modes: ["puzzle", "endless", "free"], state: d, set, fresh: FRESH });
   const t = eqBarsNow(d);
   const rows = Array.from({ length: t.rows }, (_, i) => d.rows[i] ?? []);
   const states = rowStates(t, rows);
   const rowY = (i: number) => TOP + ROW * (i + 1);
-  const TY = rowY(t.rows) + 8;
+  const free = d.mode === "free";
+  /** The ruler's line, under the bars; the tray under it. */
+  const RL = rowY(t.rows) + 26;
+  const TY = RL + 60;
   const H = TY + TH + 12;
   const f = t.n === t.d ? "1" : `${t.n}/${t.d}`;
 
   const put = (next: number[][], out = false) => {
     const outs = d.outs + (out ? 1 : 0);
-    if (!rowStates(t, next).every((s) => s === "right")) return set({ ...d, rows: next, outs, said: null });
+    if (free || !rowStates(t, next).every((s) => s === "right")) return set({ ...d, rows: next, outs, said: null });
     const stars = outs ? 2 : 3;
     if (stars > d.best) return game.win({ stars, clean: stars === 3, counts: d.best === 0, notice: (streak) => eqBarsNotice(t, next, streak), patch: { rows: next, outs, best: stars } });
     game.spot({ rows: next, outs }, null);
@@ -41,7 +46,7 @@ export function EqualBars({ state: d, set, w: words, svgRef }: PieceProps<"equal
   const take = (r: number, at: number, to: number | null) =>
     put(rows.map((row, i) => (i === r ? row.filter((_, j) => j !== at) : i === to ? [...row, rows[r][at]] : row)), true);
   const tapIn = (den: number) => {
-    const r = rows.findIndex((row, i) => states[i] !== "right" && fits(row, den));
+    const r = rows.findIndex((row, i) => states[i] !== "right" && row.every((x) => x === den) && fits(row, den));
     if (r >= 0) add(r, den);
   };
   const barAt = (y: number) => {
@@ -49,7 +54,7 @@ export function EqualBars({ state: d, set, w: words, svgRef }: PieceProps<"equal
     return r >= 0 && r < t.rows ? r : null;
   };
 
-  // A tray tile tapped goes to the first bar not yet right that it fits; dragged, to the bar it is let go on. A bar's tile
+  // A tray tile tapped goes to the first bar not yet right that is empty or all its size and has room; dragged, to the bar it is let go on. A bar's tile
   // tapped, or dragged off its bar, comes out (into another bar if let go on one).
   const { drag, begin, svgProps } = useDrag<{ den: number; from: { r: number; at: number } | null }>((p) => {
     const to = barAt(p.y);
@@ -69,7 +74,7 @@ export function EqualBars({ state: d, set, w: words, svgRef }: PieceProps<"equal
   const done = found === t.rows;
   const line: Line = {
     tone: d.said?.kind === "notice" ? "notice" : done ? "ok" : "hint",
-    text: `${d.said?.kind === "notice" ? `${w.notices[d.said.key]} ` : ""}${done ? fill(w.done, { f, stars: starText(d.outs ? 2 : 3) }) : found ? fill(w.found, { k: found, n: t.rows }) : w.hint}`,
+    text: `${d.said?.kind === "notice" ? `${w.notices[d.said.key]} ` : ""}${done ? (free ? fill(w.freeDone, { f }) : fill(w.done, { f, stars: starText(d.outs ? 2 : 3) })) : found ? fill(w.found, { k: found, n: t.rows }) : w.hint}`,
   };
   const ask = t.rows === 1 ? fill(w.askOne, { f }) : fill(w.ask, { k: t.rows, f });
   const end = BX + (BW * t.n) / t.d;
@@ -98,7 +103,20 @@ export function EqualBars({ state: d, set, w: words, svgRef }: PieceProps<"equal
       <Stage game={game} stars={d.best} done={done} g={g} notices={w.notices}>
         <svg ref={svgRef} width={W} height={H} viewBox={`0 0 ${W} ${H}`} fontFamily={FONT} className="hand-pic" style={{ touchAction: "none" }} {...svgProps} aria-label={ask}>
           <rect width={W} height={H} fill="#fff" />
-          <text x={W / 2} y={26} fontSize={20} fontWeight={700} textAnchor="middle" fill="#1971c2">{ask}</text>
+          {free ? (
+            <g fontSize={16} fill={INK}>
+              {/* The teacher's top bar and how many bars: a new choice empties the bars. */}
+              <text x={BX} y={28}>{w.top}</text>
+              <NumBox x={BX + 90} y={4} w={44} h={36} size={18} value={t.n} min={1} max={t.d} label={w.topN} onChange={(n) => set({ ...d, n, rows: [], said: null })} />
+              <text x={BX + 142} y={28} fontSize={22}>/</text>
+              <NumBox x={BX + 156} y={4} w={44} h={36} size={18} value={t.d} min={1} max={12} label={w.topD}
+                onChange={(v) => { const dd = nextSize(t.d, v); set({ ...d, d: dd, n: Math.min(t.n, dd), rows: [], said: null }); }} />
+              <text x={BX + 240} y={28}>{w.bars}</text>
+              <NumBox x={BX + 330} y={4} w={44} h={36} size={18} value={t.rows} min={1} max={6} label={w.bars} onChange={(bars) => set({ ...d, bars, rows: d.rows.slice(0, bars), said: null })} />
+            </g>
+          ) : (
+            <text x={W / 2} y={26} fontSize={20} fontWeight={700} textAnchor="middle" fill="#1971c2">{ask}</text>
+          )}
           {/* The target: one whole with its tiles in it. */}
           <rect x={BX} y={TOP} width={BW} height={BH} fill="#fff" stroke={INK} strokeWidth={2.5} />
           {bar(TOP, Array<number>(t.n).fill(t.d), null, null)}
@@ -118,6 +136,21 @@ export function EqualBars({ state: d, set, w: words, svgRef }: PieceProps<"equal
               </g>
             );
           })}
+          {/* The ruler: 0 to 1 at the bars' scale, each right bar's cuts in its colour, all meeting at the target. */}
+          <g pointerEvents="none">
+            <line x1={BX} y1={RL} x2={BX + BW} y2={RL} stroke={INK} strokeWidth={2} />
+            {rows.flatMap((row, r) => (states[r] === "right" ? Array.from({ length: row[0] - 1 }, (_, k) => (
+              <line key={`${r}.${k}`} x1={BX + (BW * (k + 1)) / row[0]} y1={RL - 12 - 5 * r} x2={BX + (BW * (k + 1)) / row[0]} y2={RL} stroke={BAR_COLORS[row[0]]} strokeWidth={2} />
+            )) : []))}
+            {[0, 1].map((v) => <line key={v} x1={BX + BW * v} y1={RL - 10} x2={BX + BW * v} y2={RL + 6} stroke={INK} strokeWidth={2} />)}
+            <text x={BX} y={RL + 22} fontSize={14} textAnchor="middle" fill={INK}>0</text>
+            {end < BX + BW - 1 && <text x={BX + BW} y={RL + 22} fontSize={14} textAnchor="middle" fill={INK}>1</text>}
+            <line x1={end} y1={RL - 22} x2={end} y2={RL + 8} stroke={INK} strokeWidth={3} />
+            <text x={Math.min(Math.max(end, 150), W - 150)} y={RL + 42} fontSize={17} fontWeight={700} textAnchor="middle" fill={INK}>
+              {f}
+              {rows.map((row, r) => states[r] === "right" && <tspan key={r}> = <tspan fill={barText(row[0])}>{row.length}/{row[0]}</tspan></tspan>)}
+            </text>
+          </g>
           {/* The tray: one tile of every size. */}
           {BAR_SIZES.map((den, i) => {
             const x = BX + i * (TW + 8);

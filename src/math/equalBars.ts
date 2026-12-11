@@ -4,7 +4,7 @@
 // and a size no bar above it (nor the target) already used. Three stars when no tile was ever taken out, two otherwise.
 import { Frac } from "./fraction";
 import { rng } from "./random";
-import type { EndlessGame } from "./ladder";
+import type { EndlessGame, GameMode } from "./ladder";
 import { sumOf } from "./fractionWall";
 
 export type EqBarsLevel = 1 | 2 | 3;
@@ -47,6 +47,12 @@ export function rowStates(t: EqBarsTask, rows: number[][]): RowState[] {
 /** A tile of size `den` can go in a bar while the bar holds no more than one whole. */
 export const fits = (row: number[], den: number) => !Frac.ONE.sub(sumOf([...row, den])).isNeg();
 
+/** The next tray size up or down from `from` (free play's bottom skips 7, 9 and 11, which have no tiles). */
+export const nextSize = (from: number, to: number) =>
+  to > from ? BAR_SIZES.find((s) => s > from) ?? from : [...BAR_SIZES].reverse().find((s) => s < from) ?? from;
+/** A size's colour for writing on white: the yellow is too pale, so a darker orange. */
+export const barText = (den: number) => (den === 4 ? "#e67700" : BAR_COLORS[den]);
+
 export type EqBarsNotice = "smaller" | "whole" | "streak10";
 export const EQBARS_NOTICES: EqBarsNotice[] = ["smaller", "whole", "streak10"];
 /** What a finished board shows: ten in a row, a bar with a smaller bottom than the target's, or a whole as tiles. */
@@ -57,7 +63,12 @@ export function eqBarsNotice(t: EqBarsTask, rows: number[][], streak: number): E
   return null;
 }
 
-export type LiveEqBars = EndlessGame<EqBarsNotice, EqBarsLevel> & {
+export type LiveEqBars = Omit<EndlessGame<EqBarsNotice, EqBarsLevel>, "mode"> & {
+  mode: GameMode;
+  /** Free play's top bar, n tiles of 1/d, and how many bars beneath it: the teacher's choice. */
+  n: number;
+  d: number;
+  bars: number;
   /** The tiles in each bar, top to bottom. */
   rows: number[][];
   /** Tiles taken out on this board; any at all costs the third star. */
@@ -65,9 +76,10 @@ export type LiveEqBars = EndlessGame<EqBarsNotice, EqBarsLevel> & {
   /** The best stars this board has earned so far. */
   best: number;
 };
-export const EQBARS_START: LiveEqBars = { mode: "puzzle", stage: 0, level: 1, seed: 1, rows: [], outs: 0, best: 0, streak: 0, said: null };
+export const EQBARS_START: LiveEqBars = { mode: "puzzle", stage: 0, level: 1, seed: 1, rows: [], outs: 0, best: 0, streak: 0, said: null, n: 1, d: 2, bars: 5 };
 
-export function eqBarsNow(d: Pick<LiveEqBars, "mode" | "stage" | "level" | "seed">): EqBarsTask {
+export function eqBarsNow(d: Pick<LiveEqBars, "mode" | "stage" | "level" | "seed" | "n" | "d" | "bars">): EqBarsTask {
+  if (d.mode === "free") return { n: d.n, d: d.d, rows: d.bars };
   if (d.mode === "puzzle") return eqBarsTask(...EQBARS_LADDER[d.stage]);
   const pool = POOLS[d.level];
   return eqBarsTask(...pool[Math.floor(rng(d.seed)() * pool.length)]);
