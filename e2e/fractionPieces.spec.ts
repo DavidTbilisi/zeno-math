@@ -1,4 +1,4 @@
-// The fraction wall and the fraction circles are one group of pieces, each piece a group of its own: after an ungroup a
+// The fraction wall, circles and strips are one group of pieces, each piece a group of its own: after an ungroup a
 // piece drags off with its fraction on it, and the pieces around it stay put.
 import { expect, test } from "@playwright/test";
 
@@ -10,6 +10,8 @@ const cases = [
   { name: "Fraction wall", pieces: 51, grab: [0, 0], label: ["1", "5"] },
   // Up and to the right of the centre is the first quarter.
   { name: "Circle in quarters", pieces: 4, grab: [45, -45], label: ["1", "4"] },
+  // The strip is 480 wide in eighths: the fifth eighth starts at the middle.
+  { name: "Strip in eighths", pieces: 8, grab: [20, 0], label: ["1", "8"] },
 ];
 
 for (const { name, pieces, grab, label } of cases) {

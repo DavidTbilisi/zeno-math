@@ -5566,6 +5566,8 @@ export const ru: Dict = {
       fractionWall: "Стена дробей",
       quarters: "Круг на четверти",
       eighths: "Круг на восьмые",
+      stripQuarters: "Полоска на четверти",
+      stripEighths: "Полоска на восьмые",
       tenFrame: "Рамка на десять",
       hundredSquare: "Таблица от 1 до 100",
       thousandCube: "Тысяча (куб)",
