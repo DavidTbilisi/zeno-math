@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useI18n } from "../i18n";
 import type { Dict } from "../locales/en";
 import { isLiveEntry, MENUS, type MenuEntry } from "../menus";
+import type { ShapeDef } from "../math/shapes";
 import { TOOLS, type ToolKind } from "../tools";
+import { sectionShapes } from "./ShapesPanel";
 
 type Entry = {
   kind: ToolKind;
@@ -13,8 +15,10 @@ type Entry = {
   /** Algorithm names and the like that live inside a tab. */
   names: string[];
   hint: string;
-  /** A tab inside a tool, not a menu entry. */
+  /** A tab inside a tool or a shape: listed only when searched for. */
   topic: boolean;
+  /** A picture or live piece from the Shapes panel, put on the board instead of opening a tool. */
+  shape?: ShapeDef;
 };
 
 /** Case- and accent-insensitive: "Dijkstra" finds "dijkstra", "е" finds "ё". */
@@ -35,6 +39,20 @@ function entries(t: Dict): Entry[] {
       for (const [key, label] of Object.entries(topics))
         out.push({ kind: it.kind, start: key, icon: it.icon, title: t[it.label], sub: label, names: Object.values(names[key] ?? {}), hint: hints[key] ?? "", topic: true });
     }
+  // The Shapes panel's pieces and pictures, after the tools, under their menu heading.
+  for (const menu of MENUS)
+    for (const sec of menu.sections)
+      for (const shape of sectionShapes(sec))
+        out.push({
+          kind: "mental", // unused: a shape is inserted, not opened
+          icon: shape.live ? "✋" : "◇",
+          title: t.shapes.names[shape.id as keyof Dict["shapes"]["names"]] ?? shape.id,
+          sub: `${t.shapes.button} · ${t[sec.title ?? menu.title ?? menu.label]}`,
+          names: [],
+          hint: "",
+          topic: true,
+          shape,
+        });
   return out;
 }
 
@@ -70,8 +88,8 @@ function search(all: Entry[], query: string): { e: Entry; via?: string }[] {
   return scored.sort((a, b) => a.score - b.score || a.i - b.i).slice(0, 12);
 }
 
-/** Ctrl+K or "/": find any tool or tab by name, in the current language, and open it. */
-export function CommandPalette({ onPick, onClose }: { onPick: (kind: ToolKind, start?: string) => void; onClose: () => void }) {
+/** Ctrl+K or "/": find any tool, tab or shape by name, in the current language, and open it. */
+export function CommandPalette({ onPick, onShape, onClose }: { onPick: (kind: ToolKind, start?: string) => void; onShape: (shape: ShapeDef) => void; onClose: () => void }) {
   const { t } = useI18n();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -86,7 +104,8 @@ export function CommandPalette({ onPick, onClose }: { onPick: (kind: ToolKind, s
 
   const pick = (i: number) => {
     const r = results[i];
-    if (r) onPick(r.e.kind, r.e.start);
+    if (r?.e.shape) onShape(r.e.shape);
+    else if (r) onPick(r.e.kind, r.e.start);
   };
 
   return (
@@ -120,7 +139,7 @@ export function CommandPalette({ onPick, onClose }: { onPick: (kind: ToolKind, s
         <ul className="palette-list" id="palette-list" role="listbox" ref={list}>
           {results.map(({ e, via }, i) => (
             <li
-              key={`${e.kind}-${e.start ?? ""}-${i}`}
+              key={`${e.shape?.id ?? e.kind}-${e.start ?? ""}-${i}`}
               id={`palette-${i}`}
               data-i={i}
               role="option"

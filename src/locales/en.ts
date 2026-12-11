@@ -59,7 +59,7 @@ export const en = {
   fullEditor: "Full editor…",
   duplicate: "Duplicate",
   panelFullOnly: "This one changes in its full editor.",
-  searchTools: "Find a tool or topic…",
+  searchTools: "Find a tool, topic or shape…",
   searchNone: "Nothing found.",
   searchButton: "Find a tool (Ctrl+K or /)",
   close: "Close",

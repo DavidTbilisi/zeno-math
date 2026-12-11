@@ -60,7 +60,7 @@ export const ru: Dict = {
   fullEditor: "Полный редактор…",
   duplicate: "Дублировать",
   panelFullOnly: "Это меняется в полном редакторе.",
-  searchTools: "Найти инструмент или тему…",
+  searchTools: "Найти инструмент, тему или фигуру…",
   searchNone: "Ничего не найдено.",
   searchButton: "Найти инструмент (Ctrl+K или /)",
   close: "Закрыть",

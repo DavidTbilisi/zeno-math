@@ -60,7 +60,7 @@ export const ka: Dict = {
   fullEditor: "სრული რედაქტორი…",
   duplicate: "დუბლირება",
   panelFullOnly: "ეს სრულ რედაქტორში იცვლება.",
-  searchTools: "ინსტრუმენტის ან თემის ძებნა…",
+  searchTools: "ინსტრუმენტის, თემის ან ფიგურის ძებნა…",
   searchNone: "ვერაფერი მოიძებნა.",
   searchButton: "ინსტრუმენტის ძებნა (Ctrl+K ან /)",
   close: "დახურვა",
