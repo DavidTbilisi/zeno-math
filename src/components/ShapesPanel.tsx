@@ -19,7 +19,7 @@ import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
 import { useI18n } from "../i18n";
 import { SHAPES, type Piece, type ShapeDef, type ShapeWords } from "../math/shapes";
 import { liveElement } from "../live/element";
-import { isLiveEntry, MENUS } from "../menus";
+import { isLiveEntry, MENUS, type MenuSection } from "../menus";
 
 export const SHAPES_TAB = "maths";
 const INK = "#1e1e1e";
@@ -28,6 +28,11 @@ const INK = "#1e1e1e";
 const thumbCache = new Map<string, Record<string, string>>();
 const BY_LIVE = new Map(SHAPES.filter((s) => s.live).map((s) => [s.live!, s]));
 const BY_ID = new Map(SHAPES.map((s) => [s.id, s]));
+/** A menu section's shapes in the panel's order: its live pieces, then its pictures. */
+export const sectionShapes = (sec: MenuSection): ShapeDef[] => [
+  ...sec.items.filter(isLiveEntry).flatMap((e) => BY_LIVE.get(e.live) ?? []),
+  ...(sec.shapes ?? []).flatMap((id) => BY_ID.get(id) ?? []),
+];
 
 /**
  * Where something w × h wide can go at x without covering anything: from y, slid down below whatever it would
@@ -140,6 +145,9 @@ export function placeOnBoard(ex: ExcalidrawImperativeAPI, els: ExcalidrawElement
 
 /** A picture's elements; a base-ten block's are marked as one, so a double-click can split it (blockSplit.ts). */
 const shapeElements = (shape: ShapeDef, words: ShapeWords) => toElements(shape.build(words), shape.block && { block: shape.block });
+/** A shape or live piece in the free spot in the middle of the view, as a click on its tile does. */
+export const insertShape = (ex: ExcalidrawImperativeAPI, shape: ShapeDef, words: ShapeWords) =>
+  placeOnBoard(ex, shape.live ? [liveElement(shape.live)] : shapeElements(shape, words));
 
 function Tile({ shape, words, name, hint, thumb, onInsert }: { shape: ShapeDef; words: ShapeWords; name: string; hint?: string; thumb?: string; onInsert: (s: ShapeDef) => void }) {
   return (
@@ -205,7 +213,7 @@ export function ShapesPanel({ api, theme }: { api: () => ExcalidrawImperativeAPI
 
   const insert = (shape: ShapeDef) => {
     const ex = api();
-    if (ex) placeOnBoard(ex, shape.live ? [liveElement(shape.live)] : shapeElements(shape, words));
+    if (ex) insertShape(ex, shape, words);
   };
 
   const svg = thumbs.key === key ? thumbs.svg : {};
@@ -217,10 +225,7 @@ export function ShapesPanel({ api, theme }: { api: () => ExcalidrawImperativeAPI
       {/* Under the toolbar menu and heading each piece has there, in the same order: live pieces, then pictures. */}
       {MENUS.map((m) => {
         const sections = m.sections
-          .map((sec) => ({
-            title: sec.title,
-            shapes: [...sec.items.filter(isLiveEntry).flatMap((e) => BY_LIVE.get(e.live) ?? []), ...(sec.shapes ?? []).flatMap((id) => BY_ID.get(id) ?? [])],
-          }))
+          .map((sec) => ({ title: sec.title, shapes: sectionShapes(sec) }))
           .filter((sec) => sec.shapes.length);
         return sections.length ? (
           <section key={m.label}>

@@ -29,7 +29,7 @@ import { blockDoubleClick } from "../components/blockSplit";
 import { ItemPanel, PanelSlot, type Flushes, type ScreenBox } from "../components/ItemPanel";
 import { SHAPES } from "../math/shapes";
 import { itemAt } from "../live/hit";
-import { freeY, midX, placeOnBoard, showClear, ShapesPanel, SHAPES_TAB, shapesIcon } from "../components/ShapesPanel";
+import { freeY, insertShape, midX, placeOnBoard, showClear, ShapesPanel, SHAPES_TAB, shapesIcon } from "../components/ShapesPanel";
 import { isLiveLink, liveDataOf, liveElement, type LiveData } from "../live/element";
 import { LiveView, type LiveHost } from "../live/LiveView";
 import { isLiveKind, LIVE_SIZES, type LiveKind } from "../math/live";
@@ -1124,6 +1124,15 @@ export function BoardPage({ id }: { id: string }) {
             // The tool dialog hands focus back to whatever had it before the search.
             paletteOpener.current?.focus();
             open({ kind, start });
+          }}
+          onShape={(shape) => {
+            setPalette(false);
+            const ex = excalidraw.current;
+            if (!ex) return;
+            if (shape.live) seen("tool", shape.live);
+            insertShape(ex, shape, t.shapes.words);
+            // Like Insert: the keyboard goes to the board, where the new shape is selected.
+            document.querySelector<HTMLElement>(".excalidraw-container")?.focus({ preventScroll: true });
           }}
         />
       )}
