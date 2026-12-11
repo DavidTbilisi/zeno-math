@@ -64,7 +64,7 @@ export const MENUS: MenuGroup[] = [
           { live: "decGrid", icon: "▦" },
           { live: "twoChanges", icon: "%" },
           { live: "percentHand", icon: "▭" },
-        ], shapes: ["fractionWall", "quarters", "eighths", "numberLine01"],
+        ], shapes: ["fractionWall", "quarters", "eighths", "stripQuarters", "stripEighths", "numberLine01"],
       },
       { title: "secTime", items: [{ live: "clock", icon: "🕒" }], shapes: ["clock"] },
     ],

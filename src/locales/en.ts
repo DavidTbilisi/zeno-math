@@ -5567,6 +5567,8 @@ export const en = {
       fractionWall: "Fraction wall",
       quarters: "Circle in quarters",
       eighths: "Circle in eighths",
+      stripQuarters: "Strip in quarters",
+      stripEighths: "Strip in eighths",
       tenFrame: "Ten frame",
       hundredSquare: "Hundred square",
       thousandCube: "Thousand (cube)",

@@ -604,6 +604,13 @@ function fractionWall(): Piece[] {
 }
 
 const fractionCircle = (n: number) => (): Piece[] => Array.from({ length: n }, (_, i) => wedge(110, 110, 100, 90 - (360 * i) / n, 90 - (360 * (i + 1)) / n));
+/** A strip cut into n coloured tiles, each labelled 1/n and grouped with its label, so it drags off after an ungroup. */
+const fractionStrip = (n: number) => (): Piece[] => {
+  const [w, h] = [480, 48];
+  return Array.from({ length: n }, (_, i) =>
+    [rect((i * w) / n, 0, w / n, h, { fill: FRACTION_COLOR[n], color: WHITE, width: 1 }), ...unitLabel(((i + 0.5) * w) / n, h / 2, n)].map((p) => ({ ...p, tile: i })),
+  ).flat();
+};
 /** A circle cut into n coloured sectors, each labelled 1/n and grouped with its label, so it drags off after an ungroup. */
 const fractionPie = (n: number) => (): Piece[] =>
   fractionCircle(n)().flatMap((sector, i) => {
@@ -3346,6 +3353,8 @@ export const SHAPES: readonly ShapeDef[] = [
   { id: "fractionWall", build: fractionWall },
   { id: "quarters", build: fractionPie(4) },
   { id: "eighths", build: fractionPie(8) },
+  { id: "stripQuarters", build: fractionStrip(4) },
+  { id: "stripEighths", build: fractionStrip(8) },
   { id: "tenFrame", build: tenFrame },
   { id: "hundredSquare", build: hundredSquare },
   { id: "thousandCube", build: () => blockPieces("th", 0, 0), block: "th" },

@@ -5566,6 +5566,8 @@ export const ka: Dict = {
       fractionWall: "წილადების კედელი",
       quarters: "წრე მეოთხედებად",
       eighths: "წრე მერვედებად",
+      stripQuarters: "ზოლი მეოთხედებად",
+      stripEighths: "ზოლი მერვედებად",
       tenFrame: "ათის ჩარჩო",
       hundredSquare: "ცხრილი 1-დან 100-მდე",
       thousandCube: "ათასეული (კუბი)",
