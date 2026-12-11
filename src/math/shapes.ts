@@ -12,11 +12,13 @@ import { cornersOf, polygonAt, SQUARE_SOLUTION } from "./tessellate";
 
 export type Pt = readonly [number, number];
 type Style = { color?: string; width?: number; dashed?: boolean; fill?: string };
-export type Piece =
+/** `tile`: parts with the same number get a group of their own inside the piece's, so after an ungroup they still move together. */
+export type Piece = { tile?: number } & (
   | ({ kind: "path"; points: Pt[]; closed?: boolean; arrows?: "end" | "both" } & Style)
   | ({ kind: "ellipse"; cx: number; cy: number; rx: number; ry: number } & Style)
   | ({ kind: "rect"; x: number; y: number; w: number; h: number; round?: boolean } & Style)
-  | { kind: "text"; x: number; y: number; text: string; size: number; align: "left" | "center" | "right"; color?: string };
+  | { kind: "text"; x: number; y: number; text: string; size: number; align: "left" | "center" | "right"; color?: string }
+);
 
 /** The words some pieces write on themselves, in the board's language. */
 export type ShapeWords = {
@@ -586,13 +588,17 @@ function fractionWall(): Piece[] {
     return Array.from({ length: n }, (_, i): Piece[] => {
       const cx = ((i + 0.5) * w) / n;
       const cell = rect((i * w) / n, y, w / n, h, { fill, color: white, width: 1 });
-      if (n === 1) return [cell, text(cx, y + h / 2, "1", 22, "center", white)];
-      return [
-        cell,
-        text(cx, y + h / 2 - 10, "1", 14, "center", white),
-        seg([cx - 8, y + h / 2], [cx + 8, y + h / 2], { color: white, width: 1.5 }),
-        text(cx, y + h / 2 + 10, String(n), 14, "center", white),
-      ];
+      const parts =
+        n === 1
+          ? [cell, text(cx, y + h / 2, "1", 22, "center", white)]
+          : [
+              cell,
+              text(cx, y + h / 2 - 10, "1", 14, "center", white),
+              seg([cx - 8, y + h / 2], [cx + 8, y + h / 2], { color: white, width: 1.5 }),
+              text(cx, y + h / 2 + 10, String(n), 14, "center", white),
+            ];
+      // Each tile its own group inside the wall, so after an ungroup a tile drags off with its label.
+      return parts.map((p) => ({ ...p, tile: row * 100 + i }));
     }).flat();
   });
 }
