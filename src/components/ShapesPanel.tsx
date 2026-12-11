@@ -51,8 +51,12 @@ export function freeY(elements: readonly ExcalidrawElement[], x: number, y: numb
 export function toElements(pieces: Piece[], customData?: Record<string, unknown>): NonDeleted<ExcalidrawElement>[] {
   const group = crypto.randomUUID();
   const anchors = new Map<string, Extract<Piece, { kind: "text" }>>();
-  const common = (id: string) => ({ id, groupIds: [group], roughness: 0, opacity: 100, ...(customData && { customData }) });
+  const tiles = new Map<number, string>();
+  const tileGroup = (t: number) => tiles.get(t) ?? tiles.set(t, crypto.randomUUID()).get(t)!;
   const skeletons = pieces.map((p): ExcalidrawElementSkeleton => {
+    // Excalidraw lists groups innermost first.
+    const groupIds = p.tile === undefined ? [group] : [tileGroup(p.tile), group];
+    const common = (id: string) => ({ id, groupIds, roughness: 0, opacity: 100, ...(customData && { customData }) });
     const id = crypto.randomUUID();
     if (p.kind === "text") {
       anchors.set(id, p);
@@ -119,7 +123,7 @@ export function placeOnBoard(ex: ExcalidrawImperativeAPI, els: ExcalidrawElement
   const scene = ex.getSceneElementsIncludingDeleted();
   const y = freeY(scene, x, height / 2 / zoom.value - scrollY - h / 2, w, h);
   const placed = els.map((el) => ({ ...el, x: el.x + x - x0, y: el.y + y - y0 }));
-  const group = placed[0].groupIds[0];
+  const group = placed[0].groupIds.at(-1);
   ex.updateScene({
     elements: [...scene, ...placed],
     appState: {
