@@ -575,35 +575,41 @@ function netCylinder(): Piece[] {
 
 // ——— Number ———
 
+// A bright colour for each size of piece, the same on the fraction wall and the fraction circles; labels are white.
+const FRACTION_COLOR: Record<number, string> = {
+  1: "#e8435a", 2: "#f47f8c", 3: "#a97fc4", 4: "#3f6fb0", 5: "#40b2bd", 6: "#a9c23f", 8: "#fbb424", 10: "#f0883e", 12: "#e8582a",
+};
+const WHITE = "#ffffff";
+/** 1/n written as a stacked fraction centred on (cx, cy), or a plain 1 for the whole. */
+const unitLabel = (cx: number, cy: number, n: number): Piece[] =>
+  n === 1
+    ? [text(cx, cy, "1", 22, "center", WHITE)]
+    : [
+        text(cx, cy - 10, "1", 14, "center", WHITE),
+        seg([cx - 8, cy], [cx + 8, cy], { color: WHITE, width: 1.5 }),
+        text(cx, cy + 10, String(n), 14, "center", WHITE),
+      ];
+
 function fractionWall(): Piece[] {
-  // One whole, then halves to twelfths (no sevenths, ninths or elevenths), a bright colour a row, white fractions.
+  // One whole, then halves to twelfths (no sevenths, ninths or elevenths), a row a size.
   const [w, h] = [516, 40];
-  const rows: [number, string][] = [
-    [1, "#e8435a"], [2, "#f47f8c"], [3, "#a97fc4"], [4, "#3f6fb0"], [5, "#40b2bd"],
-    [6, "#a9c23f"], [8, "#fbb424"], [10, "#f0883e"], [12, "#e8582a"],
-  ];
-  const white = "#ffffff";
-  return rows.flatMap(([n, fill], row) => {
+  return [1, 2, 3, 4, 5, 6, 8, 10, 12].flatMap((n, row) => {
     const y = row * h;
     return Array.from({ length: n }, (_, i): Piece[] => {
-      const cx = ((i + 0.5) * w) / n;
-      const cell = rect((i * w) / n, y, w / n, h, { fill, color: white, width: 1 });
-      const parts =
-        n === 1
-          ? [cell, text(cx, y + h / 2, "1", 22, "center", white)]
-          : [
-              cell,
-              text(cx, y + h / 2 - 10, "1", 14, "center", white),
-              seg([cx - 8, y + h / 2], [cx + 8, y + h / 2], { color: white, width: 1.5 }),
-              text(cx, y + h / 2 + 10, String(n), 14, "center", white),
-            ];
+      const cell = rect((i * w) / n, y, w / n, h, { fill: FRACTION_COLOR[n], color: WHITE, width: 1 });
       // Each tile its own group inside the wall, so after an ungroup a tile drags off with its label.
-      return parts.map((p) => ({ ...p, tile: row * 100 + i }));
+      return [cell, ...unitLabel(((i + 0.5) * w) / n, y + h / 2, n)].map((p) => ({ ...p, tile: row * 100 + i }));
     }).flat();
   });
 }
 
 const fractionCircle = (n: number) => (): Piece[] => Array.from({ length: n }, (_, i) => wedge(110, 110, 100, 90 - (360 * i) / n, 90 - (360 * (i + 1)) / n));
+/** A circle cut into n coloured sectors, each labelled 1/n and grouped with its label, so it drags off after an ungroup. */
+const fractionPie = (n: number) => (): Piece[] =>
+  fractionCircle(n)().flatMap((sector, i) => {
+    const [x, y] = polar(110, 110, 60, 90 - (360 * (i + 0.5)) / n);
+    return [{ ...sector, fill: FRACTION_COLOR[n], color: WHITE, width: 1 }, ...unitLabel(x, y, n)].map((p) => ({ ...p, tile: i }));
+  });
 
 function tenFrame(): Piece[] {
   return Array.from({ length: 10 }, (_, i) => rect((i % 5) * 56, Math.floor(i / 5) * 56, 56, 56));
@@ -3338,8 +3344,8 @@ export const SHAPES: readonly ShapeDef[] = [
   { id: "netPyramid", build: netPyramid },
   { id: "netCylinder", build: netCylinder },
   { id: "fractionWall", build: fractionWall },
-  { id: "quarters", build: fractionCircle(4) },
-  { id: "eighths", build: fractionCircle(8) },
+  { id: "quarters", build: fractionPie(4) },
+  { id: "eighths", build: fractionPie(8) },
   { id: "tenFrame", build: tenFrame },
   { id: "hundredSquare", build: hundredSquare },
   { id: "thousandCube", build: () => blockPieces("th", 0, 0), block: "th" },
