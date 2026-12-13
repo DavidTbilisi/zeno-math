@@ -668,10 +668,32 @@ export async function handleResearch(
     return { id, code, class: klass.code, condition, feature: klass.feature, arm };
   };
 
-  // A student the teacher adds by name ({ name }), to keep their payments before they sign in; or takes out again.
+  // A student the teacher adds by name ({ name }), to keep their payments before they sign in; or takes out again. An
+  // admin also puts a registered account in the class ({ account }).
   if (resource === "classes" && id && sub === "students" && req.method === "POST") {
-    const classCode = classFor(db, staff(req, db), normalizeCode(decodeURIComponent(id)));
+    const who = staff(req, db);
+    const classCode = classFor(db, who, normalizeCode(decodeURIComponent(id)));
     const body = await readJson(req, 4096);
+    // { account: 12 }: someone who has registered goes into the class without joining it themselves; signing in brings
+    // them the record (accounts.ts, studentOf). An admin's only: the class's teacher reads its students' boards and
+    // answers, and an admin already reaches every account's, where a teacher could otherwise take anyone's by adding them.
+    if (body.account !== undefined) {
+      if (!who.admin) throw new HttpError(403, "an admin's account is needed to add a registered account");
+      if (!Number.isSafeInteger(body.account)) throw new HttpError(400, "account must be an account id");
+      const made = transaction(db, () => {
+        const account = stmt(db, "SELECT id, name FROM accounts WHERE id = ?").get(body.account as number) as { id: number; name: string } | undefined;
+        if (!account) return null;
+        // In the class already (they joined, or were added before): the record they have, never a second one in the other arm.
+        const mine = stmt(db, "SELECT id, code FROM students WHERE class_code = ? AND account_id = ? ORDER BY id LIMIT 1").get(classCode, account.id) as
+          { id: number; code: string } | undefined;
+        if (mine) return { ...mine, name: account.name, already: true };
+        const klass = stmt(db, "SELECT code, block, feature FROM classes WHERE code = ?").get(classCode) as { code: string; block: string; feature: Feature };
+        const s = newStudent(klass, null, account.id, null);
+        return { id: s.id, code: s.code, name: account.name, already: false };
+      });
+      if (!made) return send(res, 404, { error: "no such account" });
+      return send(res, made.already ? 200 : 201, { id: `s${made.id}`, code: made.code, name: made.name, already: made.already });
+    }
     // { id: "s12", remove: true }: a student the teacher added and nobody has used yet (no account, no answers) goes.
     // { id: "s12", into: "s14" }: the same, but its lessons and payments move to s14 first (the student joined on
     // their own instead of through their link).

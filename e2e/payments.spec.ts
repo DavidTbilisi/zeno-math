@@ -105,3 +105,33 @@ test("a student added by name, before they sign in, can be ticked and owes", asy
   await expect(card.locator(".pay-table tbody tr th")).toContainText("№ 7");
   await expect(card.locator(".pay-table tbody tr td.pay-owed")).toHaveText(/15/);
 });
+
+test("an admin picks someone who has registered, and they are in the class when they next sign in", async ({ browser, page, request }) => {
+  const stamp = Date.now();
+  const name = `Picked ${stamp}`;
+  const { code } = await (await request.post("/api/classes", { data: { name }, headers: { "X-Teacher-Password": TEACHER } })).json();
+  // She registers on her own browser and joins nothing.
+  const hers = await browser.newContext({ extraHTTPHeaders: {} });
+  const email = `nino-${stamp}@e2e.test`;
+  expect((await hers.request.post("/api/account", { data: { email, name: "Nino Picked", password: "long enough" } })).status()).toBe(201);
+  expect((await (await hers.request.get("/api/account")).json()).student).toBeNull();
+
+  await page.goto("/#/teacher");
+  await page.locator(".class-item", { hasText: name }).click();
+  await page.getByRole("tab", { name: w.tabs.payments }).click();
+  const card = page.locator(".pay-card");
+  const add = card.getByRole("button", { name: w.addAccountButton });
+  await expect(add).toBeDisabled();
+  await card.getByLabel(w.addAccount).selectOption({ label: `Nino Picked · ${email}` });
+  await add.click();
+  await expect(card.getByRole("status").filter({ hasText: "Nino Picked" })).toBeVisible();
+  await expect(card.locator(".pay-table tbody tr")).toHaveCount(1);
+  await expect(card.locator(".pay-table tbody tr th")).toContainText("Nino Picked");
+  // Picked a second time, she is told to be there already, and stays one row.
+  await card.getByLabel(w.addAccount).selectOption({ label: `Nino Picked · ${email}` });
+  await add.click();
+  await expect(card.getByText(w.accountAlready.replace("{name}", "Nino Picked"))).toBeVisible();
+  await expect(card.locator(".pay-table tbody tr")).toHaveCount(1);
+
+  expect((await (await hers.request.get("/api/account")).json()).student.class).toBe(code);
+});

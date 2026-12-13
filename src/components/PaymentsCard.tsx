@@ -3,7 +3,7 @@
 // what they cost and what was paid, and the balance over all months; the last row is the whole class. The sums are
 // src/model/payments.ts, the same the server uses for what each student sees on their own site.
 import { useEffect, useMemo, useState } from "react";
-import { studentName, type ClassPayments, type ClassSummary, type Dashboard, type teacherApi } from "../api";
+import { studentName, type ClassPayments, type ClassSummary, type Dashboard, type Person, type teacherApi } from "../api";
 import type { Dict } from "../locales/en";
 import { fill } from "../math/text";
 import { joinLink } from "./JoinLink";
@@ -16,13 +16,15 @@ const today = () => {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 };
 
-export function PaymentsCard({ klass, data, api, t, lang, showCodes, onStudentAdded }: {
+export function PaymentsCard({ klass, data, api, t, lang, showCodes, admin, onStudentAdded }: {
   klass: ClassSummary;
   data: Dashboard;
   api: ReturnType<typeof teacherApi>;
   t: Dict;
   lang: string;
   showCodes: boolean;
+  /** An admin also adds someone who has registered, chosen from the accounts (a teacher sees no accounts but their students'). */
+  admin: boolean;
   /** A student was added by name: the dashboard loads again to list them. */
   onStudentAdded: () => void;
 }) {
@@ -40,6 +42,10 @@ export function PaymentsCard({ klass, data, api, t, lang, showCodes, onStudentAd
   const [newName, setNewName] = useState("");
   const [added, setAdded] = useState<{ name: string; code: string } | null>(null);
   const [copied, setCopied] = useState("");
+  // The accounts an admin chooses from (students first), the one chosen, and what came of adding it.
+  const [people, setPeople] = useState<Person[]>([]);
+  const [account, setAccount] = useState("");
+  const [addedAccount, setAddedAccount] = useState<{ name: string; already: boolean } | null>(null);
   // A student the teacher added → the student it is the same person as, chosen before pressing Merge.
   const [mergeInto, setMergeInto] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -57,6 +63,18 @@ export function PaymentsCard({ klass, data, api, t, lang, showCodes, onStudentAd
       live = false;
     };
   }, [api, klass.code]);
+  useEffect(() => {
+    if (!admin) return;
+    let live = true;
+    // No list (a script's server with no accounts, or a role just taken away): the card is as a teacher's.
+    api.people().then((p) => {
+      const first = (a: Person) => (a.role === "student" ? 0 : 1);
+      if (live) setPeople([...p.accounts].sort((a, b) => first(a) - first(b) || (a.name || a.email).localeCompare(b.name || b.email)));
+    }, () => {});
+    return () => {
+      live = false;
+    };
+  }, [api, admin]);
 
   const students = data.students;
   const ids = useMemo(() => students.map((s) => s.id), [students]);
@@ -134,6 +152,12 @@ export function PaymentsCard({ klass, data, api, t, lang, showCodes, onStudentAd
       setMonth(monthOf(payDay));
     });
   };
+  const addAccount = () => void run(async () => {
+    const s = await api.addAccount(klass.code, Number(account));
+    setAddedAccount({ name: s.name || people.find((a) => a.id === Number(account))?.email || "", already: s.already });
+    setAccount("");
+    if (!s.already) onStudentAdded();
+  });
   const addStudent = () => void run(async () => {
     const s = await api.addStudent(klass.code, newName.trim());
     setAdded(s);
@@ -208,6 +232,19 @@ export function PaymentsCard({ klass, data, api, t, lang, showCodes, onStudentAd
         <button className="btn small" disabled={busy || !newName.trim()} onClick={addStudent}>{w.addStudent}</button>
       </div>
       {added && <p className="hint" role="status">{fill(w.studentAdded, { name: added.name, link: ownLink(added.code) })}</p>}
+      {people.length > 0 && (
+        <div className="field-row wrap">
+          <label className="field-row">
+            <span>{w.addAccount}</span>
+            <select value={account} disabled={busy} onChange={(e) => setAccount(e.target.value)}>
+              <option value="">{w.addAccountPick}</option>
+              {people.map((a) => <option key={a.id} value={a.id}>{a.name ? `${a.name} · ${a.email}` : a.email}</option>)}
+            </select>
+          </label>
+          <button className="btn small" disabled={busy || !account} onClick={addAccount}>{w.addAccountButton}</button>
+        </div>
+      )}
+      {addedAccount && <p className="hint" role="status">{fill(addedAccount.already ? w.accountAlready : w.accountAdded, { name: addedAccount.name })}</p>}
       {!students.length ? <p className="muted">{t.teacher.noStudents}</p> : (
         <div className="heat-wrap">
           <table className="data-table pay-table">
