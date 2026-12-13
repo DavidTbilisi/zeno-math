@@ -606,7 +606,7 @@ export function TeacherPage() {
                     </>
                   )}
                   {tab === "payments" && data && data.class.code === selected && (
-                    <PaymentsCard key={current.code} klass={current} data={data} api={api} t={t} lang={lang} showCodes={showCodes} onStudentAdded={() => void load(current.code)} />
+                    <PaymentsCard key={current.code} klass={current} data={data} api={api} t={t} lang={lang} showCodes={showCodes} admin={admin} onStudentAdded={() => void load(current.code)} />
                   )}
                   {tab === "study" && data && data.class.code === selected && (
                     <>

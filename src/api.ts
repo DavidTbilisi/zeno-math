@@ -231,6 +231,9 @@ export function teacherApi() {
     /** A student added by name, before they sign in: they take the record over by entering its code. */
     addStudent: (code: string, name: string) =>
       req<{ id: string; code: string; name: string }>("POST", `/api/classes/${encodeURIComponent(code)}/students`, { name }, false, headers),
+    /** Someone who has registered, put in the class by an admin: signing in brings them the class (already: they were in it). */
+    addAccount: (code: string, account: number) =>
+      req<{ id: string; code: string; name: string; already: boolean }>("POST", `/api/classes/${encodeURIComponent(code)}/students`, { account }, false, headers),
     /** Takes out a student the teacher added that nobody has used yet. */
     removeStudent: (code: string, id: string) =>
       req<void>("POST", `/api/classes/${encodeURIComponent(code)}/students`, { id, remove: true }, false, headers),

@@ -190,3 +190,42 @@ test("while the server sends mail, a role counts once the address is confirmed",
   assert.equal(roleOf("ana@school.example", false, "teacher"), "student");
   assert.equal(roleOf("ana@school.example", true, "teacher"), "teacher");
 });
+
+test("an admin puts a registered account in a class; the class's own teacher can't", async () => {
+  const script = device();
+  const asAdmin = (method: string, path: string, body?: unknown) => script.call(method, path, body, SCRIPT);
+  const nino = await signUp("nino@school.example", "Nino");
+  const tea = await signUp("tea@school.example", "Tea");
+  const accounts = (await asAdmin("GET", "/api/people")).body.accounts as { id: number; email: string }[];
+  const idOf = (email: string) => accounts.find((a) => a.email === email)!.id;
+  assert.equal((await asAdmin("POST", `/api/people/${idOf("tea@school.example")}`, { role: "teacher" })).status, 200);
+  const klass = (await tea.call("POST", "/api/classes", { name: "Tea's class", skills: ["algebra"] })).body.code as string;
+  const path = `/api/classes/${encodeURIComponent(klass)}/students`;
+
+  // A teacher reads their students' boards and answers: only an admin, who reaches every account's, adds one unasked.
+  assert.equal((await tea.call("POST", path, { account: idOf("nino@school.example") })).status, 403);
+  assert.equal((await nino.call("POST", path, { account: idOf("nino@school.example") })).status, 403);
+  assert.equal((await asAdmin("POST", path, { account: "nino" })).status, 400);
+  assert.equal((await asAdmin("POST", path, { account: 999999 })).status, 404);
+  assert.equal((await nino.call("GET", "/api/account")).body.student, null, "in no class yet");
+
+  const added = await asAdmin("POST", path, { account: idOf("nino@school.example") });
+  assert.equal(added.status, 201);
+  assert.equal(added.body.name, "Nino");
+  assert.equal(added.body.already, false);
+  assert.match(added.body.code, /^[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$/);
+  // Added again, and joining with the class code herself: the record she has, never a second one.
+  const again = await asAdmin("POST", path, { account: idOf("nino@school.example") });
+  assert.equal(again.status, 200);
+  assert.deepEqual(again.body, { ...added.body, already: true });
+  const joined = await nino.call("POST", "/api/students", { class: klass });
+  assert.equal(joined.status, 200);
+  assert.equal(joined.body.code, added.body.code);
+
+  // Signing in brings her the class, and the teacher sees her by the name on her account, not as one added by name.
+  const mine = (await nino.call("GET", "/api/account")).body.student;
+  assert.equal(mine.code, added.body.code);
+  assert.equal(mine.class, klass);
+  const students = (await tea.call("GET", `/api/research/dashboard?class=${encodeURIComponent(klass)}`)).body.students as { id: string; name: string; added: boolean }[];
+  assert.deepEqual(students.map((x) => [x.id, x.name, x.added]), [[added.body.id, "Nino", false]]);
+});
