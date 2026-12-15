@@ -381,6 +381,8 @@ export type PracticeWords = {
   fracSums: { asFraction: string; of: string; pizzas: string; cake: string; servings: string; whichSum: string } & Record<"lunch" | "ribbon" | "walk" | "plank" | "sameAs" | "laps" | "sugar" | "scale" | "more" | "less" | "equal" | "asks" | "howMany" | "partOf" | "howManyBig" | "area" | "ateOf", string>;
   /** Fraction word problems (fractionStories): a boat on a river, a book, cloth, jars, a walk, two cans, two diggers. */
   fracStories: Record<"boatDown" | "boatUp" | "partLeft" | "cloth" | "jars" | "walkFar" | "walkFast" | "timesAs" | "boatFarDown" | "boatFarUp" | "apart" | "together", string>;
+  /** How many divisors (divisorCount): the questions and the lines of working. */
+  divisorCount: Record<"count" | "prime" | "list" | "primes" | "rule", string>;
   /** A digit for a divisor (starDivisible): the question, the conditions and the lines of working. */
   starDivisible: Record<"which" | "by" | "byNot" | "byNeither" | "both" | "keep", string>;
   /** Egyptian fractions (egyptian): the sum, the missing part, and the loaves. */

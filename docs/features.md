@@ -1083,6 +1083,10 @@ The front page for schools and universities is published at **[davidtbilisi.gith
     9 5/7 × 21, (5/6 − 2/3) × 30 and (40 − 38 4/5) ÷ 1/5. A common factor taken out: 3 3/4 × 3 3/4 + 3 3/4 × 1/4 and
     5 1/2 × 5 3/8 − 5 1/2 × 3 3/8. The worked solution is the easy way in two lines; only the whole part multiplied
     and only the first number in the brackets multiplied are named
+  - How many divisors? (in "Factors and primes"; grade 6): numbers to 50 with their divisors found in pairs
+    (1 · 40, 2 · 20, 4 · 10, 5 · 8); then to 100, and how many of the divisors are prime; then to 300 from the prime
+    factors, 72 = 2³ · 3² having (3 + 1)(2 + 1) = 12. A square's root counted twice, the number itself left out, a
+    prime counted each time it appears and the powers multiplied without adding 1 are named
   - A digit for a divisor (in "Factors and primes"; grade 6): every digit in the box that makes a number
     divisible, as in 142□ : 6. One divisor with a test of its own; then one tested as two that share no factor (6 as
     2 and 3, 18 as 2 and 9); then divisible by one number but not by others (34□ by 3, neither by 5 nor 9). The
