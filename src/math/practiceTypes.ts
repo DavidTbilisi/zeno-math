@@ -381,6 +381,8 @@ export type PracticeWords = {
   fracSums: { asFraction: string; of: string; pizzas: string; cake: string; servings: string; whichSum: string } & Record<"lunch" | "ribbon" | "walk" | "plank" | "sameAs" | "laps" | "sugar" | "scale" | "more" | "less" | "equal" | "asks" | "howMany" | "partOf" | "howManyBig" | "area" | "ateOf", string>;
   /** Fraction word problems (fractionStories): a boat on a river, a book, cloth, jars, a walk, two cans, two diggers. */
   fracStories: Record<"boatDown" | "boatUp" | "partLeft" | "cloth" | "jars" | "walkFar" | "walkFast" | "timesAs" | "boatFarDown" | "boatFarUp" | "apart" | "together", string>;
+  /** Largest sum from a table (largestSum): the two questions and the line that says what was picked. */
+  largestSum: Record<"sum" | "diff" | "pickSum" | "pickDiff", string>;
   /** Egyptian numerals (hieroglyphs): the three questions, the key drawn above each. */
   hieroglyphs: Record<"read" | "howMany" | "sum", string>;
   /** Taps filling a pool (taps): the three questions. */

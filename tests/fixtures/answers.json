@@ -18392,6 +18392,51 @@
       "label": "wrong"
     },
     {
+      "skill": "largestSum",
+      "level": 1,
+      "seed": 7,
+      "input": "10 7/12",
+      "label": "correct"
+    },
+    {
+      "skill": "largestSum",
+      "level": 1,
+      "seed": 7,
+      "input": "8 5/8",
+      "label": "wrong",
+      "mistake": "numeratorsCompared"
+    },
+    {
+      "skill": "largestSum",
+      "level": 2,
+      "seed": 7,
+      "input": "49/4",
+      "label": "correct"
+    },
+    {
+      "skill": "largestSum",
+      "level": 2,
+      "seed": 7,
+      "input": "10 7/24",
+      "label": "wrong",
+      "mistake": "numeratorsCompared"
+    },
+    {
+      "skill": "largestSum",
+      "level": 3,
+      "seed": 7,
+      "input": "5",
+      "label": "correct"
+    },
+    {
+      "skill": "largestSum",
+      "level": 3,
+      "seed": 7,
+      "input": "1/12",
+      "label": "wrong",
+      "mistake": "largestBothTaken"
+    },
+    {
       "skill": "hieroglyphs",
       "level": 1,
       "seed": 7,
