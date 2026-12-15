@@ -18392,6 +18392,51 @@
       "label": "wrong"
     },
     {
+      "skill": "areaUnits",
+      "level": 1,
+      "seed": 7,
+      "input": "20",
+      "label": "correct"
+    },
+    {
+      "skill": "areaUnits",
+      "level": 1,
+      "seed": 7,
+      "input": "2000",
+      "label": "wrong",
+      "mistake": "areaLinearFactor"
+    },
+    {
+      "skill": "areaUnits",
+      "level": 2,
+      "seed": 7,
+      "input": "88000",
+      "label": "correct"
+    },
+    {
+      "skill": "areaUnits",
+      "level": 2,
+      "seed": 7,
+      "input": "880",
+      "label": "wrong",
+      "mistake": "areaLinearFactor"
+    },
+    {
+      "skill": "areaUnits",
+      "level": 3,
+      "seed": 7,
+      "input": "8900",
+      "label": "correct"
+    },
+    {
+      "skill": "areaUnits",
+      "level": 3,
+      "seed": 7,
+      "input": "89",
+      "label": "wrong",
+      "mistake": "areaLinearFactor"
+    },
+    {
       "skill": "fracDecMix",
       "level": 1,
       "seed": 7,

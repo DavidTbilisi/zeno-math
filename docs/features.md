@@ -1083,6 +1083,11 @@ The front page for schools and universities is published at **[davidtbilisi.gith
     9 5/7 × 21, (5/6 − 2/3) × 30 and (40 − 38 4/5) ÷ 1/5. A common factor taken out: 3 3/4 × 3 3/4 + 3 3/4 × 1/4 and
     5 1/2 × 5 3/8 − 5 1/2 × 3 3/8. The worked solution is the easy way in two lines; only the whole part multiplied
     and only the first number in the brackets multiplied are named
+  - Units of area (in "Money, time and measures"; grades 5 and 6): cm², dm², m², the hectare and km². A square metre
+    is 10 dm by 10 dm, so 100 dm²; a hectare is a square 100 m on a side, so 10 000 m². Whole numbers from one unit
+    to the next; then decimals and units two steps apart (86.7 dm², 0.06 ha, 2500 cm² in m²); then the textbook's
+    stories through the hectare: a plot shared out, seed sown per square metre, a crowd on a square. The working
+    squares the step between the lengths; using that step itself (100 for a hectare) is named
   - Fractions and decimals together (in "Fractions, decimals and percentages"; grade 6): a fraction and a decimal in
     one sum. When the fraction ends as a decimal it is written as one (0.75 + 3 1/4 = 0.75 + 3.25 = 4); when it never
     ends, the decimal is written as a fraction instead (2.5 − 1 1/6 = 2 1/2 − 1 1/6 = 1 1/3), and the answer is a
