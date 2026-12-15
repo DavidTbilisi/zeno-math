@@ -18234,6 +18234,93 @@
       "label": "wrong"
     },
     {
+      "skill": "fractionStories",
+      "level": 1,
+      "seed": 7,
+      "input": "45/4",
+      "label": "correct"
+    },
+    {
+      "skill": "fractionStories",
+      "level": 1,
+      "seed": 7,
+      "input": "11 1/4",
+      "label": "correct"
+    },
+    {
+      "skill": "fractionStories",
+      "level": 1,
+      "seed": 7,
+      "input": "13 3/4",
+      "label": "wrong",
+      "mistake": "boatWrongWay"
+    },
+    {
+      "skill": "fractionStories",
+      "level": 1,
+      "seed": 7,
+      "input": "11",
+      "label": "wrong"
+    },
+    {
+      "skill": "fractionStories",
+      "level": 2,
+      "seed": 7,
+      "input": "49/2",
+      "label": "correct"
+    },
+    {
+      "skill": "fractionStories",
+      "level": 2,
+      "seed": 7,
+      "input": "24.5",
+      "label": "correct"
+    },
+    {
+      "skill": "fractionStories",
+      "level": 2,
+      "seed": 7,
+      "input": "10 1/2",
+      "label": "wrong",
+      "mistake": "addedForTimes"
+    },
+    {
+      "skill": "fractionStories",
+      "level": 2,
+      "seed": 7,
+      "input": "21",
+      "label": "wrong"
+    },
+    {
+      "skill": "fractionStories",
+      "level": 3,
+      "seed": 7,
+      "input": "135/8",
+      "label": "correct"
+    },
+    {
+      "skill": "fractionStories",
+      "level": 3,
+      "seed": 7,
+      "input": "16 7/8",
+      "label": "correct"
+    },
+    {
+      "skill": "fractionStories",
+      "level": 3,
+      "seed": 7,
+      "input": "20 5/8",
+      "label": "wrong",
+      "mistake": "boatWrongWay"
+    },
+    {
+      "skill": "fractionStories",
+      "level": 3,
+      "seed": 7,
+      "input": "11 1/4",
+      "label": "wrong"
+    },
+    {
       "skill": "skipCount",
       "level": 1,
       "seed": 1,

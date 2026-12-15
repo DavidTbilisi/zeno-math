@@ -1070,6 +1070,13 @@ The front page for schools and universities is published at **[davidtbilisi.gith
     1 − 1/6, and mixed numbers. Dividing at a short bar first, multiplying the top by the bottom as it stands and
     turning the top over instead of the bottom are named. The worked solution is the fraction tool's ÷ picture (how
     many of the bottom fit along the top) under the stacked fraction, or the lines of working when a sum comes first
+  - Fraction word problems (in "Fractions"; grade 6), the stories a grade 6 textbook sets on the four operations with
+    fractions and mixed numbers. One sum or difference: a boat's speed with the current and against it, and the part
+    of a book left after two parts are read. One product or quotient: cloth for so many dresses, juice shared among
+    jars, a walk's distance or speed, and two cans when one holds 1 1/2 times as much. Two steps: how far the boat
+    goes with or against the current, how far apart two walkers started who met, and two diggers on one trench. The
+    current taken the wrong way, the part read given for the part left, the two numbers added for a product, "times
+    as much" added on and the two times of a job added are named; an answer may be typed as 45/4, 11 1/4 or 11.25
   - Ordinal numbers (Visible Thinking 1A ch. 6, Dimension Math KB): a row of coloured shapes; which shape is 4th from
     the left, then the position of the shape under an arrow counted from the left or the right (3, or 3rd), then the
     shape just before or after the 7th, counting from either side. Counting from the other end and the neighbour on the
