@@ -381,6 +381,8 @@ export type PracticeWords = {
   fracSums: { asFraction: string; of: string; pizzas: string; cake: string; servings: string; whichSum: string } & Record<"lunch" | "ribbon" | "walk" | "plank" | "sameAs" | "laps" | "sugar" | "scale" | "more" | "less" | "equal" | "asks" | "howMany" | "partOf" | "howManyBig" | "area" | "ateOf", string>;
   /** Fraction word problems (fractionStories): a boat on a river, a book, cloth, jars, a walk, two cans, two diggers. */
   fracStories: Record<"boatDown" | "boatUp" | "partLeft" | "cloth" | "jars" | "walkFar" | "walkFast" | "timesAs" | "boatFarDown" | "boatFarUp" | "apart" | "together", string>;
+  /** LCM stories (lcmStories): the stories and the name of the lcm in the working. */
+  lcmStories: Record<"buses" | "lights" | "laps" | "nuts" | "lcm", string>;
   /** Coprime numbers (coprime): the question and the lines of working. */
   coprime: Record<"which" | "hcf" | "list", string>;
   /** Leap years (leapYear): the questions, the weekdays and the lines of working. */

@@ -1892,6 +1892,8 @@ export const MISTAKES = [
   "jobTimesAdded",
   "mixedTimesWholeOnly",
   "bracketTimesOnce",
+  "productNotLcm",
+  "remainderForgotten",
   "onlyTwoChecked",
   "centuryRule",
   "leapDayMissed",

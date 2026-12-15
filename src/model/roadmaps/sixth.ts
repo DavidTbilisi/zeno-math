@@ -19,7 +19,7 @@ export const SIXTH: Roadmap = {
     { id: "s12", items: skills("divRules", "starDivisible", "leapYear") },
     { id: "s13", items: [...skills("primes"), ...games("primeSlice")] },
     { id: "s14", items: [part("hcf", 1, 3)] },
-    { id: "s15", items: [part("hcf", 2), ...skills("coprime"), ...skills("compareFractions", "orderFractions"), part("resultChange", 1), ...games("fracOrder")] },
+    { id: "s15", items: [part("hcf", 2), ...skills("coprime", "lcmStories"), ...skills("compareFractions", "orderFractions"), part("resultChange", 1), ...games("fracOrder")] },
     { id: "s16", items: skills("productSum") },
     { id: "s21", items: [...skills("equivalent", "makeWhole"), part("fractionSums", 1), ...games("overflowBars")] },
     { id: "s22", items: [part("fractionSums", 2), part("fractions", 1), part("resultChange", 2), ...games("makeOne")] },

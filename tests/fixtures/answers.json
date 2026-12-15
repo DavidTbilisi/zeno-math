@@ -18392,6 +18392,51 @@
       "label": "wrong"
     },
     {
+      "skill": "lcmStories",
+      "level": 1,
+      "seed": 7,
+      "input": "60",
+      "label": "correct"
+    },
+    {
+      "skill": "lcmStories",
+      "level": 1,
+      "seed": 7,
+      "input": "300",
+      "label": "wrong",
+      "mistake": "productNotLcm"
+    },
+    {
+      "skill": "lcmStories",
+      "level": 2,
+      "seed": 7,
+      "input": "126",
+      "label": "correct"
+    },
+    {
+      "skill": "lcmStories",
+      "level": 2,
+      "seed": 7,
+      "input": "378",
+      "label": "wrong",
+      "mistake": "productNotLcm"
+    },
+    {
+      "skill": "lcmStories",
+      "level": 3,
+      "seed": 7,
+      "input": "61",
+      "label": "correct"
+    },
+    {
+      "skill": "lcmStories",
+      "level": 3,
+      "seed": 7,
+      "input": "60",
+      "label": "wrong",
+      "mistake": "remainderForgotten"
+    },
+    {
       "skill": "coprime",
       "level": 1,
       "seed": 7,
