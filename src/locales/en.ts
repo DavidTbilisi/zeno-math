@@ -13130,6 +13130,11 @@ export const en = {
       apart: "Two tourists set off at the same time from two camps and walk towards each other, one at {a} km/h and the other at {b} km/h. They meet after {t} hours. How many kilometres apart are the camps?",
       together: "One digger can dig a trench in {a} days, another in {b} days. In how many days do they dig it working together?",
     },
+    egyptian: {
+      sum: "The Egyptians wrote fractions as sums of different unit fractions, with 1 on top. Write this sum as one fraction:",
+      missing: "Which unit fraction goes in the box?",
+      loaves: "{t} loaves are shared equally among {p} people. The Egyptians wrote each share as {parts} + ? of a loaf. Which unit fraction is missing?",
+    },
     paintedCube: {
       built: "A big cube is built of equal small cubes, {n} along each edge, and painted all over on the outside.",
       total: "How many small cubes are there?",
@@ -16989,6 +16994,7 @@ export const en = {
       convert: "Fractions, decimals, percentages",
       stackedFractions: "Stacked fractions",
       fractionStories: "Fraction word problems",
+      egyptian: "Egyptian fractions",
       paintedCube: "The painted cube",
       areaUnits: "Units of area",
       fracDecMix: "Fractions and decimals together",
@@ -17883,6 +17889,7 @@ export const en = {
       jobTimesAdded: "{x} adds the two times, but two working together finish sooner than either alone. In one day they do 1/{a} + 1/{b} = {p} of the job, so it takes {v} days.",
       mixedTimesWholeOnly: "{x} is {w} × {m}: only the whole part was multiplied. The fraction part is multiplied too: {work}.",
       bracketTimesOnce: "{x} multiplies only the first number in the brackets. Each number in them is multiplied: {work}.",
+      subtractAcross: "{x} takes the tops from each other and the bottoms from each other. Give the fractions the same bottom first: {work}.",
       edgeWithCorners: "{x} counts the corner cubes too. A corner cube has three painted faces, so only the cubes between the corners have exactly two, {m} on each of the 12 edges: 12 × {m} = {v}.",
       faceWithBorder: "{x} counts every square of each face. The squares along the edges belong to cubes with two or three painted faces; only the middle {m} by {m} of each face have just one: 6 × {m} × {m} = {v}.",
       insideOneLayer: "{x} takes off one layer on one side only. The paint is one cube deep on every side, so the unpainted cube inside is {m} along each edge, two fewer than {n}, not {k}.",
