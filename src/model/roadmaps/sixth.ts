@@ -23,7 +23,7 @@ export const SIXTH: Roadmap = {
     { id: "s16", items: skills("productSum") },
     { id: "s21", items: [...skills("equivalent", "makeWhole"), part("fractionSums", 1), ...games("overflowBars")] },
     { id: "s22", items: [part("fractionSums", 2), part("fractions", 1), part("resultChange", 2), ...games("makeOne")] },
-    { id: "s25", items: [part("fractionSums", 3), part("areaPerimeter", 1), ...games("stripes")] },
+    { id: "s25", items: [part("fractionSums", 3), ...skills("taps"), part("areaPerimeter", 1), ...games("stripes")] },
     { id: "s26", items: [part("fractions", 2, 3), part("stackedFractions", 1, 2), ...games("fitTiles")] },
     { id: "s28", items: [...skills("fractionStories", "barModels"), part("areaPerimeter", 2)] },
     { id: "s29", items: [...skills("easyWay"), ...skills("egyptian"), part("order", 1, 2), part("linear", 1), ...games("balance")] },

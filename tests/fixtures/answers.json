@@ -18392,6 +18392,51 @@
       "label": "wrong"
     },
     {
+      "skill": "taps",
+      "level": 1,
+      "seed": 7,
+      "input": "11/30",
+      "label": "correct"
+    },
+    {
+      "skill": "taps",
+      "level": 1,
+      "seed": 7,
+      "input": "1/11",
+      "label": "wrong",
+      "mistake": "tapTimesAdded"
+    },
+    {
+      "skill": "taps",
+      "level": 2,
+      "seed": 7,
+      "input": "2 8/11",
+      "label": "correct"
+    },
+    {
+      "skill": "taps",
+      "level": 2,
+      "seed": 7,
+      "input": "11",
+      "label": "wrong",
+      "mistake": "tapTimesAdded"
+    },
+    {
+      "skill": "taps",
+      "level": 3,
+      "seed": 7,
+      "input": "12",
+      "label": "correct"
+    },
+    {
+      "skill": "taps",
+      "level": 3,
+      "seed": 7,
+      "input": "4",
+      "label": "wrong",
+      "mistake": "drainAdded"
+    },
+    {
       "skill": "lcmStories",
       "level": 1,
       "seed": 7,
