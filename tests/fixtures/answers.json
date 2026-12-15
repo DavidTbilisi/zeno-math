@@ -18392,6 +18392,49 @@
       "label": "wrong"
     },
     {
+      "skill": "coprime",
+      "level": 1,
+      "seed": 7,
+      "input": "13, 17",
+      "label": "correct"
+    },
+    {
+      "skill": "coprime",
+      "level": 1,
+      "seed": 7,
+      "input": "3, 13, 17",
+      "label": "wrong",
+      "mistake": "onlyTwoChecked"
+    },
+    {
+      "skill": "coprime",
+      "level": 2,
+      "seed": 7,
+      "input": "53, 47",
+      "label": "correct"
+    },
+    {
+      "skill": "coprime",
+      "level": 2,
+      "seed": 7,
+      "input": "47",
+      "label": "wrong"
+    },
+    {
+      "skill": "coprime",
+      "level": 3,
+      "seed": 7,
+      "input": "88",
+      "label": "correct"
+    },
+    {
+      "skill": "coprime",
+      "level": 3,
+      "seed": 7,
+      "input": "88, 111",
+      "label": "wrong"
+    },
+    {
       "skill": "leapYear",
       "level": 1,
       "seed": 7,

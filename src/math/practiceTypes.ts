@@ -63,7 +63,7 @@ export type SolutionKind = "compare" | "fractionBars" | "model" | "algebra" | "p
 
 export type Format =
   | "number" | "exact" | "fraction" | "dp2" | "dp3" | "roots" | "point" | "vector" | "interval" | "line" | "expr" | "factors" | "antiderivative" | "primes"
-  | "inequality" | "standard" | "sign" | "shape" | "pin" | "target" | "near" | "order" | "shade" | "pick" | "divisors" | "digits" | "ratio" | "matrix" | "pair" | "xyz" | "eigvec" | "nullvec" | "singular" | "complex" | "complexPolar" | "complexList" | "plane" | "exprT" | "exprS" | "potential" | "supInf" | "limits" | "images"
+  | "inequality" | "standard" | "sign" | "shape" | "pin" | "target" | "near" | "order" | "shade" | "pick" | "divisors" | "digits" | "numbers" | "ratio" | "matrix" | "pair" | "xyz" | "eigvec" | "nullvec" | "singular" | "complex" | "complexPolar" | "complexList" | "plane" | "exprT" | "exprS" | "potential" | "supInf" | "limits" | "images"
   | "clock" | "duration" | "measure" | "algFraction" | "formula" | "base" | "lines" | "counter" | "decide" | "elements" | "bits";
 
 /** A larger unit and the smaller one it is made of, f of them to one (1 m = 100 cm). */
@@ -127,7 +127,7 @@ export type Answer = (
   /** One of the expressions offered, picked or typed as written (not any equal one: that would be the question). */
   | { k: "pick"; options: ExprOption[]; right: number }
   /** The divisors of n among those `offered`, listed in any order. */
-  | { k: "divisors"; n: number; offered: number[]; right: number[]; digits?: true }
+  | { k: "divisors"; n: number; offered: number[]; right: number[]; digits?: true; numbers?: true }
   /** A ratio of whole numbers in its simplest form, a : b or a : b : c. */
   | { k: "ratio"; vs: number[] }
   /**
@@ -381,6 +381,8 @@ export type PracticeWords = {
   fracSums: { asFraction: string; of: string; pizzas: string; cake: string; servings: string; whichSum: string } & Record<"lunch" | "ribbon" | "walk" | "plank" | "sameAs" | "laps" | "sugar" | "scale" | "more" | "less" | "equal" | "asks" | "howMany" | "partOf" | "howManyBig" | "area" | "ateOf", string>;
   /** Fraction word problems (fractionStories): a boat on a river, a book, cloth, jars, a walk, two cans, two diggers. */
   fracStories: Record<"boatDown" | "boatUp" | "partLeft" | "cloth" | "jars" | "walkFar" | "walkFast" | "timesAs" | "boatFarDown" | "boatFarUp" | "apart" | "together", string>;
+  /** Coprime numbers (coprime): the question and the lines of working. */
+  coprime: Record<"which" | "hcf" | "list", string>;
   /** Leap years (leapYear): the questions, the weekdays and the lines of working. */
   leapYear: Record<"days" | "exists" | "yes" | "no" | "next" | "five" | "lastTwo" | "century" | "leap" | "common" | "moves" | "fiveWhy" | "third" | "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun", string>;
   /** How many divisors (divisorCount): the questions and the lines of working. */
@@ -961,6 +963,8 @@ export type PracticeWords = {
     divisors: { unreadable: string; notOffered: string; more: string };
     /** The same, for the digits that fit a box (starDigit). */
     digits: { unreadable: string; notOffered: string; more: string };
+    /** The same, for the numbers that fit from those offered (coprime, lcmStories). */
+    numbers: { unreadable: string; notOffered: string; more: string };
     ratio: { unreadable: string; notSimplest: string };
     /** A time that can't be read, a length of time that can't be read, an hour over 12 on a clock with hands. */
     time: { unreadable: string; unreadableLength: string; face: string };
