@@ -1083,6 +1083,12 @@ The front page for schools and universities is published at **[davidtbilisi.gith
     9 5/7 × 21, (5/6 − 2/3) × 30 and (40 − 38 4/5) ÷ 1/5. A common factor taken out: 3 3/4 × 3 3/4 + 3 3/4 × 1/4 and
     5 1/2 × 5 3/8 − 5 1/2 × 3 3/8. The worked solution is the easy way in two lines; only the whole part multiplied
     and only the first number in the brackets multiplied are named
+  - The painted cube (in "Shapes and angles"; grade 6): a big cube built of n × n × n small cubes, drawn, and painted
+    on the outside. The 8 corners have three painted faces, the n − 2 between the corners on each of the 12 edges have
+    two, the (n − 2)² in the middle of each face have one, and the (n − 2)³ inside none. How many small cubes and how
+    many with three faces; then two faces and one face; then none, at least one, and back from the unpainted ones to
+    the whole cube (not drawn, as the picture would give it away). The corners counted on the edges, the edge squares
+    counted on the faces and one layer peeled off in place of two are named
   - Units of area (in "Money, time and measures"; grades 5 and 6): cm², dm², m², the hectare and km². A square metre
     is 10 dm by 10 dm, so 100 dm²; a hectare is a square 100 m on a side, so 10 000 m². Whole numbers from one unit
     to the next; then decimals and units two steps apart (86.7 dm², 0.06 ha, 2500 cm² in m²); then the textbook's

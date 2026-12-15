@@ -18392,6 +18392,50 @@
       "label": "wrong"
     },
     {
+      "skill": "paintedCube",
+      "level": 1,
+      "seed": 7,
+      "input": "8",
+      "label": "correct"
+    },
+    {
+      "skill": "paintedCube",
+      "level": 1,
+      "seed": 7,
+      "input": "24",
+      "label": "wrong"
+    },
+    {
+      "skill": "paintedCube",
+      "level": 2,
+      "seed": 7,
+      "input": "12",
+      "label": "correct"
+    },
+    {
+      "skill": "paintedCube",
+      "level": 2,
+      "seed": 7,
+      "input": "36",
+      "label": "wrong",
+      "mistake": "edgeWithCorners"
+    },
+    {
+      "skill": "paintedCube",
+      "level": 3,
+      "seed": 7,
+      "input": "1",
+      "label": "correct"
+    },
+    {
+      "skill": "paintedCube",
+      "level": 3,
+      "seed": 7,
+      "input": "8",
+      "label": "wrong",
+      "mistake": "insideOneLayer"
+    },
+    {
       "skill": "areaUnits",
       "level": 1,
       "seed": 7,
