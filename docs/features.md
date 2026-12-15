@@ -1083,6 +1083,10 @@ The front page for schools and universities is published at **[davidtbilisi.gith
     9 5/7 × 21, (5/6 − 2/3) × 30 and (40 − 38 4/5) ÷ 1/5. A common factor taken out: 3 3/4 × 3 3/4 + 3 3/4 × 1/4 and
     5 1/2 × 5 3/8 − 5 1/2 × 3 3/8. The worked solution is the easy way in two lines; only the whole part multiplied
     and only the first number in the brackets multiplied are named
+  - Taps filling a pool (in "Fractions, decimals and percentages"; grade 6): a tap that fills the pool in a hours
+    fills 1/a of it each hour, and the parts add. The part two taps fill in an hour; then how many hours they take
+    together, 1 over that part; then a tap and a drain opened together, the drain's part taken away. Adding or
+    taking away the times themselves and the drain counted as a second tap are named
   - Together again: lcm stories (in "Factors and primes"; grade 6): two buses or two lights that repeat meet again
     after the lowest common multiple of their times; then three runners on a track; then a pile shared among three
     groups with 1 left over each time, one more than the lcm. The working builds the lcm two numbers at a time as
