@@ -1083,6 +1083,12 @@ The front page for schools and universities is published at **[davidtbilisi.gith
     9 5/7 × 21, (5/6 − 2/3) × 30 and (40 − 38 4/5) ÷ 1/5. A common factor taken out: 3 3/4 × 3 3/4 + 3 3/4 × 1/4 and
     5 1/2 × 5 3/8 − 5 1/2 × 3 3/8. The worked solution is the easy way in two lines; only the whole part multiplied
     and only the first number in the brackets multiplied are named
+  - Is the money enough? (in "Money, time and measures"; grades 5 and 6): a shopping list with prices and how many of
+    each, and a sum of money. To be sure the money is enough every price is rounded up, so the estimate can only be
+    too high; if even the prices rounded down come to more, it is not enough. One thing, then two: the estimate with
+    every price rounded up to a whole number, or whether the money is enough. Then three things, the cheap ones
+    rounded to tenths, and lists where rounding down says yes though the exact cost is more. Prices rounded to the
+    nearest whole number for the estimate, and trusting prices rounded down, are named
   - Fractions as decimals (in "Fractions"; grade 6): which fractions can be written as a decimal that ends. A fraction
     in lowest terms can exactly when its bottom is made of 2s and 5s only, the primes of every power of ten. Yes or no
     for fractions in lowest terms (7/40, 8/35); then fractions to cancel first, where 18/45 is 2/5 and can, and 10/45
