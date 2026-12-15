@@ -536,9 +536,10 @@ function judge(a: Answer, input: string, w: PracticeWords): Verdict {
       case "divisors": {
         const v = judgeDivisors(a, src);
         if (v.ok) return v;
-        if ("problem" in v) return { ok: false, why: fill(w.reasons.divisors[v.problem], { divs: a.offered.join(", "), d: "d" in v ? v.d : "" }) };
+        const R = a.digits ? w.reasons.digits : w.reasons.divisors;
+        if ("problem" in v) return { ok: false, why: fill(R[v.problem], { divs: a.offered.join(", "), d: "d" in v ? v.d : "" }) };
         // Every one listed divides it, but some are missing: said, as the board does.
-        return v.more ? { ok: false, hint: fill(w.reasons.divisors.more, { n: a.n }) } : { ok: false };
+        return v.more ? { ok: false, hint: fill(R.more, { n: a.n }) } : { ok: false };
       }
       case "matrix": {
         const m = readMatrix(src);

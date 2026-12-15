@@ -18392,6 +18392,49 @@
       "label": "wrong"
     },
     {
+      "skill": "starDigit",
+      "level": 1,
+      "seed": 7,
+      "input": "5, 6, 7, 8, 9",
+      "label": "correct"
+    },
+    {
+      "skill": "starDigit",
+      "level": 1,
+      "seed": 7,
+      "input": "4, 5, 6, 7, 8, 9",
+      "label": "wrong",
+      "mistake": "starEqualCounted"
+    },
+    {
+      "skill": "starDigit",
+      "level": 1,
+      "seed": 7,
+      "input": "9",
+      "label": "wrong"
+    },
+    {
+      "skill": "starDigit",
+      "level": 2,
+      "seed": 7,
+      "input": "0",
+      "label": "correct"
+    },
+    {
+      "skill": "starDigit",
+      "level": 2,
+      "seed": 7,
+      "input": "1",
+      "label": "wrong"
+    },
+    {
+      "skill": "starDigit",
+      "level": 3,
+      "seed": 7,
+      "input": "0",
+      "label": "correct"
+    },
+    {
       "skill": "riverSpeed",
       "level": 1,
       "seed": 7,

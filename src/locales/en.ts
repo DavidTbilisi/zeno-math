@@ -13130,6 +13130,10 @@ export const en = {
       apart: "Two tourists set off at the same time from two camps and walk towards each other, one at {a} km/h and the other at {b} km/h. They meet after {t} hours. How many kilometres apart are the camps?",
       together: "One digger can dig a trench in {a} days, another in {b} days. In how many days do they dig it working together?",
     },
+    starDigit: {
+      which: "Which digits can go in the box to make the inequality true? Give all of them.",
+      place: "Compare place by place from the left; the first place that differs decides.",
+    },
     river: {
       ownFromUp: "Against the current a boat goes at {u} km/h. The river flows at {c} km/h. What is the boat's own speed, in km/h?",
       ownFromDown: "With the current a boat goes at {d} km/h. The river flows at {c} km/h. What is the boat's own speed, in km/h?",
@@ -16956,6 +16960,7 @@ export const en = {
       convert: "Fractions, decimals, percentages",
       stackedFractions: "Stacked fractions",
       fractionStories: "Fraction word problems",
+      starDigit: "The missing digit",
       riverSpeed: "On the river",
       enoughMoney: "Is the money enough?",
       finiteDecimal: "Fractions as decimals",
@@ -17533,6 +17538,7 @@ export const en = {
       shade: "pieces shaded: tap them",
       pick: "one of the options offered",
       divisors: "the ones that divide it, with commas between, e.g. 2, 5, 10",
+      digits: "every digit that fits, with commas between, e.g. 0, 1, 2",
       ratio: "a ratio in its simplest form, e.g. 2 : 3",
       matrix: "the matrix row by row, rows separated by ; e.g. 1, -2; 3/2, 4",
       pair: "a and b, e.g. 3; -2 or a = 3; b = -2",
@@ -17845,6 +17851,7 @@ export const en = {
       jobTimesAdded: "{x} adds the two times, but two working together finish sooner than either alone. In one day they do 1/{a} + 1/{b} = {p} of the job, so it takes {v} days.",
       mixedTimesWholeOnly: "{x} is {w} × {m}: only the whole part was multiplied. The fraction part is multiplied too: {work}.",
       bracketTimesOnce: "{x} multiplies only the first number in the brackets. Each number in them is multiplied: {work}.",
+      starEqualCounted: "With {d} in the box that place is the same in both numbers, so the places after it decide: {eq}, and that is not what the sign says. Leave {d} out.",
       ownSpeedWrongWay: "{x} moves the current the wrong way. Against the current the boat is slower than on still water, so its own speed is more; with the current it is faster, so its own speed is less: {work}.",
       currentAddedOnce: "{x} is the boat's own speed: the river's speed is put back only once. With the current the river's speed is added once more: {work}.",
       currentNotHalved: "{x} is the difference of the two speeds, and that is the river's speed twice: once it is added, once it is taken away. Halve it: {work}.",
@@ -19859,6 +19866,11 @@ export const en = {
         unreadable: "List the divisors as numbers, with commas between, like 2, 5, 10.",
         notOffered: "Only {divs} are asked about: {d} isn't one of them.",
         more: "Each of those divides {n}, but more of them do.",
+      },
+      digits: {
+        unreadable: "List the digits with commas between, like 0, 1, 2.",
+        notOffered: "Only one digit goes in the box: {d} is not a digit.",
+        more: "Each of those makes it true, but more digits do.",
       },
       ratio: {
         unreadable: "Write a ratio of numbers with colons between, like 2 : 3.",
