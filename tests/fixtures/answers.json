@@ -18392,6 +18392,50 @@
       "label": "wrong"
     },
     {
+      "skill": "starDivisible",
+      "level": 1,
+      "seed": 7,
+      "input": "8",
+      "label": "correct"
+    },
+    {
+      "skill": "starDivisible",
+      "level": 1,
+      "seed": 7,
+      "input": "0, 8",
+      "label": "wrong"
+    },
+    {
+      "skill": "starDivisible",
+      "level": 2,
+      "seed": 7,
+      "input": "1, 7",
+      "label": "correct"
+    },
+    {
+      "skill": "starDivisible",
+      "level": 2,
+      "seed": 7,
+      "input": "1, 4, 7",
+      "label": "wrong",
+      "mistake": "oneTestOnly"
+    },
+    {
+      "skill": "starDivisible",
+      "level": 3,
+      "seed": 7,
+      "input": "5, 8",
+      "label": "correct"
+    },
+    {
+      "skill": "starDivisible",
+      "level": 3,
+      "seed": 7,
+      "input": "2, 5, 8",
+      "label": "wrong",
+      "mistake": "notForgotten"
+    },
+    {
       "skill": "egyptian",
       "level": 1,
       "seed": 7,

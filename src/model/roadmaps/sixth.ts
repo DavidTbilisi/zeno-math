@@ -16,7 +16,7 @@ export const SIXTH: Roadmap = {
   order: "list",
   stages: [
     { id: "s11", items: [...skills("divisibility"), ...games("divisible")] },
-    { id: "s12", items: skills("divRules") },
+    { id: "s12", items: skills("divRules", "starDivisible") },
     { id: "s13", items: [...skills("primes"), ...games("primeSlice")] },
     { id: "s14", items: [part("hcf", 1, 3)] },
     { id: "s15", items: [part("hcf", 2), ...skills("compareFractions", "orderFractions"), part("resultChange", 1), ...games("fracOrder")] },
