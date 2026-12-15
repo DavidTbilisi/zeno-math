@@ -379,6 +379,8 @@ export type PracticeWords = {
   decTimes: { placePoint: string; moreOrLess: string; more: string; less: string; ribbon: string; jug: string };
   /** Fractions before grade 6 (fractionSums): a division as a fraction, a fraction of a number, three stories. */
   fracSums: { asFraction: string; of: string; pizzas: string; cake: string; servings: string; whichSum: string } & Record<"lunch" | "ribbon" | "walk" | "plank" | "sameAs" | "laps" | "sugar" | "scale" | "more" | "less" | "equal" | "asks" | "howMany" | "partOf" | "howManyBig" | "area" | "ateOf", string>;
+  /** Fraction word problems (fractionStories): a boat on a river, a book, cloth, jars, a walk, two cans, two diggers. */
+  fracStories: Record<"boatDown" | "boatUp" | "partLeft" | "cloth" | "jars" | "walkFar" | "walkFast" | "timesAs" | "boatFarDown" | "boatFarUp" | "apart" | "together", string>;
   /** Decimals on grids and number lines, estimates and stories (#704). */
   decPics: Record<"gridDecimal" | "gridFraction" | "lineDecimal" | "lineFraction" | "bestEstimate" | "jug" | "rope" | "jump" | "nino" | "gio" | "pencil" | "apples" | "laps" | "faster" | "placeTimes", string>;
   signed: Record<"positive" | "negative" | "zero" | "signOfSum" | "signOfProduct" | "missing" | "lineSum" | "sameValue" | "equalTo" | "subst" | "riseExpr" | "apart" | "subUp" | "subDown" | "payIn" | "payOut" | "diver" | "share" | "tank" | "orderList" | "lineRead" | "less" | "greater" | "colder" | "warmer" | "smallest" | "farther" | "cave" | "hill" | "same" | "owes" | "ana" | "gio", string>;
