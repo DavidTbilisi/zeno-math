@@ -381,6 +381,8 @@ export type PracticeWords = {
   fracSums: { asFraction: string; of: string; pizzas: string; cake: string; servings: string; whichSum: string } & Record<"lunch" | "ribbon" | "walk" | "plank" | "sameAs" | "laps" | "sugar" | "scale" | "more" | "less" | "equal" | "asks" | "howMany" | "partOf" | "howManyBig" | "area" | "ateOf", string>;
   /** Fraction word problems (fractionStories): a boat on a river, a book, cloth, jars, a walk, two cans, two diggers. */
   fracStories: Record<"boatDown" | "boatUp" | "partLeft" | "cloth" | "jars" | "walkFar" | "walkFast" | "timesAs" | "boatFarDown" | "boatFarUp" | "apart" | "together", string>;
+  /** Leap years (leapYear): the questions, the weekdays and the lines of working. */
+  leapYear: Record<"days" | "exists" | "yes" | "no" | "next" | "five" | "lastTwo" | "century" | "leap" | "common" | "moves" | "fiveWhy" | "third" | "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun", string>;
   /** How many divisors (divisorCount): the questions and the lines of working. */
   divisorCount: Record<"count" | "prime" | "list" | "primes" | "rule", string>;
   /** A digit for a divisor (starDivisible): the question, the conditions and the lines of working. */

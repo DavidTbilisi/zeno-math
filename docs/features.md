@@ -1083,6 +1083,11 @@ The front page for schools and universities is published at **[davidtbilisi.gith
     9 5/7 × 21, (5/6 − 2/3) × 30 and (40 − 38 4/5) ÷ 1/5. A common factor taken out: 3 3/4 × 3 3/4 + 3 3/4 × 1/4 and
     5 1/2 × 5 3/8 − 5 1/2 × 3 3/8. The worked solution is the easy way in two lines; only the whole part multiplied
     and only the first number in the brackets multiplied are named
+  - Leap years (in "Money, time and measures"; grade 6): a year is a leap year when its last two digits divide by 4,
+    except a year ending in 00 that does not divide by 400. How many days a year had and whether it had a 29 February;
+    then years ending in 00, and the weekday of 1 January a year later (365 = 52 · 7 + 1 moves it on by one, a leap
+    year by two); then two years on, and February with five of one weekday, which only 29 days allow. The weekdays are
+    the real calendar's. The rule of 4 used on a year ending in 00 and a leap year's extra day forgotten are named
   - How many divisors? (in "Factors and primes"; grade 6): numbers to 50 with their divisors found in pairs
     (1 · 40, 2 · 20, 4 · 10, 5 · 8); then to 100, and how many of the divisors are prime; then to 300 from the prime
     factors, 72 = 2³ · 3² having (3 + 1)(2 + 1) = 12. A square's root counted twice, the number itself left out, a

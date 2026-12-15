@@ -18392,6 +18392,49 @@
       "label": "wrong"
     },
     {
+      "skill": "leapYear",
+      "level": 1,
+      "seed": 7,
+      "input": "365",
+      "label": "correct"
+    },
+    {
+      "skill": "leapYear",
+      "level": 1,
+      "seed": 7,
+      "input": "366",
+      "label": "wrong"
+    },
+    {
+      "skill": "leapYear",
+      "level": 2,
+      "seed": 7,
+      "input": "Saturday",
+      "label": "correct"
+    },
+    {
+      "skill": "leapYear",
+      "level": 2,
+      "seed": 7,
+      "input": "Friday",
+      "label": "wrong",
+      "mistake": "leapDayMissed"
+    },
+    {
+      "skill": "leapYear",
+      "level": 3,
+      "seed": 7,
+      "input": "Wednesday",
+      "label": "correct"
+    },
+    {
+      "skill": "leapYear",
+      "level": 3,
+      "seed": 7,
+      "input": "Monday",
+      "label": "wrong"
+    },
+    {
       "skill": "divisorCount",
       "level": 1,
       "seed": 7,
