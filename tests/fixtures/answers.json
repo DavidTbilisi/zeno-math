@@ -18392,6 +18392,51 @@
       "label": "wrong"
     },
     {
+      "skill": "hieroglyphs",
+      "level": 1,
+      "seed": 7,
+      "input": "121",
+      "label": "correct"
+    },
+    {
+      "skill": "hieroglyphs",
+      "level": 1,
+      "seed": 7,
+      "input": "4",
+      "label": "wrong",
+      "mistake": "signsCounted"
+    },
+    {
+      "skill": "hieroglyphs",
+      "level": 2,
+      "seed": 7,
+      "input": "10153",
+      "label": "correct"
+    },
+    {
+      "skill": "hieroglyphs",
+      "level": 2,
+      "seed": 7,
+      "input": "1153",
+      "label": "wrong",
+      "mistake": "zeroPlaceClosed"
+    },
+    {
+      "skill": "hieroglyphs",
+      "level": 3,
+      "seed": 7,
+      "input": "31",
+      "label": "correct"
+    },
+    {
+      "skill": "hieroglyphs",
+      "level": 3,
+      "seed": 7,
+      "input": "5",
+      "label": "wrong",
+      "mistake": "digitsForSigns"
+    },
+    {
       "skill": "taps",
       "level": 1,
       "seed": 7,
