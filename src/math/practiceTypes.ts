@@ -381,6 +381,8 @@ export type PracticeWords = {
   fracSums: { asFraction: string; of: string; pizzas: string; cake: string; servings: string; whichSum: string } & Record<"lunch" | "ribbon" | "walk" | "plank" | "sameAs" | "laps" | "sugar" | "scale" | "more" | "less" | "equal" | "asks" | "howMany" | "partOf" | "howManyBig" | "area" | "ateOf", string>;
   /** Fraction word problems (fractionStories): a boat on a river, a book, cloth, jars, a walk, two cans, two diggers. */
   fracStories: Record<"boatDown" | "boatUp" | "partLeft" | "cloth" | "jars" | "walkFar" | "walkFast" | "timesAs" | "boatFarDown" | "boatFarUp" | "apart" | "together", string>;
+  /** Units of area (areaUnits): the units, the conversion and the three stories. */
+  areaUnits: Record<"cm2" | "dm2" | "m2" | "ha" | "km2" | "convert" | "share" | "seed" | "crowd", string>;
   /** Fractions and decimals in one sum (fracDecMix): the two questions. */
   fracDecMix: Record<"calc" | "calcFraction", string>;
   /** The missing digit in a decimal inequality (starDigit): the question and the rule of the working. */
