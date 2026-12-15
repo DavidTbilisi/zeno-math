@@ -1083,6 +1083,11 @@ The front page for schools and universities is published at **[davidtbilisi.gith
     9 5/7 × 21, (5/6 − 2/3) × 30 and (40 − 38 4/5) ÷ 1/5. A common factor taken out: 3 3/4 × 3 3/4 + 3 3/4 × 1/4 and
     5 1/2 × 5 3/8 − 5 1/2 × 3 3/8. The worked solution is the easy way in two lines; only the whole part multiplied
     and only the first number in the brackets multiplied are named
+  - Together again: lcm stories (in "Factors and primes"; grade 6): two buses or two lights that repeat meet again
+    after the lowest common multiple of their times; then three runners on a track; then a pile shared among three
+    groups with 1 left over each time, one more than the lcm. The working builds the lcm two numbers at a time as
+    a · b over their hcf. Multiplying the times, a common multiple but not the first, and the 1 left over forgotten
+    are named
   - Coprime numbers (in "Factors and primes"; grade 6): two numbers whose only common divisor is 1. Five numbers
     are offered and every one coprime with the given number is tapped: to 30, then two-digit numbers, then numbers to
     150 none of them prime, so each needs its divisors compared. The working lists each hcf. Taking every odd number
