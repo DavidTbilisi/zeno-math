@@ -70,6 +70,7 @@ import slopeFields from "./slopeFields";
 import stackedFractions from "./stackedFractions";
 import fractionStories from "./fractionStories";
 import easyWay from "./easyWay";
+import hieroglyphs from "./hieroglyphs";
 import taps from "./taps";
 import lcmStories from "./lcmStories";
 import coprime from "./coprime";
@@ -381,6 +382,7 @@ export const GENS: Record<SkillId, Gen> = {
   stackedFractions,
   fractionStories,
   easyWay,
+  hieroglyphs,
   taps,
   lcmStories,
   coprime,

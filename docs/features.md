@@ -1083,6 +1083,11 @@ The front page for schools and universities is published at **[davidtbilisi.gith
     9 5/7 × 21, (5/6 − 2/3) × 30 and (40 − 38 4/5) ÷ 1/5. A common factor taken out: 3 3/4 × 3 3/4 + 3 3/4 × 1/4 and
     5 1/2 × 5 3/8 − 5 1/2 × 3 3/8. The worked solution is the easy way in two lines; only the whole part multiplied
     and only the first number in the brackets multiplied are named
+  - Egyptian numerals (in "Arithmetic"; grades 5–6): a sign for each power of ten (stroke, heel bone, coil of rope,
+    lotus, finger, tadpole) repeated as often as the digit says, with no sign for zero, drawn under a key. Read a
+    number to 999; then to 99 999, often with an empty place; then how many signs a number takes, or the sum of two
+    numbers drawn. Counting the signs for the number, closing up an empty place and counting the digits for the
+    signs are named
   - Taps filling a pool (in "Fractions, decimals and percentages"; grade 6): a tap that fills the pool in a hours
     fills 1/a of it each hour, and the parts add. The part two taps fill in an hour; then how many hours they take
     together, 1 over that part; then a tap and a drain opened together, the drain's part taken away. Adding or
