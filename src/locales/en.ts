@@ -12922,6 +12922,8 @@ export const en = {
     printTitle: "{name}: test, form {form}",
     printNote: "Each student takes one form before practice and the other after, in the order they were given when they joined, and form C a week or more later. No marks or help during the test.",
     printStudent: "Student code",
+    printMinutes: "Time (minutes)",
+    printScore: "Score",
     printKey: "Answers to form {form}",
     print: "Print",
     close: "← Back to the class",

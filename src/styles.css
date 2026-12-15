@@ -1115,6 +1115,7 @@ input.invalid { border-color: var(--danger); }
 .print-page h2 { font-size: 18px; margin: 0 0 10px; }
 .print-meta { margin: 0 0 4px; }
 .print-blank { display: inline-block; width: 180px; border-bottom: 1px solid #495057; }
+.print-blank.short { width: 60px; margin-right: 12px; }
 .print-note { font-size: 12px; color: #495057; margin: 0 0 14px; }
 .print-items > li, .print-key li { break-inside: avoid; margin: 0 0 14px; }
 .print-items img, .print-key img { max-width: 100%; display: block; }
