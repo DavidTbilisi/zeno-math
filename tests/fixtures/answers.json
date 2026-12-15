@@ -18392,6 +18392,72 @@
       "label": "wrong"
     },
     {
+      "skill": "resultChange",
+      "level": 1,
+      "seed": 7,
+      "input": "decreases by 100",
+      "label": "correct"
+    },
+    {
+      "skill": "resultChange",
+      "level": 1,
+      "seed": 7,
+      "input": "increases by 110",
+      "label": "wrong",
+      "mistake": "subtrahendSameWay"
+    },
+    {
+      "skill": "resultChange",
+      "level": 1,
+      "seed": 7,
+      "input": "increases by 100",
+      "label": "wrong"
+    },
+    {
+      "skill": "resultChange",
+      "level": 2,
+      "seed": 7,
+      "input": "increases by 1 2/3",
+      "label": "correct"
+    },
+    {
+      "skill": "resultChange",
+      "level": 2,
+      "seed": 7,
+      "input": "increases by 5 1/3",
+      "label": "wrong",
+      "mistake": "changesJustAdded"
+    },
+    {
+      "skill": "resultChange",
+      "level": 2,
+      "seed": 7,
+      "input": "decreases by 1 2/3",
+      "label": "wrong"
+    },
+    {
+      "skill": "resultChange",
+      "level": 3,
+      "seed": 7,
+      "input": "decreases by 3.35",
+      "label": "correct"
+    },
+    {
+      "skill": "resultChange",
+      "level": 3,
+      "seed": 7,
+      "input": "increases by 3.65",
+      "label": "wrong",
+      "mistake": "subtrahendSameWay"
+    },
+    {
+      "skill": "resultChange",
+      "level": 3,
+      "seed": 7,
+      "input": "decreases by 3.65",
+      "label": "wrong"
+    },
+    {
       "skill": "skipCount",
       "level": 1,
       "seed": 1,

@@ -1083,6 +1083,11 @@ The front page for schools and universities is published at **[davidtbilisi.gith
     9 5/7 × 21, (5/6 − 2/3) × 30 and (40 − 38 4/5) ÷ 1/5. A common factor taken out: 3 3/4 × 3 3/4 + 3 3/4 × 1/4 and
     5 1/2 × 5 3/8 − 5 1/2 × 3 3/8. The worked solution is the easy way in two lines; only the whole part multiplied
     and only the first number in the brackets multiplied are named
+  - How the result changes (in "Arithmetic"; grades 4 and 6): in a + b or a − b each number is made bigger or smaller by
+    a given amount, or left as it is, and the question is which way the result goes and by how much; the numbers
+    themselves are never given. Whole numbers, then fractions and mixed numbers, then decimals. The answer is picked
+    from "increases by …" and "decreases by …"; the two changes added whatever their direction, and b's change in a
+    difference taken the same way as a's, are named. The working opens the brackets: (a + 1.6) − (b + 2.4) = a − b − 0.8
   - Ordinal numbers (Visible Thinking 1A ch. 6, Dimension Math KB): a row of coloured shapes; which shape is 4th from
     the left, then the position of the shape under an arrow counted from the left or the right (3, or 3rd), then the
     shape just before or after the 7th, counting from either side. Counting from the other end and the neighbour on the
