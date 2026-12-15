@@ -12944,6 +12944,8 @@ export const en = {
     homeworkPrintTitle: "{name}: homework for {student}",
     homeworkPrintNote: "Your own questions, chosen from your practice. Write each answer on its line.",
     homeworkPrintKey: "Answers: {student}",
+    homeworkPrintBank: "Check yourself",
+    homeworkPrintBankNote: "Your answers are somewhere in this box, mixed up. If one of yours is not here, do that question again.",
     studyOutHint: "Is this class not part of the study, a pilot say? Take it out: it can have homework at any time, and the exports of all classes leave its answers out (its own export still has them).",
     studyOut: "Take this class out of the study",
     studyOff: "This class isn't in the study: it can have homework at any time, and the exports of all classes leave it out.",

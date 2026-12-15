@@ -42,3 +42,22 @@ test("a teacher prints the three test forms with answer keys", async ({ browser,
   await expect(sheet).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Paper class" })).toBeVisible();
 });
+
+test("printed homework carries an answer bank: the student's own answers, mixed up", async ({ browser, request }) => {
+  const headers = { "X-Teacher-Password": "e2e-teacher" };
+  const page = await browser.newPage({ extraHTTPHeaders: {} });
+  await signIn(page);
+  const { code } = await (await request.post("/api/classes", { data: { name: "Bank class", skills: ["fractions"] }, headers })).json();
+  await request.post("/api/students", { data: { class: code } });
+  await request.post(`/api/classes/${code}/study`, { data: { study: false }, headers });
+  expect((await request.post(`/api/classes/${code}/homework`, { data: { length: 4 }, headers })).status()).toBe(201);
+  await page.goto(`/#/teacher/${code}/homework/print`);
+
+  const sheet = page.getByRole("main", { name: "Print the homework" });
+  const bank = sheet.locator("[data-bank] li img");
+  await expect(bank).toHaveCount(4);
+  await expect(sheet.getByRole("heading", { name: "Check yourself" })).toBeVisible();
+  // The same answers as the teacher's key, in another order or not: a set, not a list.
+  const key = await sheet.locator("[data-key] li img").evaluateAll((xs) => xs.map((x) => x.getAttribute("alt")).sort());
+  expect(await bank.evaluateAll((xs) => xs.map((x) => x.getAttribute("alt")).sort())).toEqual(key);
+});
