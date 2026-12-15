@@ -3,7 +3,7 @@
 // student taught from the book finds in Zeno what the book is teaching that week. A skill's levels are split where the
 // book splits them (HCF in 1.4, LCM in 1.5; + and − of fractions before × and ÷). Sections whose practice Zeno's
 // levels don't tell apart share a stage (2.2 to 2.4), and speed and price problems wait for 3.6, because the Rate
-// skill's levels work in decimals. 1.6 (a product or a sum divisible without working it out) has no practice yet.
+// skill's levels work in decimals.
 import type { SkillId } from "../../math/practiceSkills.ts";
 import type { Level } from "../elo.ts";
 import { games, skills, type Roadmap, type SkillItem } from "../roadmap.ts";
@@ -20,6 +20,7 @@ export const SIXTH: Roadmap = {
     { id: "s13", items: [...skills("primes"), ...games("primeSlice")] },
     { id: "s14", items: [part("hcf", 1, 3)] },
     { id: "s15", items: [part("hcf", 2), ...skills("compareFractions", "orderFractions"), part("resultChange", 1), ...games("fracOrder")] },
+    { id: "s16", items: skills("productSum") },
     { id: "s21", items: [...skills("equivalent", "makeWhole"), part("fractionSums", 1), ...games("overflowBars")] },
     { id: "s22", items: [part("fractionSums", 2), part("fractions", 1), part("resultChange", 2), ...games("makeOne")] },
     { id: "s25", items: [part("fractionSums", 3), part("areaPerimeter", 1), ...games("stripes")] },

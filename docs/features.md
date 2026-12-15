@@ -1083,6 +1083,13 @@ The front page for schools and universities is published at **[davidtbilisi.gith
     9 5/7 × 21, (5/6 − 2/3) × 30 and (40 − 38 4/5) ÷ 1/5. A common factor taken out: 3 3/4 × 3 3/4 + 3 3/4 × 1/4 and
     5 1/2 × 5 3/8 − 5 1/2 × 3 3/8. The worked solution is the easy way in two lines; only the whole part multiplied
     and only the first number in the brackets multiplied are named
+  - Divisibility of a product and a sum (in "Factors and primes"; grades 5 and 6), decided without working the product
+    or the sum out. Products: is 69 × 25 a multiple of 3 (one factor that is one is enough; for a prime, none means
+    no), and 55 × 19 divided by 5 through one factor. Sums: is 24 + 21 a multiple of 3 (every part has to be one), also
+    as stories: books on shelves, apples on plates, classes in buses. Then 6 × 22 + 9 × 4 + 33, two numbers neither of
+    which is a multiple though their sum may be, 4 × 15 as a multiple of 6, and a fraction of products cancelled before
+    multiplying. One factor thought not enough, a product called a multiple with no factor that is, both factors
+    divided, one part that is not a multiple overlooked, and "neither is, so no" are named
   - How the result changes (in "Arithmetic"; grades 4 and 6): in a + b or a − b each number is made bigger or smaller by
     a given amount, or left as it is, and the question is which way the result goes and by how much; the numbers
     themselves are never given. Whole numbers, then fractions and mixed numbers, then decimals. The answer is picked

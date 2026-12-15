@@ -381,6 +381,8 @@ export type PracticeWords = {
   fracSums: { asFraction: string; of: string; pizzas: string; cake: string; servings: string; whichSum: string } & Record<"lunch" | "ribbon" | "walk" | "plank" | "sameAs" | "laps" | "sugar" | "scale" | "more" | "less" | "equal" | "asks" | "howMany" | "partOf" | "howManyBig" | "area" | "ateOf", string>;
   /** Fraction word problems (fractionStories): a boat on a river, a book, cloth, jars, a walk, two cans, two diggers. */
   fracStories: Record<"boatDown" | "boatUp" | "partLeft" | "cloth" | "jars" | "walkFar" | "walkFast" | "timesAs" | "boatFarDown" | "boatFarUp" | "apart" | "together", string>;
+  /** Divisibility of a product and a sum (productSum): the two questions, three stories, and yes and no. */
+  productSum: Record<"isMultiple" | "divide" | "shelves" | "plates" | "buses" | "yes" | "no", string>;
   /** How the result changes (resultChange): the two questions, how a number is changed, and the answers to pick from. */
   resultChange: Record<"sum" | "difference" | "up" | "down" | "kept" | "grows" | "shrinks" | "same", string>;
   /** Decimals on grids and number lines, estimates and stories (#704). */

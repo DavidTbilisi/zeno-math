@@ -18392,6 +18392,57 @@
       "label": "wrong"
     },
     {
+      "skill": "productSum",
+      "level": 1,
+      "seed": 7,
+      "input": "No",
+      "label": "correct"
+    },
+    {
+      "skill": "productSum",
+      "level": 1,
+      "seed": 7,
+      "input": "no",
+      "label": "correct"
+    },
+    {
+      "skill": "productSum",
+      "level": 1,
+      "seed": 7,
+      "input": "Yes",
+      "label": "wrong",
+      "mistake": "noFactorDivides"
+    },
+    {
+      "skill": "productSum",
+      "level": 2,
+      "seed": 7,
+      "input": "Yes",
+      "label": "correct"
+    },
+    {
+      "skill": "productSum",
+      "level": 2,
+      "seed": 7,
+      "input": "No",
+      "label": "wrong"
+    },
+    {
+      "skill": "productSum",
+      "level": 3,
+      "seed": 7,
+      "input": "No",
+      "label": "correct"
+    },
+    {
+      "skill": "productSum",
+      "level": 3,
+      "seed": 7,
+      "input": "Yes",
+      "label": "wrong",
+      "mistake": "oneAddendSpoils"
+    },
+    {
       "skill": "resultChange",
       "level": 1,
       "seed": 7,
