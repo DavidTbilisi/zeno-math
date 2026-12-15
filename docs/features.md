@@ -1083,6 +1083,11 @@ The front page for schools and universities is published at **[davidtbilisi.gith
     9 5/7 × 21, (5/6 − 2/3) × 30 and (40 − 38 4/5) ÷ 1/5. A common factor taken out: 3 3/4 × 3 3/4 + 3 3/4 × 1/4 and
     5 1/2 × 5 3/8 − 5 1/2 × 3 3/8. The worked solution is the easy way in two lines; only the whole part multiplied
     and only the first number in the brackets multiplied are named
+  - Egyptian fractions (in "Fractions, decimals and percentages"; grade 6): the Egyptians wrote every fraction as a sum
+    of different unit fractions, 23/40 as 1/4 + 1/5 + 1/8, read as 23 loaves shared among 40 people. Two unit fractions
+    as one fraction; then three, and the unit fraction missing from a sum of two; then the part missing from a sum of
+    three, also as the loaves shared out. The working puts every part over the lowest common bottom. Adding tops and
+    bottoms, and taking them from each other, are named
   - The painted cube (in "Shapes and angles"; grade 6): a big cube built of n × n × n small cubes, drawn, and painted
     on the outside. The 8 corners have three painted faces, the n − 2 between the corners on each of the 12 edges have
     two, the (n − 2)² in the middle of each face have one, and the (n − 2)³ inside none. How many small cubes and how

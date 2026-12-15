@@ -381,6 +381,8 @@ export type PracticeWords = {
   fracSums: { asFraction: string; of: string; pizzas: string; cake: string; servings: string; whichSum: string } & Record<"lunch" | "ribbon" | "walk" | "plank" | "sameAs" | "laps" | "sugar" | "scale" | "more" | "less" | "equal" | "asks" | "howMany" | "partOf" | "howManyBig" | "area" | "ateOf", string>;
   /** Fraction word problems (fractionStories): a boat on a river, a book, cloth, jars, a walk, two cans, two diggers. */
   fracStories: Record<"boatDown" | "boatUp" | "partLeft" | "cloth" | "jars" | "walkFar" | "walkFast" | "timesAs" | "boatFarDown" | "boatFarUp" | "apart" | "together", string>;
+  /** Egyptian fractions (egyptian): the sum, the missing part, and the loaves. */
+  egyptian: Record<"sum" | "missing" | "loaves", string>;
   /** The painted cube (paintedCube): the set-up, the questions and the lines of working. */
   paintedCube: Record<"built" | "total" | "three" | "two" | "one" | "none" | "some" | "back" | "corners" | "edges" | "faces" | "inside", string>;
   /** Units of area (areaUnits): the units, the conversion and the three stories. */

@@ -18392,6 +18392,50 @@
       "label": "wrong"
     },
     {
+      "skill": "egyptian",
+      "level": 1,
+      "seed": 7,
+      "input": "3/5",
+      "label": "correct"
+    },
+    {
+      "skill": "egyptian",
+      "level": 1,
+      "seed": 7,
+      "input": "6/10",
+      "label": "form"
+    },
+    {
+      "skill": "egyptian",
+      "level": 1,
+      "seed": 7,
+      "input": "2/12",
+      "label": "wrong",
+      "mistake": "addAcross"
+    },
+    {
+      "skill": "egyptian",
+      "level": 2,
+      "seed": 7,
+      "input": "25/36",
+      "label": "correct"
+    },
+    {
+      "skill": "egyptian",
+      "level": 3,
+      "seed": 7,
+      "input": "1/5",
+      "label": "correct"
+    },
+    {
+      "skill": "egyptian",
+      "level": 3,
+      "seed": 7,
+      "input": "23/53",
+      "label": "wrong",
+      "mistake": "subtractAcross"
+    },
+    {
       "skill": "paintedCube",
       "level": 1,
       "seed": 7,
