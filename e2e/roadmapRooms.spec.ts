@@ -54,7 +54,7 @@ test("a roadmap opens as rooms, the list is one click away, and walk-it is answe
 
 test("at phone width the rooms stack, with no sideways scroll, on every goal and in Georgian", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const goal of ["software", "algorithms", "finance", "banking", "ml", "school"]) {
+  for (const goal of ["software", "algorithms", "finance", "banking", "ml", "school", "sixth"]) {
     await page.goto(`/#/roadmaps/${goal}`);
     const rooms = page.locator(".rm-map > .rm-room");
     await expect(rooms.first()).toBeVisible();
