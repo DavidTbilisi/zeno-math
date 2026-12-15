@@ -18392,6 +18392,49 @@
       "label": "wrong"
     },
     {
+      "skill": "fracDecMix",
+      "level": 1,
+      "seed": 7,
+      "input": "5.93",
+      "label": "correct"
+    },
+    {
+      "skill": "fracDecMix",
+      "level": 1,
+      "seed": 7,
+      "input": "5.9",
+      "label": "wrong"
+    },
+    {
+      "skill": "fracDecMix",
+      "level": 2,
+      "seed": 7,
+      "input": "5 1/6",
+      "label": "correct"
+    },
+    {
+      "skill": "fracDecMix",
+      "level": 2,
+      "seed": 7,
+      "input": "31/6",
+      "label": "correct"
+    },
+    {
+      "skill": "fracDecMix",
+      "level": 2,
+      "seed": 7,
+      "input": "5.17",
+      "label": "wrong",
+      "mistake": "roundedForever"
+    },
+    {
+      "skill": "fracDecMix",
+      "level": 3,
+      "seed": 7,
+      "input": "18.12",
+      "label": "correct"
+    },
+    {
       "skill": "starDigit",
       "level": 1,
       "seed": 7,

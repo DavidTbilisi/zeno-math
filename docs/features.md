@@ -1083,6 +1083,11 @@ The front page for schools and universities is published at **[davidtbilisi.gith
     9 5/7 × 21, (5/6 − 2/3) × 30 and (40 − 38 4/5) ÷ 1/5. A common factor taken out: 3 3/4 × 3 3/4 + 3 3/4 × 1/4 and
     5 1/2 × 5 3/8 − 5 1/2 × 3 3/8. The worked solution is the easy way in two lines; only the whole part multiplied
     and only the first number in the brackets multiplied are named
+  - Fractions and decimals together (in "Fractions, decimals and percentages"; grade 6): a fraction and a decimal in
+    one sum. When the fraction ends as a decimal it is written as one (0.75 + 3 1/4 = 0.75 + 3.25 = 4); when it never
+    ends, the decimal is written as a fraction instead (2.5 − 1 1/6 = 2 1/2 − 1 1/6 = 1 1/3), and the answer is a
+    fraction; then brackets and a division, as in (2 1/4 − 1.25) : 0.05 and 3.8 : (1.6 + 2/5). Rounding a fraction
+    such as 1/6 to a decimal and carrying on is named
   - The missing digit (in "Fractions, decimals and percentages"; grades 5 and 6): every digit that can go in the box
     to make a decimal inequality true, as in 2.□1 > 2.81. Tapped or typed as a list. The box in the tenths of numbers
     with two decimals; then three decimals, the box on either side; then numbers of different lengths (0.7□5 < 0.72)
