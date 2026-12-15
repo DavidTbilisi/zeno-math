@@ -22,7 +22,7 @@ export const TOPICS: readonly Topic[] = [
   },
   {
     id: "fractions", shelf: "start", icon: "½",
-    skills: ["makeWhole", "equivalent", "orderFractions", "shadeFraction", "compareFractions", "fractionSums", "fractions", "decimals", "starDigit", "decimalTimes", "percent", "convert", "finiteDecimal", "stackedFractions", "fractionStories", "easyWay", "ratio", "rate", "riverSpeed", "scale"],
+    skills: ["makeWhole", "equivalent", "orderFractions", "shadeFraction", "compareFractions", "fractionSums", "fractions", "decimals", "starDigit", "decimalTimes", "percent", "convert", "finiteDecimal", "fracDecMix", "stackedFractions", "fractionStories", "easyWay", "ratio", "rate", "riverSpeed", "scale"],
     sections: ["secFractions", "senseFraction"],
   },
   {

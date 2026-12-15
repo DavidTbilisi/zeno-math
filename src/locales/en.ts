@@ -13132,6 +13132,10 @@ export const en = {
       apart: "Two tourists set off at the same time from two camps and walk towards each other, one at {a} km/h and the other at {b} km/h. They meet after {t} hours. How many kilometres apart are the camps?",
       together: "One digger can dig a trench in {a} days, another in {b} days. In how many days do they dig it working together?",
     },
+    fracDecMix: {
+      calc: "Work it out:",
+      calcFraction: "Work it out exactly (a fraction or a mixed number):",
+    },
     starDigit: {
       which: "Which digits can go in the box to make the inequality true? Give all of them.",
       place: "Compare place by place from the left; the first place that differs decides.",
@@ -16962,6 +16966,7 @@ export const en = {
       convert: "Fractions, decimals, percentages",
       stackedFractions: "Stacked fractions",
       fractionStories: "Fraction word problems",
+      fracDecMix: "Fractions and decimals together",
       starDigit: "The missing digit",
       riverSpeed: "On the river",
       enoughMoney: "Is the money enough?",
@@ -17853,6 +17858,7 @@ export const en = {
       jobTimesAdded: "{x} adds the two times, but two working together finish sooner than either alone. In one day they do 1/{a} + 1/{b} = {p} of the job, so it takes {v} days.",
       mixedTimesWholeOnly: "{x} is {w} × {m}: only the whole part was multiplied. The fraction part is multiplied too: {work}.",
       bracketTimesOnce: "{x} multiplies only the first number in the brackets. Each number in them is multiplied: {work}.",
+      roundedForever: "{x} uses {f} rounded to {r}, but {f} never ends as a decimal, so the answer is only near. Write the decimal as a fraction instead: {d} = {a}.",
       starEqualCounted: "With {d} in the box that place is the same in both numbers, so the places after it decide: {eq}, and that is not what the sign says. Leave {d} out.",
       ownSpeedWrongWay: "{x} moves the current the wrong way. Against the current the boat is slower than on still water, so its own speed is more; with the current it is faster, so its own speed is less: {work}.",
       currentAddedOnce: "{x} is the boat's own speed: the river's speed is put back only once. With the current the river's speed is added once more: {work}.",
