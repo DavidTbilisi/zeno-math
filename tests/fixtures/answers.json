@@ -18321,6 +18321,77 @@
       "label": "wrong"
     },
     {
+      "skill": "easyWay",
+      "level": 1,
+      "seed": 7,
+      "input": "13 9/17",
+      "label": "correct"
+    },
+    {
+      "skill": "easyWay",
+      "level": 1,
+      "seed": 7,
+      "input": "230/17",
+      "label": "correct"
+    },
+    {
+      "skill": "easyWay",
+      "level": 1,
+      "seed": 7,
+      "input": "12 9/17",
+      "label": "wrong"
+    },
+    {
+      "skill": "easyWay",
+      "level": 1,
+      "seed": 7,
+      "input": "9",
+      "label": "wrong"
+    },
+    {
+      "skill": "easyWay",
+      "level": 2,
+      "seed": 7,
+      "input": "204",
+      "label": "correct"
+    },
+    {
+      "skill": "easyWay",
+      "level": 2,
+      "seed": 7,
+      "input": "189",
+      "label": "wrong",
+      "mistake": "mixedTimesWholeOnly"
+    },
+    {
+      "skill": "easyWay",
+      "level": 2,
+      "seed": 7,
+      "input": "194",
+      "label": "wrong"
+    },
+    {
+      "skill": "easyWay",
+      "level": 3,
+      "seed": 7,
+      "input": "33",
+      "label": "correct"
+    },
+    {
+      "skill": "easyWay",
+      "level": 3,
+      "seed": 7,
+      "input": "66/2",
+      "label": "form"
+    },
+    {
+      "skill": "easyWay",
+      "level": 3,
+      "seed": 7,
+      "input": "30 1/4",
+      "label": "wrong"
+    },
+    {
       "skill": "skipCount",
       "level": 1,
       "seed": 1,

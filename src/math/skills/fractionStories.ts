@@ -15,22 +15,22 @@ import type { Gen, Part, Rng, Trap } from "../practiceTypes";
 type N = { f: Frac; txt: string; tex: string };
 
 /** A value as a whole number, a fraction below 1 or a mixed number: the way the book writes its numbers. */
-function shown(f: Frac): N {
+export function shown(f: Frac): N {
   const w = Math.trunc(f.n / f.d);
   const n = f.n - w * f.d;
   if (n === 0) return { f, txt: String(w), tex: String(w) };
   return w === 0 ? { f, txt: `${n}/${f.d}`, tex: f.tex() } : { f, txt: `${w} ${n}/${f.d}`, tex: mixedTex(w, n, f.d) };
 }
 
-/** A mixed number from lo to hi wholes with a fraction part over one of the bottoms, in lowest terms. */
-function mixed(r: Rng, lo: number, hi: number, bottoms: readonly number[]): N {
+/** A mixed number from lo to hi wholes (0: a fraction below 1) with a fraction part over one of the bottoms, in lowest terms. */
+export function mixed(r: Rng, lo: number, hi: number, bottoms: readonly number[]): N {
   const d = r.pick([...bottoms]);
   const n = r.pick(Array.from({ length: d - 1 }, (_, i) => i + 1).filter((k) => gcd(k, d) === 1));
   return shown(fr(r.int(lo, hi) * d + n, d));
 }
 
 /** The question: its answer in lowest terms, the slips that give another number, and the lines of working. */
-function story(prompt: string, res: Frac, steps: string[], slips: [MistakeId, Frac, Record<string, string | number>][] = []): Part {
+export function story(prompt: string, res: Frac, steps: string[], slips: [MistakeId, Frac, Record<string, string | number>][] = []): Part {
   const seen = [res];
   const traps: Trap[] = [];
   for (const [id, v, vars] of slips) {

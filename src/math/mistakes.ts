@@ -1890,6 +1890,8 @@ export const MISTAKES = [
   "partReadNotLeft",
   "timesAsAdded",
   "jobTimesAdded",
+  "mixedTimesWholeOnly",
+  "bracketTimesOnce",
   "stepOfOne",
   "tensOnesSwapped",
   "besideNotBelow",
