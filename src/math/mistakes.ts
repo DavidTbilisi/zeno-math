@@ -1892,6 +1892,7 @@ export const MISTAKES = [
   "jobTimesAdded",
   "mixedTimesWholeOnly",
   "bracketTimesOnce",
+  "starEqualCounted",
   "ownSpeedWrongWay",
   "currentAddedOnce",
   "currentNotHalved",

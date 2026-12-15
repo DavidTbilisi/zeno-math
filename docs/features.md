@@ -1083,6 +1083,11 @@ The front page for schools and universities is published at **[davidtbilisi.gith
     9 5/7 × 21, (5/6 − 2/3) × 30 and (40 − 38 4/5) ÷ 1/5. A common factor taken out: 3 3/4 × 3 3/4 + 3 3/4 × 1/4 and
     5 1/2 × 5 3/8 − 5 1/2 × 3 3/8. The worked solution is the easy way in two lines; only the whole part multiplied
     and only the first number in the brackets multiplied are named
+  - The missing digit (in "Fractions, decimals and percentages"; grades 5 and 6): every digit that can go in the box
+    to make a decimal inequality true, as in 2.□1 > 2.81. Tapped or typed as a list. The box in the tenths of numbers
+    with two decimals; then three decimals, the box on either side; then numbers of different lengths (0.7□5 < 0.72)
+    and the box in the units. The working compares place by place and shows the digits at both ends of the answer and
+    the first one past each end; counting the digit that makes the places equal when the rest then fails is named
   - On the river (in "Ratio and proportion"; grade 6): a boat and a current, the speeds in decimals. With the current
     the boat goes at its own speed plus the river's, against it at its own speed less the river's. One of those two
     speeds, or the boat's own speed got back from one of them; then how far it goes in so many hours, and its speed
