@@ -1083,6 +1083,12 @@ The front page for schools and universities is published at **[davidtbilisi.gith
     9 5/7 × 21, (5/6 − 2/3) × 30 and (40 − 38 4/5) ÷ 1/5. A common factor taken out: 3 3/4 × 3 3/4 + 3 3/4 × 1/4 and
     5 1/2 × 5 3/8 − 5 1/2 × 3 3/8. The worked solution is the easy way in two lines; only the whole part multiplied
     and only the first number in the brackets multiplied are named
+  - On the river (in "Ratio and proportion"; grade 6): a boat and a current, the speeds in decimals. With the current
+    the boat goes at its own speed plus the river's, against it at its own speed less the river's. One of those two
+    speeds, or the boat's own speed got back from one of them; then how far it goes in so many hours, and its speed
+    one way from its speed the other way; then a trip there and back, and the boat's own speed or the river's from
+    the two speeds (their half sum and half difference). The current taken the wrong way, put back once where it goes
+    twice, and the difference of the two speeds left unhalved are named
   - Is the money enough? (in "Money, time and measures"; grades 5 and 6): a shopping list with prices and how many of
     each, and a sum of money. To be sure the money is enough every price is rounded up, so the estimate can only be
     too high; if even the prices rounded down come to more, it is not enough. One thing, then two: the estimate with

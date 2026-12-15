@@ -381,6 +381,8 @@ export type PracticeWords = {
   fracSums: { asFraction: string; of: string; pizzas: string; cake: string; servings: string; whichSum: string } & Record<"lunch" | "ribbon" | "walk" | "plank" | "sameAs" | "laps" | "sugar" | "scale" | "more" | "less" | "equal" | "asks" | "howMany" | "partOf" | "howManyBig" | "area" | "ateOf", string>;
   /** Fraction word problems (fractionStories): a boat on a river, a book, cloth, jars, a walk, two cans, two diggers. */
   fracStories: Record<"boatDown" | "boatUp" | "partLeft" | "cloth" | "jars" | "walkFar" | "walkFast" | "timesAs" | "boatFarDown" | "boatFarUp" | "apart" | "together", string>;
+  /** On the river (riverSpeed): the boat's own speed from one speed, one speed from the other, a trip both ways, and the two speeds taken apart. The plain speed and distance sentences are fracStories'. */
+  river: Record<"ownFromUp" | "ownFromDown" | "downFromUp" | "total" | "ownFromBoth" | "riverFromBoth", string>;
   /** Is the money enough? (enoughMoney): the two questions, one line of the shopping list, and the things bought. */
   enoughMoney: Record<"enough" | "roundUp" | "entry" | "pad" | "compasses" | "pencils" | "chocolate" | "biscuits" | "water" | "cola" | "ruler" | "eraser" | "pins" | "cake" | "lemonade", string>;
   /** Fractions as decimals (finiteDecimal): can it be written as a decimal, which of three cannot, write it. */

@@ -24,6 +24,7 @@ export const SKILL_GLYPHS: Partial<Record<SkillId, string>> = {
   quickLook: "•••", compare: "3<5", ordinals: "№1", skipCount: "2·4·6", columnSums: "¹38+47", longDivide: "23)69", decimalTimes: "0.3×0.4", fractionSums: "¼+¼", shapeKinds: "△□○", estimateLine: "⊢•⊣", closerTo: "≈?", time: "12:30", measure: "cm", money: "🪙",
   barModels: "▭▭?", makeTarget: "→24", kakooma: "+=?", parity: "±±", currency: "€⇄$",
   placeValue: "3|4|5", addSubtract: "8+5", tables: "6×7", divide: "56÷7", squares: "√49", realNumbers: "ℝ", convert: "½=50%", stackedFractions: "½⁄3", fractionStories: "¾km", easyWay: "a(b+c)", areaPerimeter: "▭cm²",
+  riverSpeed: "v±c",
   enoughMoney: "₾≥?",
   finiteDecimal: "⅜=0.…",
   productSum: "a·b⋮3",
