@@ -18,6 +18,9 @@ test("a teacher prints the three test forms with answer keys", async ({ browser,
   await expect(sheet.locator('[data-form="A"] .print-items > li')).toHaveCount(6);
   await expect(sheet.locator('[data-form="B"] .print-items > li')).toHaveCount(6);
   await expect(sheet.locator('[data-form="C"] .print-items > li')).toHaveCount(6);
+  // Each form is a timed test: boxes for the minutes taken and the score out of its length.
+  await expect(sheet.locator('[data-form="A"] .print-meta')).toContainText("Time (minutes)");
+  await expect(sheet.locator('[data-form="A"] .print-meta')).toContainText(/Score: \s*\/ 6/);
   await expect(sheet.locator('[data-key="A"] li')).toHaveCount(6);
   await expect(sheet.getByText("Paper class: test, form B")).toBeVisible();
   // Every question carries its words for a screen reader too.

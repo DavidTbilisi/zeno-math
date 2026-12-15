@@ -1,6 +1,7 @@
 // A class's three test forms on paper, for a lesson without devices or a backup when the network fails: every
 // question of forms A and B (the pre- and post-test) and C (the delayed post-test) with a line for the answer, then an
-// answer key for each. The forms are the ones the
+// answer key for each. Each sheet has boxes for the minutes taken and the score, so a form works as a timed test. The
+// forms are the ones the
 // students' browsers build (from the class code), so a paper answer can be typed in later as the same question.
 // The browser's print dialog makes the PDF; on screen it is a page of its own (#562) with Print and Back.
 import { useMemo } from "react";
@@ -38,7 +39,8 @@ export function PrintableTests({ klass, w, pw, back }: { klass: ClassSummary; w:
           <section key={form} className="print-page" data-form={form}>
             <h1>{fill(w.printTitle, { name: klass.name, form })}</h1>
             <p className="print-meta">
-              {w.printStudent}: <span className="print-blank" />
+              {w.printStudent}: <span className="print-blank" /> {w.printMinutes}: <span className="print-blank short" />{" "}
+              {w.printScore}: <span className="print-blank short" /> / {items.length}
             </p>
             <p className="print-note">{w.printNote}</p>
             <ol className="print-items">
