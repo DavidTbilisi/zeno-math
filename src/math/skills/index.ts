@@ -69,6 +69,7 @@ import accumulation from "./accumulation";
 import slopeFields from "./slopeFields";
 import stackedFractions from "./stackedFractions";
 import fractionStories from "./fractionStories";
+import easyWay from "./easyWay";
 import ratio from "./ratio";
 import rate from "./rate";
 import barModels from "./barModels";
@@ -363,6 +364,7 @@ export const GENS: Record<SkillId, Gen> = {
   slopeFields,
   stackedFractions,
   fractionStories,
+  easyWay,
   ratio,
   rate,
   barModels,

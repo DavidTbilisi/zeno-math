@@ -1077,6 +1077,12 @@ The front page for schools and universities is published at **[davidtbilisi.gith
     goes with or against the current, how far apart two walkers started who met, and two diggers on one trench. The
     current taken the wrong way, the part read given for the part left, the two numbers added for a product, "times
     as much" added on and the two times of a job added are named; an answer may be typed as 45/4, 11 1/4 or 11.25
+  - Calculating the easy way (in "Fractions"; grade 6), the properties of the operations used on fractions and mixed
+    numbers so that a sum which looks long takes two lines. The order changed: 3 5/12 + (5 10/17 + 5 7/12), where two
+    fraction parts make a whole, and 2 1/2 × 3 1/9 × 4, where two factors make a whole number. Brackets opened:
+    9 5/7 × 21, (5/6 − 2/3) × 30 and (40 − 38 4/5) ÷ 1/5. A common factor taken out: 3 3/4 × 3 3/4 + 3 3/4 × 1/4 and
+    5 1/2 × 5 3/8 − 5 1/2 × 3 3/8. The worked solution is the easy way in two lines; only the whole part multiplied
+    and only the first number in the brackets multiplied are named
   - Ordinal numbers (Visible Thinking 1A ch. 6, Dimension Math KB): a row of coloured shapes; which shape is 4th from
     the left, then the position of the shape under an arrow counted from the left or the right (3, or 3rd), then the
     shape just before or after the 7th, counting from either side. Counting from the other end and the neighbour on the

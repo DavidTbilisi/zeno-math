@@ -25,7 +25,7 @@ export const SIXTH: Roadmap = {
     { id: "s25", items: [part("fractionSums", 3), part("areaPerimeter", 1), ...games("stripes")] },
     { id: "s26", items: [part("fractions", 2, 3), part("stackedFractions", 1, 2), ...games("fitTiles")] },
     { id: "s28", items: [...skills("fractionStories", "barModels"), part("areaPerimeter", 2)] },
-    { id: "s29", items: [part("order", 1, 2), part("linear", 1), ...games("balance")] },
+    { id: "s29", items: [...skills("easyWay"), part("order", 1, 2), part("linear", 1), ...games("balance")] },
     { id: "s31", items: [part("placeValue", 3), ...games("closerTo")] },
     { id: "s33", items: [...skills("decimals"), part("convert", 1)] },
     { id: "s34", items: [part("decimalTimes", 1, 2)] },

@@ -620,6 +620,7 @@ export type PracticeWords = {
   prompts: {
     times: string;
     fractions: string;
+    easyWay: string;
     fracEquivalent: string;
     fracLowest: string;
     fracLcd: string;
