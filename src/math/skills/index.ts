@@ -70,6 +70,7 @@ import slopeFields from "./slopeFields";
 import stackedFractions from "./stackedFractions";
 import fractionStories from "./fractionStories";
 import easyWay from "./easyWay";
+import coprime from "./coprime";
 import leapYear from "./leapYear";
 import divisorCount from "./divisorCount";
 import starDivisible from "./starDivisible";
@@ -378,6 +379,7 @@ export const GENS: Record<SkillId, Gen> = {
   stackedFractions,
   fractionStories,
   easyWay,
+  coprime,
   leapYear,
   divisorCount,
   starDivisible,

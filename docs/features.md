@@ -1083,6 +1083,10 @@ The front page for schools and universities is published at **[davidtbilisi.gith
     9 5/7 × 21, (5/6 − 2/3) × 30 and (40 − 38 4/5) ÷ 1/5. A common factor taken out: 3 3/4 × 3 3/4 + 3 3/4 × 1/4 and
     5 1/2 × 5 3/8 − 5 1/2 × 3 3/8. The worked solution is the easy way in two lines; only the whole part multiplied
     and only the first number in the brackets multiplied are named
+  - Coprime numbers (in "Factors and primes"; grade 6): two numbers whose only common divisor is 1. Five numbers
+    are offered and every one coprime with the given number is tapped: to 30, then two-digit numbers, then numbers to
+    150 none of them prime, so each needs its divisors compared. The working lists each hcf. Taking every odd number
+    for coprime with an even one, so only the divisor 2 was checked, is named
   - Leap years (in "Money, time and measures"; grade 6): a year is a leap year when its last two digits divide by 4,
     except a year ending in 00 that does not divide by 400. How many days a year had and whether it had a 29 February;
     then years ending in 00, and the weekday of 1 January a year later (365 = 52 · 7 + 1 moves it on by one, a leap

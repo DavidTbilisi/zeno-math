@@ -13132,6 +13132,11 @@ export const en = {
       apart: "Two tourists set off at the same time from two camps and walk towards each other, one at {a} km/h and the other at {b} km/h. They meet after {t} hours. How many kilometres apart are the camps?",
       together: "One digger can dig a trench in {a} days, another in {b} days. In how many days do they dig it working together?",
     },
+    coprime: {
+      which: "Which of these numbers are coprime with {a}, sharing no divisor with it but 1? List them all.",
+      hcf: "hcf",
+      list: "hcf 1, so coprime with {a}: {ns}",
+    },
     leapYear: {
       days: "How many days did the year {y} have?",
       exists: "Was there a 29 February in {y}?",
@@ -17033,6 +17038,7 @@ export const en = {
       convert: "Fractions, decimals, percentages",
       stackedFractions: "Stacked fractions",
       fractionStories: "Fraction word problems",
+      coprime: "Coprime numbers",
       leapYear: "Leap years",
       divisorCount: "How many divisors?",
       starDivisible: "A digit for a divisor",
@@ -17619,6 +17625,7 @@ export const en = {
       pick: "one of the options offered",
       divisors: "the ones that divide it, with commas between, e.g. 2, 5, 10",
       digits: "every digit that fits, with commas between, e.g. 0, 1, 2",
+      numbers: "every number that fits, with commas between, e.g. 4, 15",
       ratio: "a ratio in its simplest form, e.g. 2 : 3",
       matrix: "the matrix row by row, rows separated by ; e.g. 1, -2; 3/2, 4",
       pair: "a and b, e.g. 3; -2 or a = 3; b = -2",
@@ -17931,6 +17938,7 @@ export const en = {
       jobTimesAdded: "{x} adds the two times, but two working together finish sooner than either alone. In one day they do 1/{a} + 1/{b} = {p} of the job, so it takes {v} days.",
       mixedTimesWholeOnly: "{x} is {w} × {m}: only the whole part was multiplied. The fraction part is multiplied too: {work}.",
       bracketTimesOnce: "{x} multiplies only the first number in the brackets. Each number in them is multiplied: {work}.",
+      onlyTwoChecked: "{x} are the odd numbers: that checks only for the common divisor 2. {m} and {a} share the divisor {p}, so they are not coprime.",
       centuryRule: "{x} goes by the rule of 4 alone. A year ending in 00 is a leap year only when it divides by 400, and {work}.",
       leapDayMissed: "{x} moves the day on by one for each year. {y} is a leap year: 366 = 52 · 7 + 2, so across it the day moves on by two.",
       squareRootTwice: "{x} counts {s} twice. {n} = {s} · {s} is a pair with the same number twice, so it gives one divisor, not two.",
@@ -19965,6 +19973,11 @@ export const en = {
         unreadable: "List the digits with commas between, like 0, 1, 2.",
         notOffered: "Only one digit goes in the box: {d} is not a digit.",
         more: "Each of those makes it true, but more digits do.",
+      },
+      numbers: {
+        unreadable: "List the numbers with commas between, like 4, 15.",
+        notOffered: "Only {divs} are offered: {d} isn't one of them.",
+        more: "Each of those fits, but more of them do.",
       },
       ratio: {
         unreadable: "Write a ratio of numbers with colons between, like 2 : 3.",
