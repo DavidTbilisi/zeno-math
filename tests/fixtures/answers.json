@@ -18392,6 +18392,51 @@
       "label": "wrong"
     },
     {
+      "skill": "divisorCount",
+      "level": 1,
+      "seed": 7,
+      "input": "10",
+      "label": "correct"
+    },
+    {
+      "skill": "divisorCount",
+      "level": 1,
+      "seed": 7,
+      "input": "9",
+      "label": "wrong",
+      "mistake": "selfLeftOut"
+    },
+    {
+      "skill": "divisorCount",
+      "level": 2,
+      "seed": 7,
+      "input": "2",
+      "label": "correct"
+    },
+    {
+      "skill": "divisorCount",
+      "level": 2,
+      "seed": 7,
+      "input": "3",
+      "label": "wrong",
+      "mistake": "primeFactorsRepeated"
+    },
+    {
+      "skill": "divisorCount",
+      "level": 3,
+      "seed": 7,
+      "input": "8",
+      "label": "correct"
+    },
+    {
+      "skill": "divisorCount",
+      "level": 3,
+      "seed": 7,
+      "input": "3",
+      "label": "wrong",
+      "mistake": "powersNotPlusOne"
+    },
+    {
       "skill": "starDivisible",
       "level": 1,
       "seed": 7,
