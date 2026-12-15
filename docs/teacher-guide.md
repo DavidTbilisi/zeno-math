@@ -32,7 +32,9 @@ stuck** groups the students who keep making the same mistake. Mark one **Seen** 
 On the **Homework** tab, **Make homework for every student** gives each student their own questions, chosen from
 their own answers: easier repair questions for a student on the stuck list, reviews that are due, practice aimed at
 their weakest idea, and one harder question. The student finds it when they open practice. The table fills in as
-they answer, and **Print the homework** gives a sheet for each student without a device at home.
+they answer, and **Print the homework** gives a sheet for each student without a device at home. Under the
+questions, a **Check yourself** box holds that student's answers in mixed order: an answer not in the box means
+the question needs doing again, so the child can check the sheet without an adult.
 
 Homework opens once the class has taken its delayed post-test, so it can't change what the study compares. A class
 that isn't part of the study, a pilot say, can be taken out of it on the same tab, and then has homework at any time.
