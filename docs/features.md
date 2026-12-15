@@ -3328,6 +3328,9 @@ The front page for schools and universities is published at **[davidtbilisi.gith
 - Boards autosave to SQLite on your own server; works fully offline (no CDNs)
 - Roadmaps by goal tick themselves from practice, passed games, read intros and tried labs (the ML labs, the geometry
   lab); a teacher can give a class a goal, so its students' site opens on that roadmap, and see each student on its skills
+- "Grade 6, by the textbook" is a roadmap that follows a Georgian grade 6 maths textbook section by section (1.1
+  divisors and multiples to 3.7 rounding decimals): each stage holds the practice levels and games that match that
+  section, so a tutor's student has in Zeno what the book teaches that week
 
 ## Screenshots
 

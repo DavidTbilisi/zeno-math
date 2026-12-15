@@ -13,7 +13,7 @@ import { cellKey } from "./placement.ts";
 import { GAME_KEYS, type GameId } from "./gameKeys.ts";
 import type { TopicId } from "./topics.ts";
 
-export const GOALS = ["software", "algorithms", "finance", "banking", "ml", "school"] as const;
+export const GOALS = ["software", "algorithms", "finance", "banking", "ml", "school", "sixth"] as const;
 export type GoalId = (typeof GOALS)[number];
 export const isGoal = (v: unknown): v is GoalId => GOALS.includes(v as GoalId);
 
