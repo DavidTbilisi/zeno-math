@@ -1083,6 +1083,13 @@ The front page for schools and universities is published at **[davidtbilisi.gith
     9 5/7 × 21, (5/6 − 2/3) × 30 and (40 − 38 4/5) ÷ 1/5. A common factor taken out: 3 3/4 × 3 3/4 + 3 3/4 × 1/4 and
     5 1/2 × 5 3/8 − 5 1/2 × 3 3/8. The worked solution is the easy way in two lines; only the whole part multiplied
     and only the first number in the brackets multiplied are named
+  - Fractions as decimals (in "Fractions"; grade 6): which fractions can be written as a decimal that ends. A fraction
+    in lowest terms can exactly when its bottom is made of 2s and 5s only, the primes of every power of ten. Yes or no
+    for fractions in lowest terms (7/40, 8/35); then fractions to cancel first, where 18/45 is 2/5 and can, and 10/45
+    is 2/9 and cannot; then the one of three that cannot, and the decimal itself for a bottom such as 8, 40 or 125,
+    also for a mixed number (the fraction typed back is sent back). Judging before cancelling and a prime other than 2
+    and 5 overlooked are named; the working widens the bottom to a power of ten, or shows that ten is no multiple of
+    the odd prime (10 = 3 × 3 + 1)
   - Divisibility of a product and a sum (in "Factors and primes"; grades 5 and 6), decided without working the product
     or the sum out. Products: is 69 × 25 a multiple of 3 (one factor that is one is enough; for a prime, none means
     no), and 55 × 19 divided by 5 through one factor. Sums: is 24 + 21 a multiple of 3 (every part has to be one), also

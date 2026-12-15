@@ -13128,6 +13128,11 @@ export const en = {
       apart: "Two tourists set off at the same time from two camps and walk towards each other, one at {a} km/h and the other at {b} km/h. They meet after {t} hours. How many kilometres apart are the camps?",
       together: "One digger can dig a trench in {a} days, another in {b} days. In how many days do they dig it working together?",
     },
+    finiteDecimal: {
+      canIt: "Can this fraction be written as a decimal that ends?",
+      which: "Which of these fractions cannot be written as a decimal that ends?",
+      write: "Write as a decimal:",
+    },
     productSum: {
       isMultiple: "Is it a multiple of {d}? Decide without working it out.",
       divide: "Divide the product by {d}:",
@@ -16924,6 +16929,7 @@ export const en = {
       convert: "Fractions, decimals, percentages",
       stackedFractions: "Stacked fractions",
       fractionStories: "Fraction word problems",
+      finiteDecimal: "Fractions as decimals",
       productSum: "Divisibility of a product and a sum",
       resultChange: "How the result changes",
       easyWay: "Calculating the easy way",
@@ -17810,6 +17816,8 @@ export const en = {
       jobTimesAdded: "{x} adds the two times, but two working together finish sooner than either alone. In one day they do 1/{a} + 1/{b} = {p} of the job, so it takes {v} days.",
       mixedTimesWholeOnly: "{x} is {w} × {m}: only the whole part was multiplied. The fraction part is multiplied too: {work}.",
       bracketTimesOnce: "{x} multiplies only the first number in the brackets. Each number in them is multiplied: {work}.",
+      otherPrimeInBottom: "In lowest terms the fraction is {low}. Its bottom {d} has the prime factor {p}. Powers of ten are made of 2s and 5s only, so no power of ten is a multiple of {d}: the decimal never ends.",
+      notReducedFirst: "Cancel first: {f} = {low}. The bottom {d} is made of 2s and 5s only, so the decimal ends: {low} = {v}.",
       oneFactorEnough: "{f} is a multiple of {d}: {f} = {d} × {q}. One such factor is enough, so the whole product is a multiple of {d}.",
       noFactorDivides: "{d} is a prime number, so a product is a multiple of {d} only when one of its factors is. None of {list} is.",
       dividedBothFactors: "{x} divides both factors by {d}: that divides the product by {d} twice. Divide just one factor: {work}.",

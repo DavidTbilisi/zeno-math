@@ -18392,6 +18392,56 @@
       "label": "wrong"
     },
     {
+      "skill": "finiteDecimal",
+      "level": 1,
+      "seed": 7,
+      "input": "Yes",
+      "label": "correct"
+    },
+    {
+      "skill": "finiteDecimal",
+      "level": 1,
+      "seed": 7,
+      "input": "No",
+      "label": "wrong"
+    },
+    {
+      "skill": "finiteDecimal",
+      "level": 2,
+      "seed": 7,
+      "input": "Yes",
+      "label": "correct"
+    },
+    {
+      "skill": "finiteDecimal",
+      "level": 2,
+      "seed": 7,
+      "input": "No",
+      "label": "wrong"
+    },
+    {
+      "skill": "finiteDecimal",
+      "level": 3,
+      "seed": 7,
+      "input": "43/75",
+      "label": "correct"
+    },
+    {
+      "skill": "finiteDecimal",
+      "level": 3,
+      "seed": 7,
+      "input": "45/72",
+      "label": "wrong",
+      "mistake": "notReducedFirst"
+    },
+    {
+      "skill": "finiteDecimal",
+      "level": 3,
+      "seed": 7,
+      "input": "1/8",
+      "label": "wrong"
+    },
+    {
       "skill": "productSum",
       "level": 1,
       "seed": 7,

@@ -1892,6 +1892,8 @@ export const MISTAKES = [
   "jobTimesAdded",
   "mixedTimesWholeOnly",
   "bracketTimesOnce",
+  "otherPrimeInBottom",
+  "notReducedFirst",
   "oneFactorEnough",
   "noFactorDivides",
   "dividedBothFactors",
