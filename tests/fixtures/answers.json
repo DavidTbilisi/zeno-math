@@ -18392,6 +18392,49 @@
       "label": "wrong"
     },
     {
+      "skill": "enoughMoney",
+      "level": 1,
+      "seed": 7,
+      "input": "Yes",
+      "label": "correct"
+    },
+    {
+      "skill": "enoughMoney",
+      "level": 1,
+      "seed": 7,
+      "input": "No",
+      "label": "wrong"
+    },
+    {
+      "skill": "enoughMoney",
+      "level": 2,
+      "seed": 7,
+      "input": "Yes",
+      "label": "correct"
+    },
+    {
+      "skill": "enoughMoney",
+      "level": 2,
+      "seed": 7,
+      "input": "No",
+      "label": "wrong"
+    },
+    {
+      "skill": "enoughMoney",
+      "level": 3,
+      "seed": 7,
+      "input": "No",
+      "label": "correct"
+    },
+    {
+      "skill": "enoughMoney",
+      "level": 3,
+      "seed": 7,
+      "input": "Yes",
+      "label": "wrong",
+      "mistake": "roundedDownToCheck"
+    },
+    {
       "skill": "finiteDecimal",
       "level": 1,
       "seed": 7,
