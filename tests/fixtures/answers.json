@@ -18392,6 +18392,51 @@
       "label": "wrong"
     },
     {
+      "skill": "riverSpeed",
+      "level": 1,
+      "seed": 7,
+      "input": "8.7",
+      "label": "correct"
+    },
+    {
+      "skill": "riverSpeed",
+      "level": 1,
+      "seed": 7,
+      "input": "11.5",
+      "label": "wrong",
+      "mistake": "ownSpeedWrongWay"
+    },
+    {
+      "skill": "riverSpeed",
+      "level": 2,
+      "seed": 7,
+      "input": "10.1",
+      "label": "correct"
+    },
+    {
+      "skill": "riverSpeed",
+      "level": 2,
+      "seed": 7,
+      "input": "8.7",
+      "label": "wrong",
+      "mistake": "currentAddedOnce"
+    },
+    {
+      "skill": "riverSpeed",
+      "level": 3,
+      "seed": 7,
+      "input": "1.4",
+      "label": "correct"
+    },
+    {
+      "skill": "riverSpeed",
+      "level": 3,
+      "seed": 7,
+      "input": "2.8",
+      "label": "wrong",
+      "mistake": "currentNotHalved"
+    },
+    {
       "skill": "enoughMoney",
       "level": 1,
       "seed": 7,
