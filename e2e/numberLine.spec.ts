@@ -84,5 +84,9 @@ test("number line by hand: tap, pin, drag a mark, slide, stretch, step, together
   await expect(piece).toContainText("5 + 3 = 8");
   await expect(piece).toContainText("5 − 1 − 1 − 1 = 2");
   await expect(pic.getByRole("button", { name: "Mark 5 (orange)" })).toBeVisible();
+  // The picked colour is kept with the board.
+  await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(piece.getByRole("button", { name: /^Drag me onto the line.*orange/ })).toHaveAttribute("aria-pressed", "true");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/numberLine.png` });
 });

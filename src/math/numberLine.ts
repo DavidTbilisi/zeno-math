@@ -6,8 +6,8 @@
 // made, each jump labelled with how far it goes (+3, −1/2). Marks come in colours, each colour its own chain of jumps,
 // so two journeys can start from the same number (5 − 1 − 1 − 1 in orange, 5 + 2 + 2 in green).
 
-/** `marks` is the first colour's chain; `more` the other colours', in order (older boards have none). */
-export type LiveNumberLine = { from: number; to: number; step: number; fractions: boolean; marks: number[]; more?: number[][]; jumps: boolean; together: boolean };
+/** `marks` is the first colour's chain; `more` the other colours', in order; `ink` the colour taps mark in (older boards have neither). */
+export type LiveNumberLine = { from: number; to: number; step: number; fractions: boolean; marks: number[]; more?: number[][]; ink?: number; jumps: boolean; together: boolean };
 
 /** How many colours of marks there are. */
 export const NUMBER_LINE_CHAINS = 4;

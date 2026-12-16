@@ -7,7 +7,7 @@
 // written underneath (−3 + 5 − 1 = 1). Each coloured pin marks in its own colour, and each colour is its own chain of
 // jumps with its own sum, so two journeys can leave the same number; a tap on a pin picks the colour taps on the line
 // use. "Copy as a picture" copies the line without the tools.
-import { useId, useState } from "react";
+import { useId } from "react";
 import {
   chainsOf,
   formatJump,
@@ -57,8 +57,8 @@ type Hold =
 export function NumberLine({ state: d, set, w: words, svgRef }: PieceProps<"numberLine">) {
   const w = words.numberLine;
   const id = useId().replace(/:/g, "");
-  // The colour a tap on the line marks in: the last pin tapped or dragged.
-  const [ink, setInk] = useState(0);
+  // The colour a tap on the line marks in: the last pin tapped or dragged, kept with the board.
+  const ink = d.ink ?? 0;
   const { from, to, step } = d;
   const ticks = ticksOf(from, to, step);
   const X = (v: number) => X0 + ((v - from) / (to - from)) * L;
@@ -83,9 +83,9 @@ export function NumberLine({ state: d, set, w: words, svgRef }: PieceProps<"numb
         const v = nearestTick(ticks, valueAt(h.x));
         if (v !== kept[h.c][h.i]) set(withChain(h.c, dragTo(h.c, h.i, v)));
       } else if (h.kind === "pin") {
-        setInk(h.c);
         const v = nearestTick(ticks, valueAt(h.x));
-        if (h.moved && onLine(h.x, h.y) && !has(h.c, v)) set(withChain(h.c, [...kept[h.c], v]));
+        if (h.moved && onLine(h.x, h.y) && !has(h.c, v)) set({ ...withChain(h.c, [...kept[h.c], v]), ink: h.c });
+        else if (h.c !== ink) set({ ...d, ink: h.c });
       } else if (h.kind === "line" && !h.moved && ticks.length) {
         set(withChain(ink, toggleMark(kept[ink], nearestTick(ticks, valueAt(h.x)))));
       }
@@ -280,9 +280,9 @@ export function NumberLine({ state: d, set, w: words, svgRef }: PieceProps<"numb
           <g key={c} role="button" tabIndex={0} aria-label={`${w.pin} (${w.colors[c]})`} aria-pressed={ink === c} style={{ cursor: "grab" }}
             onPointerDown={(e) => begin(e, { kind: "pin", c })}
             onKeyDown={(e) => keyTap(e, () => {
-              setInk(c);
               const v = ticks.find((t) => !has(c, t) && t >= (from + to) / 2 - 1e-9) ?? ticks.find((t) => !has(c, t));
-              if (v !== undefined) set(withChain(c, [...kept[c], v]));
+              if (v !== undefined) set({ ...withChain(c, [...kept[c], v]), ink: c });
+              else if (c !== ink) set({ ...d, ink: c });
             })}>
             <title>{`${w.pin} (${w.colors[c]})`}</title>
             <circle cx={p.x} cy={p.y} r={13} fill="#fff" stroke={ink === c ? COLORS[c] : "#ced4da"} strokeWidth={ink === c ? 3 : 1} />
