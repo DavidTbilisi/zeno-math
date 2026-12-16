@@ -53,8 +53,18 @@ export type Essay = {
   check: string[];
 };
 
-export type PaperId = "quant1" | "quant2" | "logic1" | "logic2" | "read1" | "read2" | "write1" | "write2";
-export type Paper = { id: PaperId; kind: "quant" | "logic" | "read" | "write"; variant: 1 | 2; minutes: number; items: ExamItem[]; texts?: Passage[]; essays?: Essay[] };
+export type PaperId = `${"quant" | "logic" | "read" | "write"}${1 | 2 | 3}`;
+export type Paper = {
+  id: PaperId;
+  kind: "quant" | "logic" | "read" | "write";
+  variant: 1 | 2 | 3;
+  /** Written for Zeno in the exam's format, not an official NAEC paper. */
+  own?: true;
+  minutes: number;
+  items: ExamItem[];
+  texts?: Passage[];
+  essays?: Essay[];
+};
 
 export const LETTERS = ["ა", "ბ", "გ", "დ", "ე"];
 

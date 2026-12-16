@@ -2292,6 +2292,8 @@ span.board-home:hover { background: none; }
 .ms-paper.soon { opacity: 0.55; pointer-events: none; }
 .ms-paper-count, .ms-paper-score { color: var(--muted); font-size: 0.875rem; }
 .ms-paper-score { color: var(--ok); font-weight: 600; }
+.ms-own { margin: 0 0 14px; color: var(--muted); font-size: 0.9rem; }
+.ms-own-tag { margin-left: 8px; padding: 1px 7px; border: 1px solid var(--border); border-radius: 999px; color: var(--muted); font-size: 0.75rem; font-style: normal; }
 .ms-score { display: flex; align-items: center; gap: 12px; font-weight: 600; }
 .ms-jump { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; }
 .ms-jump a { min-width: 34px; padding: 4px 0; text-align: center; border: 1.5px solid var(--border); border-radius: 6px; color: var(--text); text-decoration: none; }

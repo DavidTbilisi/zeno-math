@@ -1,5 +1,6 @@
-// The master's exam section: #/masters lists the 2025 NAEC papers (quantitative reasoning, logical reasoning and
-// reading comprehension, two variants each; analytical writing has its own view below), #/masters/<paper> works through one. Each item is answered first; then its solution opens one step at a time,
+// The master's exam section: #/masters lists the 2025 NAEC papers (quantitative reasoning, logical reasoning,
+// reading comprehension and analytical writing, two variants each, plus a third practice variant of Zeno's own;
+// writing has its own view below), #/masters/<paper> works through one. Each item is answered first; then its solution opens one step at a time,
 // a picture leading every step. The answers chosen are kept in this browser, so a paper can be left and picked up.
 import { Fragment, useEffect, useMemo, useState, type MouseEvent, type ReactNode } from "react";
 import { SiteBar, SiteFoot } from "../components/SiteBar";
@@ -20,6 +21,7 @@ const loadChosen = (id: string): Chosen => {
     return {};
   }
 };
+const ROMAN = { 1: "I", 2: "II", 3: "III" } as const;
 const size = (p: Paper) => p.essays?.length ?? p.items.length;
 const rightOf = (p: Paper, c: Chosen) => p.items.filter((it) => c[it.n] === it.answer).length;
 
@@ -188,8 +190,9 @@ function PaperView({ paper }: { paper: Paper }) {
     <>
       <a className="site-back" href="#/masters">← {w.back}</a>
       <h1 className="z-page-title">
-        {w.papers[paper.kind]} · {fill(w.variant, { v: paper.variant === 1 ? "I" : "II" })}
+        {w.papers[paper.kind]} · {fill(w.variant, { v: ROMAN[paper.variant] })}
       </h1>
+      {paper.own && <p className="ms-own">{w.own}</p>}
       <MockLink paper={paper} />
       <p className="ms-score" role="status">
         {fill(w.score, { r: rightOf(paper, chosen), n: paper.items.length })}
@@ -278,7 +281,7 @@ function ExamView({ paper }: { paper: Paper }) {
   });
   const title = (
     <>
-      <a className="site-back" href={`#/masters/${paper.id}`}>← {w.papers[paper.kind]} · {fill(w.variant, { v: paper.variant === 1 ? "I" : "II" })}</a>
+      <a className="site-back" href={`#/masters/${paper.id}`}>← {w.papers[paper.kind]} · {fill(w.variant, { v: ROMAN[paper.variant] })}</a>
       <h1 className="z-page-title">{fill(w.mock, { m: paper.minutes })}</h1>
     </>
   );
@@ -409,8 +412,9 @@ function WritingView({ paper }: { paper: Paper }) {
     <>
       <a className="site-back" href="#/masters">← {w.back}</a>
       <h1 className="z-page-title">
-        {w.papers[paper.kind]} · {fill(w.variant, { v: paper.variant === 1 ? "I" : "II" })}
+        {w.papers[paper.kind]} · {fill(w.variant, { v: ROMAN[paper.variant] })}
       </h1>
+      {paper.own && <p className="ms-own">{w.own}</p>}
       <p className="ms-mock-link">
         <a className="btn primary" href={`#/masters/${paper.id}/exam`}>
           {fill(w.mock, { m: paper.minutes })}
@@ -447,7 +451,7 @@ function WritingExam({ paper }: { paper: Paper }) {
   const essays = paper.essays ?? [];
   return (
     <>
-      <a className="site-back" href={`#/masters/${paper.id}`}>← {w.papers[paper.kind]} · {fill(w.variant, { v: paper.variant === 1 ? "I" : "II" })}</a>
+      <a className="site-back" href={`#/masters/${paper.id}`}>← {w.papers[paper.kind]} · {fill(w.variant, { v: ROMAN[paper.variant] })}</a>
       <h1 className="z-page-title">{fill(w.mock, { m: paper.minutes })}</h1>
       {!mock ? (
         <>
@@ -512,7 +516,10 @@ export function MastersPage({ id, exam }: { id?: string; exam?: boolean }) {
                 <li key={p.id}>
                   <a className={`ms-paper${size(p) ? "" : " soon"}`} href={`#/masters/${p.id}`} aria-disabled={!size(p)}>
                     <strong>{w.papers[p.kind]}</strong>
-                    <span>{fill(w.variant, { v: p.variant === 1 ? "I" : "II" })}</span>
+                    <span>
+                      {fill(w.variant, { v: ROMAN[p.variant] })}
+                      {p.own && <em className="ms-own-tag">{w.ownTag}</em>}
+                    </span>
                     <span className="ms-paper-count">{size(p) ? fill(p.essays ? w.tasks : w.count, { n: size(p), m: p.minutes }) : w.soon}</span>
                     {scores[p.id] > 0 && <span className="ms-paper-score">{fill(w.score, { r: scores[p.id], n: p.items.length })}</span>}
                   </a>

@@ -3,17 +3,17 @@
 // and how the text is planned, followed by a model answer and a list to check one's own text against.
 import { bars, C, flow, paraMap, type Box, type Essay, type Paper, type Step } from "./kit";
 
-const MIN = 100;
-const TASK_ARG = "კრიტიკულად შეაფასეთ {who} დასკვნა. ტექსტზე დაყრდნობით დაასახელეთ არსებითი არგუმენტები თქვენი აზრის დასასაბუთებლად.";
-const TASK_ISSUE = "გამოთქვით თქვენი აზრი მოცემული საკითხის შესახებ. თქვენი პოზიციის დასასაბუთებლად მოიყვანეთ არგუმენტები და მაგალითები.";
+export const MIN = 100;
+export const TASK_ARG = "კრიტიკულად შეაფასეთ {who} დასკვნა. ტექსტზე დაყრდნობით დაასახელეთ არსებითი არგუმენტები თქვენი აზრის დასასაბუთებლად.";
+export const TASK_ISSUE = "გამოთქვით თქვენი აზრი მოცემული საკითხის შესახებ. თქვენი პოზიციის დასასაბუთებლად მოიყვანეთ არგუმენტები და მაგალითები.";
 
-const fact = (text: string): Box => ({ text, color: C.blue });
-const claim = (text: string): Box => ({ title: "დასკვნა", text, color: C.orange });
-const gap = (title: string, text: string): Box => ({ title, text, color: C.red, dashed: true, mark: "✗" });
-const need = (text: string): Box => ({ text, color: C.green });
+export const fact = (text: string): Box => ({ text, color: C.blue });
+export const claim = (text: string): Box => ({ title: "დასკვნა", text, color: C.orange });
+export const gap = (title: string, text: string): Box => ({ title, text, color: C.red, dashed: true, mark: "✗" });
+export const need = (text: string): Box => ({ text, color: C.green });
 
 // 70 minutes for two texts: half each, and every half split into reading and planning, writing, checking.
-const timeStep: Step = {
+export const timeStep: Step = {
   pic: bars(
     [
       { name: "დავალება I", parts: [{ size: 7, label: "გეგმა 7'", color: C.orange }, { size: 23, label: "წერა 23'", color: C.blue }, { size: 5, label: "5'", color: C.green }] },
@@ -24,7 +24,7 @@ const timeStep: Step = {
   say: "ჯერ დრო: თითო დავალებას 35 წუთი. 7 წუთი გეგმას, 23 წერას და 5 შემოწმებას (მწვანე). გეგმა დროს ზოგავს, არ კარგავს.",
 };
 
-const ARG_CHECK = [
+export const ARG_CHECK = [
   "პირველივე აბზაცში ნათქვამია, რომელ დასკვნას აფასებ და რომ ის საკმარისად დასაბუთებული არ არის.",
   "დასახელებულია სულ ცოტა ორი ხარვეზი, თითოეული ცალკე აბზაცში.",
   "ყოველი ხარვეზი ტექსტის კონკრეტულ ფაქტს ეყრდნობა (რიცხვი, სიტყვა, მოვლენა).",
@@ -32,7 +32,7 @@ const ARG_CHECK = [
   "საკუთარი აზრი საკითხზე (მაგ. კარგია თუ არა კვოტები) არ ცვლის დასკვნის ანალიზს.",
   "ტექსტი 100 სიტყვაზე გრძელია და აქვს შესავალი, ძირითადი ნაწილი და დასკვნა.",
 ];
-const ISSUE_CHECK = [
+export const ISSUE_CHECK = [
   "პოზიცია პირველივე აბზაცში ერთი წინადადებით არის ნათქვამი.",
   "სულ ცოტა ორი არგუმენტია და თითოეულს მაგალითი ახლავს.",
   "განხილულია საპირისპირო აზრი და ნაჩვენებია, რატომ არ ცვლის ის შენს პოზიციას.",
@@ -40,7 +40,7 @@ const ISSUE_CHECK = [
   "ტექსტი 100 სიტყვაზე გრძელია; წინადადებები მოკლე და გასაგებია.",
 ];
 
-const plan = (paras: { label: string; gist: string }[]) => paraMap(paras, { mark: paras.map((_, i) => i), color: C.purple });
+export const plan = (paras: { label: string; gist: string }[]) => paraMap(paras, { mark: paras.map((_, i) => i), color: C.purple });
 
 const QUOTA: Essay = {
   n: 1,
