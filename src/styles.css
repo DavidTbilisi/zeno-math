@@ -2284,3 +2284,52 @@ span.board-home:hover { background: none; }
 .number-pad-signs { display: grid; grid-template-rows: repeat(4, auto); grid-auto-flow: column; grid-auto-columns: minmax(2.2em, 3em); gap: 6px; }
 .number-pad .btn { justify-content: center; padding-inline: 0; min-height: 2.6em; font-size: 18px; font-weight: 600; }
 .number-pad-digits .btn:last-child { grid-column: 2; }
+/* Master's exam (#/masters): papers, items, answers and the picture-led solution. Pictures sit on white so their ink
+   reads in dark mode too; inline maths is inverted there instead. */
+.ms-papers { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 12px; }
+.ms-paper { display: flex; flex-direction: column; gap: 4px; height: 100%; box-sizing: border-box; padding: 16px; background: var(--surface); border: 1.5px solid var(--border); border-radius: 10px; color: var(--text); text-decoration: none; }
+.ms-paper:hover, .ms-paper:focus-visible { border-color: var(--accent); }
+.ms-paper.soon { opacity: 0.55; pointer-events: none; }
+.ms-paper-count, .ms-paper-score { color: var(--muted); font-size: 0.875rem; }
+.ms-paper-score { color: var(--ok); font-weight: 600; }
+.ms-score { display: flex; align-items: center; gap: 12px; font-weight: 600; }
+.ms-jump { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; }
+.ms-jump a { min-width: 34px; padding: 4px 0; text-align: center; border: 1.5px solid var(--border); border-radius: 6px; color: var(--text); text-decoration: none; }
+.ms-jump a.right { border-color: var(--ok); color: var(--ok); }
+.ms-jump a.wrong { border-color: var(--danger); color: var(--danger); }
+.ms-item { margin: 0 0 22px; padding: 18px; background: var(--surface); border: 1.5px solid var(--border); border-radius: 12px; scroll-margin-top: 70px; }
+.ms-item-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.ms-n { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--z-marker); color: #172350; font-weight: 700; }
+.ms-topic { color: var(--muted); font-size: 0.875rem; }
+.ms-q { margin: 0 0 12px; font-size: 1.0625rem; line-height: 1.7; white-space: pre-line; }
+.ms-tex { vertical-align: middle; max-width: 100%; height: auto; }
+.ms-pic { display: block; max-width: 100%; height: auto; margin: 8px 0; padding: 8px; background: #ffffff; border-radius: 8px; box-sizing: content-box; }
+.ms-options { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
+.ms-option { width: 100%; display: flex; align-items: center; gap: 6px; text-align: left; padding: 8px 12px; background: var(--bg); color: var(--text); border: 1.5px solid var(--border); border-radius: 8px; font: inherit; cursor: pointer; }
+.ms-option:hover:not(:disabled) { border-color: var(--accent); }
+.ms-option:disabled { cursor: default; }
+.ms-option.right { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); }
+.ms-option.wrong { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
+.ms-option.dim { opacity: 0.6; }
+.ms-letter { font-weight: 700; color: var(--muted); }
+.ms-verdict { font-weight: 700; }
+.ms-verdict.right { color: var(--ok); }
+.ms-verdict.wrong { color: var(--danger); }
+.ms-steps ol { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 14px; }
+.ms-step { padding: 12px; border-left: 4px solid var(--z-marker); background: var(--bg); border-radius: 0 8px 8px 0; }
+.ms-step-n { color: var(--muted); font-size: 0.8125rem; font-weight: 600; }
+.ms-say { margin: 6px 0; line-height: 1.6; white-space: pre-line; }
+.ms-step-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (prefers-color-scheme: dark) {
+  .ms-q .ms-tex, .ms-option .ms-tex, .ms-say .ms-tex, .ms-step > .ms-tex { filter: invert(1) hue-rotate(180deg); }
+}
+/* The mock exam's clock stays in view while the items scroll under it; red in the last five minutes. */
+.ms-mock-link { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.ms-clock { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin: 0 0 14px; padding: 10px 14px; background: var(--surface); border: 1.5px solid var(--border); border-radius: 10px; }
+.ms-clock [role="timer"] { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ms-clock.low [role="timer"] { color: var(--danger); }
+.ms-clock-count { color: var(--muted); flex: 1; }
+.ms-option.on { border-color: var(--accent); background: color-mix(in srgb, var(--z-marker) 30%, transparent); }
+.ms-jump a.on { border-color: var(--accent); background: color-mix(in srgb, var(--z-marker) 30%, transparent); }
+.ms-result { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin: 0 0 16px; padding: 14px; background: var(--surface); border: 1.5px solid var(--ok); border-radius: 10px; font-size: 1.125rem; }
+.ms-result p { margin: 0; width: 100%; color: var(--danger); font-weight: 700; }

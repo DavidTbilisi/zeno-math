@@ -1,0 +1,29 @@
+// The master's exam papers: every item is whole (five options, an answer among them, a worked solution) and every
+// picture and every bit of maths in it draws.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { en } from "../src/locales/en.ts";
+import { latexToSvg } from "../src/math/latex.ts";
+import { renderLogic } from "../src/math/logic.ts";
+import { PAPERS } from "../src/math/masters/index.ts";
+import type { Pic } from "../src/math/masters/kit.ts";
+
+const maths = (s: string) => s.split("$").filter((_, i) => i % 2 === 1);
+const draws = (p: Pic) => ("logic" in p ? renderLogic(p.logic, en.logicWords) : p);
+
+for (const paper of PAPERS)
+  test(`${paper.id}: items are whole and draw`, () => {
+    const ns = paper.items.map((it) => it.n);
+    assert.deepEqual(ns, ns.map((_, i) => i + 1), "items numbered 1, 2, 3 … in order");
+    for (const it of paper.items) {
+      const where = `${paper.id} #${it.n}`;
+      assert.equal(it.options.length, 5, `${where}: five options`);
+      assert.ok(Number.isInteger(it.answer) && it.answer >= 0 && it.answer < 5, `${where}: answer`);
+      assert.ok(it.steps.length > 0, `${where}: a solution`);
+      assert.ok(it.steps.some((s) => s.pic), `${where}: the solution has a picture`);
+      const texts = [it.q, ...it.options, ...it.steps.map((s) => s.say)];
+      for (const s of texts) assert.equal(s.split("$").length % 2, 1, `${where}: unpaired $ in ${s}`);
+      for (const tex of [...texts.flatMap(maths), ...it.steps.flatMap((s) => (s.tex ? [s.tex] : []))]) assert.doesNotThrow(() => latexToSvg(tex), `${where}: ${tex}`);
+      for (const p of [it.fig, ...it.steps.map((s) => s.pic)]) if (p) assert.match(draws(p).svg, /^<svg[\s\S]*<\/svg>$/, `${where}: picture`);
+    }
+  });
