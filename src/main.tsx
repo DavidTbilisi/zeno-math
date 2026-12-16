@@ -18,6 +18,7 @@ const AboutPage = lazy(() => import("./pages/AboutPage").then((m) => ({ default:
 const PracticePage = lazy(() => import("./pages/PracticePage").then((m) => ({ default: m.PracticePage })));
 const RoadmapPage = lazy(() => import("./pages/RoadmapPage").then((m) => ({ default: m.RoadmapPage })));
 const BoardsPage = lazy(() => import("./pages/BoardsPage").then((m) => ({ default: m.BoardsPage })));
+const MastersPage = lazy(() => import("./pages/MastersPage").then((m) => ({ default: m.MastersPage })));
 const SymbolsPage = lazy(() => import("./pages/SymbolsPage").then((m) => ({ default: m.SymbolsPage })));
 const ExplainPage = lazy(() => import("./pages/ExplainPage").then((m) => ({ default: m.ExplainPage })));
 const LearnPage = lazy(() => import("./pages/LearnPage").then((m) => ({ default: m.LearnPage })));
@@ -102,6 +103,8 @@ function Pages({ hash }: { hash: string }) {
   if (hash === "#/explain") return site(<ExplainPage />);
   const symbols = hash.match(/^#\/symbols(?:\/([a-zA-Z]+))?$/);
   if (symbols) return site(<SymbolsPage id={symbols[1]} />);
+  const masters = hash.match(/^#\/masters(?:\/(\w+)(\/exam)?)?$/);
+  if (masters) return site(<MastersPage key={hash} id={masters[1]} exam={!!masters[2]} />);
   const library = hash.match(/^#\/library(?:\/((?:live|tool)\/[\w-]+(?:\/[\w.-]+)?))?$/);
   if (library) return site(<LibraryPage key={library[1] ?? ""} path={library[1]} />);
   if (hash === "#/progress") return site(<ProgressPage />);
