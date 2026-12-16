@@ -145,9 +145,9 @@ src/pages/SiteHome.tsx    the site's home (#448): hero, goals, topics, practice;
 src/model/topics.ts       the topics: their skills, Shapes sections and shelf; src/library.ts the menus as a library
 src/model/explainers.ts   each topic's intro (#450): use icons and its piece; words in src/locales/site, pictures in
                           src/components/TopicPicture.tsx, shown by Explainer.tsx and #/explain (ExplainPage)
-src/math/masters/         master's exam (#/masters, MastersPage): NAEC 2025 quantitative, logical and reading papers,
-                          one file per paper; kit.ts holds the item type and the solution pictures (number line, bars,
-                          Venn, paragraph map…)
+src/math/masters/         master's exam (#/masters, MastersPage): NAEC 2025 quantitative, logical, reading and writing
+                          papers (variants I, II) plus our own practice variant III (`own: true`), one file per paper;
+                          kit.ts holds the item type and the solution pictures (number line, bars, Venn, paragraph map…)
 src/math/symbols.ts       maths symbols (#451): sign, LaTeX/character matchers, topics, look-alikes; words in
                           src/locales/symbols, cards by SymbolCard.tsx on #/symbols (SymbolsPage) and in practice
                           (QuestionSymbols.tsx)

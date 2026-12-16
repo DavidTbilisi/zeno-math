@@ -13,6 +13,7 @@ const draws = (p: Pic) => ("logic" in p ? renderLogic(p.logic, en.logicWords) : 
 
 for (const paper of PAPERS)
   test(`${paper.id}: items are whole and draw`, () => {
+    assert.equal(!!paper.own, paper.variant === 3, "variant III is ours and says so; I and II are NAEC's");
     const ns = paper.items.map((it) => it.n);
     assert.deepEqual(ns, ns.map((_, i) => i + 1), "items numbered 1, 2, 3 … in order");
     for (const it of paper.items) {
