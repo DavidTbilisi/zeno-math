@@ -88,12 +88,17 @@ test("number line by hand: tap, pin, drag a mark, slide, stretch, step, together
   const pin = (colour: string) => pic.getByRole("button", { name: new RegExp(`^Drag me onto the line.*${colour}`) });
   await page.keyboard.press("Control+z");
   await expect(pic.getByRole("button", { name: "Mark 2 (orange)" })).toHaveCount(0);
+  // One step back only, though keys were pressed in the piece earlier (they used to reach the board too).
+  await expect(piece).toContainText("5 − 1 − 1 = 3");
   await expect(pin("orange")).toHaveAttribute("aria-pressed", "true");
-  await page.mouse.click(at(0).x, at(0).y);
-  await expect(pic.getByRole("button", { name: /^Mark .* \(orange\)$/ }).first()).toBeVisible();
-  // The picked colour is kept with the board.
+  // The picked colour is kept with the board, also when an undo straight after the pick brings back an older state.
+  await pin("green").click();
+  await page.keyboard.press("Control+z");
+  await expect(piece).toContainText("5 − 1 = 4");
+  await expect(pin("green")).toHaveAttribute("aria-pressed", "true");
+  await page.waitForTimeout(1000); // the colour is written back just after the undo's own save
   await expect(page.getByText("Saved", { exact: true })).toBeVisible();
   await page.reload();
-  await expect(piece.getByRole("button", { name: /^Drag me onto the line.*orange/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(pin("green")).toHaveAttribute("aria-pressed", "true");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/numberLine.png` });
 });

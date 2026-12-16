@@ -68,7 +68,9 @@ export function LiveView({ element, host }: { element: NonDeleted<ExcalidrawEmbe
   };
   const fullLabel = full.size ? t.live.exitFullscreen : t.live.fullscreen;
   return (
-    <div ref={hostRef} className="live-host">
+    // A key the piece used (an arrow on a slider, Enter on a button) stops here: on the board it would also nudge the
+    // selected piece, and that move, never recorded, makes the next undo take back every change since.
+    <div ref={hostRef} className="live-host" onKeyDown={(e) => e.defaultPrevented && e.stopPropagation()}>
       <div
         ref={boxRef}
         className={`live live-${kind}`}

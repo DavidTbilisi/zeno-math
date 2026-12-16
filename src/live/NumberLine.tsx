@@ -7,7 +7,7 @@
 // written underneath (−3 + 5 − 1 = 1). Each coloured pin marks in its own colour, and each colour is its own chain of
 // jumps with its own sum, so two journeys can leave the same number; a tap on a pin picks the colour taps on the line
 // use. "Copy as a picture" copies the line without the tools.
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import {
   chainsOf,
   formatJump,
@@ -61,6 +61,12 @@ export function NumberLine({ state: d, set: save, w: words, svgRef }: PieceProps
   // because undo puts back the whole state and would take the colour with it; every save writes it.
   const [ink, setInk] = useState(d.ink ?? 0);
   const set = (next: LiveNumberLine, c = ink) => save({ ...next, ink: c });
+  // An undo brings back an older colour with the marks: write the held one back, out of undo, so a reload keeps it.
+  // Only when the board's state changes, never on a pick alone, which would save over the change it came with.
+  useEffect(() => {
+    if ((d.ink ?? 0) !== ink) save({ ...d, ink }, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [d]);
   /** Colour c picked: saved with its mark if there is one, else on its own and out of undo. */
   const pick = (c: number, marked?: LiveNumberLine) => {
     setInk(c);
