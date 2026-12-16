@@ -1,12 +1,12 @@
-// The master's exam section: #/masters lists the 2025 NAEC papers (quantitative and logical reasoning, two variants
-// each), #/masters/<paper> works through one. Each item is answered first; then its solution opens one step at a time,
+// The master's exam section: #/masters lists the 2025 NAEC papers (quantitative reasoning, logical reasoning and
+// reading comprehension, two variants each), #/masters/<paper> works through one. Each item is answered first; then its solution opens one step at a time,
 // a picture leading every step. The answers chosen are kept in this browser, so a paper can be left and picked up.
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState, type MouseEvent, type ReactNode } from "react";
 import { SiteBar, SiteFoot } from "../components/SiteBar";
 import { useI18n } from "../i18n";
 import { latexToSvg } from "../math/latex";
 import { renderLogic } from "../math/logic";
-import { LETTERS, type ExamItem, type Paper, type Pic } from "../math/masters/kit";
+import { LETTERS, type ExamItem, type Paper, type Passage, type Pic } from "../math/masters/kit";
 import { PAPERS, paperOf } from "../math/masters";
 import { svgToDataUrl } from "../math/svg";
 import { fill } from "../math/text";
@@ -46,11 +46,51 @@ function PicView({ pic, alt }: { pic: Pic; alt: string }) {
   return <img className="ms-pic" src={svgToDataUrl(r.svg)} width={r.width} height={r.height} alt={alt} />;
 }
 
+const jumpTo = (id: string) => (e: MouseEvent) => (e.preventDefault(), document.getElementById(id)?.scrollIntoView({ block: "start" }));
+
+function PassageView({ passage, i }: { passage: Passage; i: number }) {
+  return (
+    <section className="ms-text" id={`text${i}`}>
+      <h2>{passage.title}</h2>
+      {passage.paras.map((p, k) => (
+        <p key={k}>{p}</p>
+      ))}
+    </section>
+  );
+}
+
+/** The paper's items, each reading passage before the first item that asks about it. */
+function withTexts(paper: Paper, item: (it: ExamItem, passage?: Passage) => ReactNode) {
+  return paper.items.map((it, k) => {
+    const passage = it.text === undefined ? undefined : paper.texts?.[it.text];
+    const first = passage && paper.items[k - 1]?.text !== it.text;
+    return (
+      <Fragment key={it.n}>
+        {first && <PassageView passage={passage} i={it.text!} />}
+        {item(it, passage)}
+      </Fragment>
+    );
+  });
+}
+
+/** A paragraph of the passage with the words a step points at highlighted. */
+function Quote({ text, mark }: { text: string; mark: string }) {
+  const at = text.indexOf(mark);
+  if (at < 0) return <blockquote className="ms-quote">{text}</blockquote>;
+  return (
+    <blockquote className="ms-quote">
+      {text.slice(0, at)}
+      <mark>{mark}</mark>
+      {text.slice(at + mark.length)}
+    </blockquote>
+  );
+}
+
 /**
  * One item. `exam`: a mock exam running, the answer can be changed and nothing is told. `reveal`: a finished mock
  * exam, so an item left blank shows its answer too.
  */
-function Item({ item, chosen, onChoose, exam, reveal }: { item: ExamItem; chosen?: number; onChoose: (i: number) => void; exam?: boolean; reveal?: boolean }) {
+function Item({ item, chosen, onChoose, exam, reveal, passage }: { item: ExamItem; chosen?: number; onChoose: (i: number) => void; exam?: boolean; reveal?: boolean; passage?: Passage }) {
   const { t } = useI18n();
   const w = t.masters;
   const [shown, setShown] = useState(0);
@@ -60,6 +100,11 @@ function Item({ item, chosen, onChoose, exam, reveal }: { item: ExamItem; chosen
       <header className="ms-item-head">
         <span className="ms-n">{item.n}</span>
         <span className="ms-topic">{item.topic}</span>
+        {passage && (
+          <a className="ms-to-text" href={`#text${item.text}`} onClick={jumpTo(`text${item.text}`)}>
+            ↑ {passage.title}
+          </a>
+        )}
       </header>
       <p className="ms-q">
         <MathText s={item.q} />
@@ -94,6 +139,7 @@ function Item({ item, chosen, onChoose, exam, reveal }: { item: ExamItem; chosen
               <li key={i} className="ms-step">
                 <span className="ms-step-n">{fill(w.step, { i: i + 1, n: item.steps.length })}</span>
                 {s.pic && <PicView pic={s.pic} alt={s.say} />}
+                {s.quote && passage && <Quote text={passage.paras[s.quote.para]} mark={s.quote.mark} />}
                 <p className="ms-say">
                   <MathText s={s.say} />
                 </p>
@@ -149,15 +195,15 @@ function PaperView({ paper }: { paper: Paper }) {
         {paper.items.map((it) => {
           const c = chosen[it.n];
           return (
-            <a key={it.n} href={`#/masters/${paper.id}`} onClick={(e) => (e.preventDefault(), document.getElementById(`q${it.n}`)?.scrollIntoView({ block: "start" }))} className={c === undefined ? "" : c === it.answer ? "right" : "wrong"}>
+            <a key={it.n} href={`#/masters/${paper.id}`} onClick={jumpTo(`q${it.n}`)} className={c === undefined ? "" : c === it.answer ? "right" : "wrong"}>
               {it.n}
             </a>
           );
         })}
       </nav>
       {/* key: Start again closes every open solution too. */}
-      {paper.items.map((it) => (
-        <Item key={`${it.n}:${chosen[it.n] ?? ""}`} item={it} chosen={chosen[it.n]} onChoose={(i) => save({ ...chosen, [it.n]: i })} />
+      {withTexts(paper, (it, passage) => (
+        <Item key={`${it.n}:${chosen[it.n] ?? ""}`} item={it} passage={passage} chosen={chosen[it.n]} onChoose={(i) => save({ ...chosen, [it.n]: i })} />
       ))}
     </>
   );
@@ -252,13 +298,13 @@ function ExamView({ paper }: { paper: Paper }) {
         </div>
         <nav className="ms-jump" aria-label={w.title}>
           {paper.items.map((it) => (
-            <a key={it.n} href={`#/masters/${paper.id}/exam`} onClick={(e) => (e.preventDefault(), document.getElementById(`q${it.n}`)?.scrollIntoView({ block: "start" }))} className={mock.chosen[it.n] === undefined ? "" : "on"}>
+            <a key={it.n} href={`#/masters/${paper.id}/exam`} onClick={jumpTo(`q${it.n}`)} className={mock.chosen[it.n] === undefined ? "" : "on"}>
               {it.n}
             </a>
           ))}
         </nav>
-        {paper.items.map((it) => (
-          <Item key={it.n} item={it} exam chosen={mock.chosen[it.n]} onChoose={(i) => save({ ...mock, chosen: { ...mock.chosen, [it.n]: i } })} />
+        {withTexts(paper, (it, passage) => (
+          <Item key={it.n} item={it} passage={passage} exam chosen={mock.chosen[it.n]} onChoose={(i) => save({ ...mock, chosen: { ...mock.chosen, [it.n]: i } })} />
         ))}
       </>
     );
@@ -277,14 +323,14 @@ function ExamView({ paper }: { paper: Paper }) {
         {paper.items.map((it) => {
           const c = mock.chosen[it.n];
           return (
-            <a key={it.n} href={`#/masters/${paper.id}/exam`} onClick={(e) => (e.preventDefault(), document.getElementById(`q${it.n}`)?.scrollIntoView({ block: "start" }))} className={c === it.answer ? "right" : "wrong"}>
+            <a key={it.n} href={`#/masters/${paper.id}/exam`} onClick={jumpTo(`q${it.n}`)} className={c === it.answer ? "right" : "wrong"}>
               {it.n}
             </a>
           );
         })}
       </nav>
-      {paper.items.map((it) => (
-        <Item key={it.n} item={it} reveal chosen={mock.chosen[it.n]} onChoose={() => {}} />
+      {withTexts(paper, (it, passage) => (
+        <Item key={it.n} item={it} passage={passage} reveal chosen={mock.chosen[it.n]} onChoose={() => {}} />
       ))}
     </>
   );

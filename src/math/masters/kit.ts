@@ -1,15 +1,22 @@
 // The master's exam papers (NAEC 2025): what an item is, and the few pictures its worked solution is drawn with.
 // The items are the exam's own, in Georgian, the language it is sat in; the solution leads with a picture and says
 // one short line under it. Pictures are plain SVG built here or with chart.ts, or a Logic tool picture (a spec).
-import { C, esc, FONT, r2, texAt } from "../chart";
+import { arrow, C, esc, FONT, r2, texAt, wrap } from "../chart";
 import type { RenderedSvg } from "../latex";
 import type { LogicSpec } from "../logic";
 
 /** A picture: SVG drawn here, or a Logic tool spec the page draws in the reader's language. */
 export type Pic = RenderedSvg | { logic: LogicSpec };
 
-/** One step of a solution: the picture first, then one short line, then (if it helps) the sum as TeX. */
-export type Step = { pic?: Pic; say: string; tex?: string };
+/**
+ * One step of a solution: the picture first, then one short line, then (if it helps) the sum as TeX. A reading item's
+ * step can quote its text: paragraph `para` (0-based) of the item's passage, with `mark` (words copied exactly from it)
+ * highlighted, so the evidence is seen where it stands.
+ */
+export type Step = { pic?: Pic; say: string; tex?: string; quote?: { para: number; mark: string } };
+
+/** A reading passage as printed: a title (ტექსტი №1) and its paragraphs, numbered ones keeping their I, II, … */
+export type Passage = { title: string; paras: string[] };
 
 export type ExamItem = {
   n: number;
@@ -24,10 +31,12 @@ export type ExamItem = {
   /** What the item tests, a few words (Georgian), shown as a tag. */
   topic: string;
   steps: Step[];
+  /** A reading item: which of the paper's passages it asks about (0-based). */
+  text?: number;
 };
 
-export type PaperId = "quant1" | "quant2" | "logic1" | "logic2";
-export type Paper = { id: PaperId; kind: "quant" | "logic"; variant: 1 | 2; minutes: number; items: ExamItem[] };
+export type PaperId = "quant1" | "quant2" | "logic1" | "logic2" | "read1" | "read2";
+export type Paper = { id: PaperId; kind: "quant" | "logic" | "read"; variant: 1 | 2; minutes: number; items: ExamItem[]; texts?: Passage[] };
 
 export const LETTERS = ["ა", "ბ", "გ", "დ", "ე"];
 
@@ -163,6 +172,59 @@ export function table(head: string[], rows: string[][], o: { mark?: (r: number) 
     row.forEach((s, c) => (body += cell(r + 1, c, s, color ?? C.ink, color ? pale(color) : "#ffffff")));
   });
   return svgOf(w, (rows.length + 1) * rowH + 8, body);
+}
+
+export const LH = 18;
+// wrap() counts Latin letter widths; one is about 0.55 of the font size.
+export const linesOf = (s: string, w: number, size = 13) => wrap(s, Math.floor((w - 28) / (0.55 * size)));
+
+export type Tone = "ok" | "bad" | "mid";
+/** The options, one row each: the letter, why, and ✓ / ✗ / –. */
+export function verdicts(rows: { l: string; text: string; tone: Tone }[], w = 560): RenderedSvg {
+  let y = 4;
+  let body = "";
+  for (const r of rows) {
+    const color = r.tone === "ok" ? C.green : r.tone === "bad" ? C.red : C.grey;
+    const ls = linesOf(r.text, w - 96);
+    const h = Math.max(36, 14 + ls.length * LH);
+    body += `<rect x="4" y="${y}" width="${w - 8}" height="${h}" rx="6" fill="${r.tone === "ok" ? pale(C.green) : "#ffffff"}" stroke="${color}" stroke-width="${r.tone === "ok" ? 2.5 : 1.5}"/>`;
+    body += txt(28, y + h / 2, `(${r.l})`, color, 14);
+    ls.forEach((l, k) => (body += txt(54, y + (h - ls.length * LH) / 2 + LH / 2 + k * LH, l, C.ink, 13, "start", 500)));
+    body += txt(w - 26, y + h / 2, r.tone === "ok" ? "✓" : r.tone === "bad" ? "✗" : "–", color, 20, "middle", 700);
+    y += h + 6;
+  }
+  return svgOf(w, y, body);
+}
+
+/**
+ * A passage's map: one box per paragraph with its label (I, II, … or ¶1) and what it does in a few words, the
+ * paragraphs a step is about in colour, the rest grey; `link` draws an arrow from one paragraph to another with a word.
+ */
+export function paraMap(paras: { label: string; gist: string }[], o: { mark?: number[]; color?: string; links?: { from: number; to: number; word: string }[]; w?: number } = {}): RenderedSvg {
+  const w = o.w ?? 560;
+  const color = o.color ?? C.blue;
+  const boxW = w - (o.links?.length ? 150 : 8);
+  let y = 4;
+  let body = "";
+  const mids: number[] = [];
+  paras.forEach((p, i) => {
+    const on = o.mark?.includes(i);
+    const c = on ? color : C.grey;
+    const ls = linesOf(p.gist, boxW - 56);
+    const h = Math.max(36, 14 + ls.length * LH);
+    body += `<rect x="4" y="${y}" width="${boxW}" height="${h}" rx="6" fill="${on ? pale(color) : "#ffffff"}" stroke="${c}" stroke-width="${on ? 2.5 : 1.2}"/>`;
+    body += txt(26, y + h / 2, p.label, c, 13, "middle", 700);
+    ls.forEach((l, k) => (body += txt(50, y + (h - ls.length * LH) / 2 + LH / 2 + k * LH, l, on ? C.ink : C.grey, 13, "start", on ? 600 : 400)));
+    mids.push(y + h / 2);
+    y += h + 8;
+  });
+  (o.links ?? []).forEach((l, k) => {
+    const x = boxW + 16 + k * 30;
+    body += `<path d="M${boxW + 4},${r2(mids[l.from])} H${x} V${r2(mids[l.to])} H${boxW + 10}" fill="none" stroke="${C.purple}" stroke-width="2"/>`;
+    body += arrow(x, mids[l.to], boxW + 6, mids[l.to], C.purple, 2);
+    body += txt(x + 6, (mids[l.from] + mids[l.to]) / 2, l.word, C.purple, 12, "start", 600);
+  });
+  return svgOf(w, y, body);
 }
 
 export { C };

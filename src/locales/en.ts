@@ -28,9 +28,9 @@ export const en = {
   symbols,
   masters: {
     link: "Master's exam",
-    title: "Master's exam: maths and logic",
+    title: "Master's exam: maths, logic, reading",
     lede: "The 2025 NAEC papers, every item. Pick an answer, then open the solution: a picture at each step. The questions are in Georgian, as in the exam.",
-    papers: { quant: "Quantitative reasoning", logic: "Logical reasoning" },
+    papers: { quant: "Quantitative reasoning", logic: "Logical reasoning", read: "Reading comprehension" },
     variant: "Variant {v}",
     count: "{n} items · {m} min",
     soon: "Being added",
