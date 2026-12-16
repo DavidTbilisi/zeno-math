@@ -1,6 +1,6 @@
 // The number line, worked by hand: a tap marks a number and the pin dragged onto the line marks another, a mark is
 // dragged along (the jump and the sum follow) and dropped in the bin, the line is slid and stretched by its end, the
-// step wheel is turned, and "move together" keeps the gap: 63 − 28 = 65 − 30.
+// step wheel is turned, "move together" keeps the gap: 63 − 28 = 65 − 30, and a second colour is its own chain.
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { boardWith } from "./helpers";
 
@@ -34,7 +34,7 @@ test("number line by hand: tap, pin, drag a mark, slide, stretch, step, together
   // A tap on 3, then the pin dragged onto 8: the jump + 5.
   await page.mouse.click(at(3).x, at(3).y);
   await expect(pic.getByRole("button", { name: "Mark 3" })).toBeVisible();
-  await drag(page, pic.getByRole("button", { name: /^Drag me onto the line/ }), at(8));
+  await drag(page, pic.getByRole("button", { name: /^Drag me onto the line.*blue/ }), at(8));
   await expect(piece).toContainText("3 + 5 = 8");
   // The 8 dragged to 6: 3 + 3 = 6; then dropped in the bin.
   await drag(page, pic.getByRole("button", { name: "Mark 8" }), at(6));
@@ -72,5 +72,33 @@ test("number line by hand: tap, pin, drag a mark, slide, stretch, step, together
   await pic.getByRole("button", { name: /Move together/ }).click();
   await drag(page, pic.getByRole("button", { name: "Mark 2" }), at(4));
   await expect(piece).toContainText("4 + 5 = 9");
+
+  // Colours: back to 5, then the orange pin picked and its own chain from 5 to the left, while blue goes on.
+  await pic.getByRole("button", { name: /Move together/ }).click();
+  await pic.getByRole("button", { name: "Mark 4" }).click();
+  await pic.getByRole("button", { name: "Mark 9" }).click();
+  await page.mouse.click(at(5).x, at(5).y);
+  await page.mouse.click(at(8).x, at(8).y);
+  await pic.getByRole("button", { name: /^Drag me onto the line.*orange/ }).click();
+  for (const v of [5, 4, 3, 2]) await page.mouse.click(at(v).x, at(v).y);
+  await expect(piece).toContainText("5 + 3 = 8");
+  await expect(piece).toContainText("5 − 1 − 1 − 1 = 2");
+  await expect(pic.getByRole("button", { name: "Mark 5 (orange)" })).toBeVisible();
+  // Undo takes back marks, not the picked colour: orange stays picked, and the next mark is orange again.
+  const pin = (colour: string) => pic.getByRole("button", { name: new RegExp(`^Drag me onto the line.*${colour}`) });
+  await page.keyboard.press("Control+z");
+  await expect(pic.getByRole("button", { name: "Mark 2 (orange)" })).toHaveCount(0);
+  // One step back only, though keys were pressed in the piece earlier (they used to reach the board too).
+  await expect(piece).toContainText("5 − 1 − 1 = 3");
+  await expect(pin("orange")).toHaveAttribute("aria-pressed", "true");
+  // The picked colour is kept with the board, also when an undo straight after the pick brings back an older state.
+  await pin("green").click();
+  await page.keyboard.press("Control+z");
+  await expect(piece).toContainText("5 − 1 = 4");
+  await expect(pin("green")).toHaveAttribute("aria-pressed", "true");
+  await page.waitForTimeout(1000); // the colour is written back just after the undo's own save
+  await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(pin("green")).toHaveAttribute("aria-pressed", "true");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/numberLine.png` });
 });

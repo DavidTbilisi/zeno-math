@@ -3,9 +3,25 @@
 // NUMBER_LINE_MAX_TICKS of them, and numbers as many of them as there is room to read. Labels are decimals or, if
 // asked for, fractions. Clicking marks the nearest tick, and a mark can be dragged along the ticks, alone or with all
 // the others the same way (so the gaps between them stay the same); with jumps on, the marks are joined in the order they were
-// made, each jump labelled with how far it goes (+3, −1/2).
+// made, each jump labelled with how far it goes (+3, −1/2). Marks come in colours, each colour its own chain of jumps,
+// so two journeys can start from the same number (5 − 1 − 1 − 1 in orange, 5 + 2 + 2 in green).
 
-export type LiveNumberLine = { from: number; to: number; step: number; fractions: boolean; marks: number[]; jumps: boolean; together: boolean };
+/** `marks` is the first colour's chain; `more` the other colours', in order; `ink` the colour taps mark in (older boards have neither). */
+export type LiveNumberLine = { from: number; to: number; step: number; fractions: boolean; marks: number[]; more?: number[][]; ink?: number; jumps: boolean; together: boolean };
+
+/** How many colours of marks there are. */
+export const NUMBER_LINE_CHAINS = 4;
+
+/** Every colour's chain of marks, the first colour first. */
+export const chainsOf = (d: LiveNumberLine): number[][] => Array.from({ length: NUMBER_LINE_CHAINS }, (_, c) => (c ? (d.more?.[c - 1] ?? []) : d.marks));
+
+/** The line with these chains of marks. */
+export function withChains(d: LiveNumberLine, chains: number[][]): LiveNumberLine {
+  const [marks, ...more] = chains;
+  const out: LiveNumberLine = { ...d, marks, more };
+  if (!more.some((m) => m.length)) delete out.more;
+  return out;
+}
 
 export const NUMBER_LINE_MAX_TICKS = 100;
 
@@ -146,7 +162,7 @@ export function moveTogether(marks: number[], i: number, v: number, from: number
 
 /** A new range: the marks outside it go. */
 export function withRange(d: LiveNumberLine, r: { from: number; to: number; step: number; fractions?: boolean }): LiveNumberLine {
-  return { ...d, ...r, marks: d.marks.filter((m) => m >= r.from - 1e-9 && m <= r.to + 1e-9) };
+  return withChains({ ...d, ...r }, chainsOf(d).map((c) => c.filter((m) => m >= r.from - 1e-9 && m <= r.to + 1e-9)));
 }
 
 /** The sum the jumps write, from the marks in the order they were made: 3 + 4 − 2 = 5. */

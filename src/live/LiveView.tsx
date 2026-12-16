@@ -13,7 +13,7 @@ import { PIECES } from "./registry";
 import type { PieceProps } from "./ui";
 
 export type LiveHost = {
-  update: (id: string, data: LiveData) => void;
+  update: (id: string, data: LiveData, quiet?: boolean) => void;
   /** Puts a picture of the piece beside it. */
   snapshot: (id: string, svg: SVGSVGElement) => void;
   /** Puts an ordinary graph (the graph tool's, editable there) beside a live graph, with the sliders' values put in. */
@@ -68,14 +68,16 @@ export function LiveView({ element, host }: { element: NonDeleted<ExcalidrawEmbe
   };
   const fullLabel = full.size ? t.live.exitFullscreen : t.live.fullscreen;
   return (
-    <div ref={hostRef} className="live-host">
+    // A key the piece used (an arrow on a slider, Enter on a button) stops here: on the board it would also nudge the
+    // selected piece, and that move, never recorded, makes the next undo take back every change since.
+    <div ref={hostRef} className="live-host" onKeyDown={(e) => e.defaultPrevented && e.stopPropagation()}>
       <div
         ref={boxRef}
         className={`live live-${kind}`}
         style={{ width: W, height: H0, transform: `translate(${(w - W * s) / 2}px, ${(h - H * s) / 2}px) scale(${s})` }}
       >
         <Suspense fallback={null}>
-          <Piece state={data.state} set={(state) => host.update(element.id, { live: kind, state })} w={t.live} svgRef={svgRef} open={host.open && ((k, patch) => host.open?.(element.id, k, patch))} />
+          <Piece state={data.state} set={(state, quiet) => host.update(element.id, { live: kind, state }, quiet)} w={t.live} svgRef={svgRef} open={host.open && ((k, patch) => host.open?.(element.id, k, patch))} />
         </Suspense>
         {panelNode &&
           createPortal(

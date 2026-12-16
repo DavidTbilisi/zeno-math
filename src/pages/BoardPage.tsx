@@ -500,7 +500,7 @@ export function BoardPage({ id }: { id: string }) {
   };
   const liveHost = useRef<LiveHost>(null as unknown as LiveHost);
   liveHost.current = {
-    update: (id, data) => {
+    update: (id, data, quiet) => {
       const ex = excalidraw.current;
       if (!ex) return;
       let next: ExcalidrawElement | undefined;
@@ -517,7 +517,7 @@ export function BoardPage({ id }: { id: string }) {
         ...(next && activeEmbeddable?.element.id === id
           ? { appState: { activeEmbeddable: { element: next as NonDeletedExcalidrawElement, state: activeEmbeddable.state } } }
           : {}),
-        captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+        captureUpdate: quiet ? CaptureUpdateAction.NEVER : CaptureUpdateAction.IMMEDIATELY,
       });
     },
     snapshot: (id, svgEl) => {

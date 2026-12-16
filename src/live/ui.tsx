@@ -6,7 +6,8 @@ import type { LiveKind, LiveStates } from "../math/live";
 
 export type PieceProps<K extends LiveKind> = {
   state: LiveStates[K];
-  set: (state: LiveStates[K]) => void;
+  /** `quiet` saves a change that undo should step over, such as a picked colour. */
+  set: (state: LiveStates[K], quiet?: boolean) => void;
   w: Dict["live"];
   /** The piece's picture, for "Copy as a picture". */
   svgRef: RefObject<SVGSVGElement | null>;
