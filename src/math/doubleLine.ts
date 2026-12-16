@@ -17,8 +17,9 @@ export const NS = [2, 3, 4, 5] as const;
 export const MAX_TICKS = 24;
 
 export type DoubleOp = "split" | "times";
-/** One move: the gap from mark p to mark q (top values, written "n/d"), split or laid n times. */
-export type DMove = { p: string; q: string; op: DoubleOp; n: number };
+/** One move: the gap from mark p to mark q (top values, written "n/d"), split or laid n times; `c` the colour its
+ *  marks are drawn in (none: the first), so two routes to the flag can be told apart. */
+export type DMove = { p: string; q: string; op: DoubleOp; n: number; c?: number };
 /** A task: a top ↔ A bottom is the pair given; t is the top amount of the flag, asked on the bottom (`bot`) or, given
  *  its bottom partner, asked on the top (`top`); the lines run from 0 to `end` on the top. */
 export type DoubleTask = { ctx: DoubleCtx; a: number; A: number; t: Frac; ask: "bot" | "top"; end: number };
@@ -74,6 +75,19 @@ export function ticksOf(t: DoubleTask, moves: DMove[]): Frac[] {
 }
 
 export const reached = (t: DoubleTask, ticks: Frac[]) => has(ticks, t.t);
+
+/** Each mark's colour ("n/d" → colour): that of the move that first made it; 0 and the given pair have none. */
+export function coloursOf(t: DoubleTask, moves: DMove[]): Map<string, number> {
+  const out = new Map<string, number>();
+  let ticks = ticksOf(t, []);
+  for (const m of moves) {
+    const next = afterMove(ticks, t.end, parse(m.p), parse(m.q), m.op, m.n);
+    if (!next) continue;
+    for (const f of next) if (!has(ticks, f)) out.set(fr(f), m.c ?? 0);
+    ticks = next;
+  }
+  return out;
+}
 
 /** Every set of marks one move away. */
 function nexts(ticks: Frac[], end: number): Frac[][] {

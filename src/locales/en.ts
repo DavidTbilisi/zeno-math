@@ -6587,6 +6587,8 @@ export const en = {
       splitDone: "{p} to {q} split into {n}: {list}.",
       timesDone: "{p} to {q} laid {n} times: {list}.",
       takeBack: "Take back the last move",
+      pen: "The colour the next moves draw in",
+      colors: ["black", "orange", "purple", "teal"],
       tally: " Moves {k}",
       right: "Right! {t} ↔ {T}. Moves: {k}. {stars}",
       fewer: "It can be done in {m}.",
