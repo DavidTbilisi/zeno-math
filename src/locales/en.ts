@@ -5916,11 +5916,12 @@ export const en = {
       bin: "Take off",
       binTitle: "Drop a mark here to take it off; tap to take them all off",
       ranges: "Ready-made lines",
-      hint: "Tap the line, or drag the blue pin onto it, to mark a number; drag a mark to move it, tap it or drop it in the bin to take it off. Drag the line to slide it, its ends to make it longer or shorter, and turn the step. With jumps on, the marks are joined in the order you made them and the sum is written underneath; with move together on, all the marks move the same way, so the gaps stay the same: 63 − 28 = 65 − 30.",
+      hint: "Tap the line, or drag a coloured pin onto it, to mark a number (tap a pin to pick the colour taps mark in; each colour is its own chain of jumps with its own sum, so two journeys can start from one number); drag a mark to move it, tap it or drop it in the bin to take it off. Drag the line to slide it, its ends to make it longer or shorter, and turn the step. With jumps on, the marks are joined in the order you made them and the sum is written underneath; with move together on, all the marks move the same way, so the gaps stay the same: 63 − 28 = 65 − 30.",
       step: "Step",
       fractions: "Fractions",
       jumps: "Jumps",
       together: "Move together",
+      colors: ["blue", "orange", "green", "purple"],
     },
     // The words every game on the board shares; each game's own are under its name.
     game: {

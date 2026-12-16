@@ -4,9 +4,12 @@
 // step at a time; the step wheel turns the step (keeping how many steps long the line is). The pills on top lay out a
 // ready-made range and turn on fractions, jumps and "move together", which slides every mark the same way so the gaps
 // stay the same (63 − 28 = 65 − 30). With jumps on, the marks are joined in the order they were made and the sum is
-// written underneath (−3 + 5 − 1 = 1). "Copy as a picture" copies the line without the tools.
-import { useId } from "react";
+// written underneath (−3 + 5 − 1 = 1). Each coloured pin marks in its own colour, and each colour is its own chain of
+// jumps with its own sum, so two journeys can leave the same number; a tap on a pin picks the colour taps on the line
+// use. "Copy as a picture" copies the line without the tools.
+import { useId, useState } from "react";
 import {
+  chainsOf,
   formatJump,
   formatNumber,
   jumpSum,
@@ -21,6 +24,7 @@ import {
   stretchEnd,
   ticksOf,
   toggleMark,
+  withChains,
   withRange,
   withStep,
   type LiveNumberLine,
@@ -34,9 +38,10 @@ const X0 = 48;
 const L = W - 2 * X0;
 const LINE_Y = 236;
 const SIZE = 16;
-const ORANGE = "#e8590c";
+/** One colour a chain, the first the old blue; the pins sit two by two left of the bin. */
+const COLORS = [BLUE, "#e8590c", "#2f9e44", "#9c36b5"];
 const BIN = { x: W - PAD - 96, y: 6, w: 96, h: 60 };
-const PIN = { x: BIN.x - 44, y: 34 };
+const PINS = COLORS.map((_, c) => ({ x: BIN.x - 58 + (c % 2) * 30, y: 22 + Math.floor(c / 2) * 30 }));
 /** Where a tap or a pin lands on the line. */
 const BAND = { x: X0 - 12, y: LINE_Y - 30, w: L + 24, h: 76 };
 const H = LINE_Y + 96;
@@ -44,14 +49,16 @@ const textWidth = (s: string, size = SIZE) => s.length * size * 0.56;
 const pillWidth = (s: string, size = 14) => Math.max(60, s.length * size * 0.6 + 24);
 
 type Hold =
-  | { kind: "mark"; i: number }
-  | { kind: "pin" }
+  | { kind: "mark"; c: number; i: number }
+  | { kind: "pin"; c: number }
   | { kind: "line"; base: LiveNumberLine }
   | { kind: "end"; end: "from" | "to"; base: LiveNumberLine };
 
 export function NumberLine({ state: d, set, w: words, svgRef }: PieceProps<"numberLine">) {
   const w = words.numberLine;
   const id = useId().replace(/:/g, "");
+  // The colour a tap on the line marks in: the last pin tapped or dragged.
+  const [ink, setInk] = useState(0);
   const { from, to, step } = d;
   const ticks = ticksOf(from, to, step);
   const X = (v: number) => X0 + ((v - from) / (to - from)) * L;
@@ -59,22 +66,28 @@ export function NumberLine({ state: d, set, w: words, svgRef }: PieceProps<"numb
   const stepPx = L / Math.max(1, stepsLong(d));
   const o = { fractions: d.fractions, step, from };
   const fmt = (v: number) => formatNumber(v, o);
-  const kept = d.marks.filter((m) => m >= from - 1e-9 && m <= to + 1e-9);
-  const dragTo = (i: number, v: number) => (d.together ? moveTogether(kept, i, v, from, to) : moveMark(kept, i, v));
+  const kept = chainsOf(d).map((c) => c.filter((m) => m >= from - 1e-9 && m <= to + 1e-9));
+  const dragTo = (c: number, i: number, v: number) => (d.together ? moveTogether(kept[c], i, v, from, to) : moveMark(kept[c], i, v));
+  /** The line with chain c changed. */
+  const withChain = (c: number, marks: number[]) => withChains(d, kept.map((m, j) => (j === c ? marks : m)));
+  const has = (c: number, v: number) => kept[c].some((m) => Math.abs(m - v) < 1e-9);
   const put = (next: LiveNumberLine) => next !== d && set(next);
   const onLine = (x: number, y: number) => inBox(BAND, x, y);
 
   const { drag, begin, svgProps } = useDrag<Hold>(
     (h) => {
       if (h.kind === "mark") {
-        if (!h.moved || inBox(BIN, h.x, h.y)) return set({ ...d, marks: kept.filter((_, j) => j !== h.i) });
+        // A tap marks in the picked colour, so a journey in a new colour can leave a number another colour holds.
+        if (!h.moved && h.c !== ink) return set(withChain(ink, toggleMark(kept[ink], kept[h.c][h.i])));
+        if (!h.moved || inBox(BIN, h.x, h.y)) return set(withChain(h.c, kept[h.c].filter((_, j) => j !== h.i)));
         const v = nearestTick(ticks, valueAt(h.x));
-        if (v !== kept[h.i]) set({ ...d, marks: dragTo(h.i, v) });
+        if (v !== kept[h.c][h.i]) set(withChain(h.c, dragTo(h.c, h.i, v)));
       } else if (h.kind === "pin") {
+        setInk(h.c);
         const v = nearestTick(ticks, valueAt(h.x));
-        if (h.moved && onLine(h.x, h.y) && !kept.some((m) => Math.abs(m - v) < 1e-9)) set({ ...d, marks: [...kept, v] });
+        if (h.moved && onLine(h.x, h.y) && !has(h.c, v)) set(withChain(h.c, [...kept[h.c], v]));
       } else if (h.kind === "line" && !h.moved && ticks.length) {
-        set({ ...d, marks: toggleMark(kept, nearestTick(ticks, valueAt(h.x))) });
+        set(withChain(ink, toggleMark(kept[ink], nearestTick(ticks, valueAt(h.x)))));
       }
     },
     (h) => {
@@ -95,7 +108,8 @@ export function NumberLine({ state: d, set, w: words, svgRef }: PieceProps<"numb
   const holding = drag?.moved && drag.kind === "mark" ? drag : null;
   const binHot = !!holding && inBox(BIN, holding.x, holding.y);
   const heldV = holding && !binHot ? nearestTick(ticks, valueAt(holding.x)) : null;
-  const marks = holding ? (binHot ? kept.filter((_, j) => j !== holding.i) : dragTo(holding.i, heldV!)) : kept;
+  const chains = kept.map((m, c) => (holding?.c !== c ? m : binHot ? m.filter((_, j) => j !== holding.i) : dragTo(c, holding.i, heldV!)));
+  const marks = chains.flat();
   const pinAt = drag?.moved && drag.kind === "pin" ? drag : null;
   const pinV = pinAt && onLine(pinAt.x, pinAt.y) ? nearestTick(ticks, valueAt(pinAt.x)) : null;
 
@@ -105,18 +119,19 @@ export function NumberLine({ state: d, set, w: words, svgRef }: PieceProps<"numb
   const nearMark = (v: number) => marks.some((m) => Math.abs(X(m) - X(v)) > 0.5 && Math.abs(X(m) - X(v)) < widest + 6);
   const isMark = (v: number) => marks.some((m) => Math.abs(m - v) < 1e-9);
 
-  // The jumps from mark to mark, in the order they were made, and the sum they write.
-  const jumps = d.jumps && marks.length > 1 ? marks.slice(1).map((m, i) => [marks[i], m] as const) : [];
-  const sum = jumps.length ? jumpSum(marks, o) : null;
+  // Each colour's jumps from mark to mark, in the order they were made, and the sum they write.
+  const jumps = d.jumps ? chains.flatMap((m, c) => m.slice(1).map((b, i) => [m[i], b, c] as const)) : [];
+  const sums = d.jumps ? chains.flatMap((m, c) => (m.length > 1 ? [{ c, text: jumpSum(m, o)! }] : [])) : [];
+  const height = H + 28 * Math.max(0, sums.length - 1);
   // Each arc rises with its length; one whose label would sit on an earlier label's goes higher.
-  const arcs: { s: number; e: number; h: number; label: string }[] = [];
-  for (const [a, b] of jumps) {
+  const arcs: { s: number; e: number; h: number; label: string; c: number }[] = [];
+  for (const [a, b, c] of jumps) {
     const [s, e] = [X(a), X(b)];
     const label = formatJump(a, b, o);
     let h = Math.min(110, 18 + Math.abs(e - s) * 0.35);
     const clash = (h: number) => arcs.some((p) => Math.abs((p.s + p.e) / 2 - (s + e) / 2) < (textWidth(p.label, 15) + textWidth(label, 15)) / 2 + 6 && Math.abs(p.h - h) < 18);
     while (clash(h) && h < 130) h += 18;
-    arcs.push({ s, e, h, label });
+    arcs.push({ s, e, h, label, c });
   }
 
   /** The line, its numbers, the jumps and the marks: with `on` they can be taken hold of, without it they are the picture. */
@@ -126,9 +141,11 @@ export function NumberLine({ state: d, set, w: words, svgRef }: PieceProps<"numb
         <marker id={`${key}-end`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
           <path d="M0,0L10,5L0,10z" fill={INK} />
         </marker>
-        <marker id={`${key}-jump`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-          <path d="M0,0L10,5L0,10z" fill={ORANGE} />
-        </marker>
+        {COLORS.map((color, c) => (
+          <marker key={c} id={`${key}-jump${c}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0,0L10,5L0,10z" fill={color} />
+          </marker>
+        ))}
       </defs>
       {on && (
         <rect role="slider" tabIndex={0} aria-label={w.slide} aria-valuemin={-1e6} aria-valuemax={1e6} aria-valuenow={from} aria-valuetext={`${fmt(from)} … ${fmt(to)}`}
@@ -155,43 +172,50 @@ export function NumberLine({ state: d, set, w: words, svgRef }: PieceProps<"numb
           </g>
         );
       })}
-      {arcs.map(({ s, e, h }, i) => (
-        <path key={i} d={`M${s},${LINE_Y - 6} Q${(s + e) / 2},${LINE_Y - 6 - 2 * h} ${e},${LINE_Y - 6}`} fill="none" stroke={ORANGE} strokeWidth={2.5}
-          markerEnd={`url(#${key}-jump)`} pointerEvents="none" />
+      {arcs.map(({ s, e, h, c }, i) => (
+        <path key={i} d={`M${s},${LINE_Y - 6} Q${(s + e) / 2},${LINE_Y - 6 - 2 * h} ${e},${LINE_Y - 6}`} fill="none" stroke={COLORS[c]} strokeWidth={2.5}
+          markerEnd={`url(#${key}-jump${c})`} pointerEvents="none" />
       ))}
       {/* The jumps' labels over every arc, haloed so a line passing behind doesn't hide them. */}
-      {arcs.map(({ s, e, h, label }, i) => (
-        <text key={i} x={(s + e) / 2} y={LINE_Y - 12 - h} fontSize={15} fontWeight={700} textAnchor="middle" fill={ORANGE} stroke="#fff" strokeWidth={4}
+      {arcs.map(({ s, e, h, label, c }, i) => (
+        <text key={i} x={(s + e) / 2} y={LINE_Y - 12 - h} fontSize={15} fontWeight={700} textAnchor="middle" fill={COLORS[c]} stroke="#fff" strokeWidth={4}
           paintOrder="stroke" pointerEvents="none">{label}</text>
       ))}
-      {marks.map((m, i) => {
-        const big = holding && (d.together || (heldV !== null && Math.abs(m - heldV) < 1e-9));
+      {chains.flatMap((ms, c) => ms.map((m, i) => {
+        const big = holding?.c === c && (d.together || (heldV !== null && Math.abs(m - heldV) < 1e-9));
+        // A number in two colours shows a ring of the earlier colour round the later one's dot.
+        const under = chains.findIndex((other, j) => j < c && other.some((v) => Math.abs(v - m) < 1e-9));
         const mark = (
           <>
-            <circle cx={X(m)} cy={LINE_Y} r={big ? 9 : 7} fill={BLUE} />
-            <text x={X(m)} y={LINE_Y + 32} fontSize={SIZE + 2} fontWeight={700} textAnchor="middle" fill={BLUE}>{fmt(m)}</text>
+            {under >= 0 && <circle cx={X(m)} cy={LINE_Y} r={11} fill="#fff" stroke={COLORS[under]} strokeWidth={3} />}
+            <circle cx={X(m)} cy={LINE_Y} r={big ? 9 : 7} fill={COLORS[c]} />
+            <text x={X(m)} y={LINE_Y + 32} fontSize={SIZE + 2} fontWeight={700} textAnchor="middle" fill={COLORS[under >= 0 ? under : c]}>{fmt(m)}</text>
           </>
         );
-        if (!on) return <g key={i}>{mark}</g>;
+        const key = `${c}-${i}`;
+        if (!on) return <g key={key}>{mark}</g>;
+        const takeOff = () => set(withChain(c, kept[c].filter((_, j) => j !== i)));
         const nudge = (by: number) => {
-          const v = ticks[ticks.findIndex((t) => Math.abs(t - kept[i]) < 1e-9) + by];
-          if (v !== undefined) set({ ...d, marks: dragTo(i, v) });
+          const v = ticks[ticks.findIndex((t) => Math.abs(t - kept[c][i]) < 1e-9) + by];
+          if (v !== undefined) set(withChain(c, dragTo(c, i, v)));
         };
         return (
-          <g key={i} role="button" tabIndex={0} aria-label={`${w.mark} ${fmt(m)}`} style={{ cursor: holding ? "grabbing" : "grab" }}
-            onPointerDown={(e) => begin(e, { kind: "mark", i })}
+          <g key={key} role="button" tabIndex={0} aria-label={`${w.mark} ${fmt(m)}${c ? ` (${w.colors[c]})` : ""}`} style={{ cursor: holding ? "grabbing" : "grab" }}
+            onPointerDown={(e) => begin(e, { kind: "mark", c, i })}
             onKeyDown={(e) => {
               const by = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
               if (by) return (e.preventDefault(), nudge(by));
-              if (e.key === "Delete" || e.key === "Backspace") return set({ ...d, marks: kept.filter((_, j) => j !== i) });
-              keyTap(e, () => set({ ...d, marks: kept.filter((_, j) => j !== i) }));
+              if (e.key === "Delete" || e.key === "Backspace") return takeOff();
+              keyTap(e, takeOff);
             }}>
             <circle cx={X(m)} cy={LINE_Y} r={18} fill="transparent" />
             {mark}
           </g>
         );
-      })}
-      {sum && <text x={W / 2} y={H - 14} fontSize={24} textAnchor="middle" fill={INK} pointerEvents="none">{sum}</text>}
+      }))}
+      {sums.map(({ c, text }, i) => (
+        <text key={c} x={W / 2} y={H - 14 + 28 * i} fontSize={sums.length > 1 ? 21 : 24} textAnchor="middle" fill={sums.length > 1 ? COLORS[c] : INK} pointerEvents="none">{text}</text>
+      ))}
     </>
   );
 
@@ -230,9 +254,9 @@ export function NumberLine({ state: d, set, w: words, svgRef }: PieceProps<"numb
 
   return (
     <>
-      <svg className="hand-pic" width={W} height={H} viewBox={`0 0 ${W} ${H}`} fontFamily={FONT} {...svgProps}
+      <svg className="hand-pic" width={W} height={height} viewBox={`0 0 ${W} ${height}`} fontFamily={FONT} {...svgProps}
         style={{ touchAction: "none", userSelect: "none" }}>
-        <rect width={W} height={H} fill="#fff" />
+        <rect width={W} height={height} fill="#fff" />
         {toggles.map((t) => {
           const x = tx;
           const pw = pillWidth(t.text);
@@ -252,31 +276,35 @@ export function NumberLine({ state: d, set, w: words, svgRef }: PieceProps<"numb
             return <Pill key={text} x={x} y={46} w={pw} h={28} size={12} text={text} on={r.from === from && r.to === to && r.step === step} onTap={() => set(withRange(d, r))} />;
           })}
         </g>
-        <g role="button" tabIndex={0} aria-label={w.pin} style={{ cursor: "grab" }} onPointerDown={(e) => begin(e, { kind: "pin" })}
-          onKeyDown={(e) => keyTap(e, () => {
-            const v = ticks.find((t) => !isMark(t) && t >= (from + to) / 2 - 1e-9) ?? ticks.find((t) => !isMark(t));
-            if (v !== undefined) set({ ...d, marks: [...kept, v] });
-          })}>
-          <title>{w.pin}</title>
-          <circle cx={PIN.x} cy={PIN.y} r={18} fill="#e7f5ff" stroke="#a5d8ff" />
-          <circle cx={PIN.x} cy={PIN.y} r={8} fill={BLUE} />
-        </g>
-        <Bin {...BIN} hot={binHot} label={w.bin} title={w.binTitle} onTap={() => kept.length && set({ ...d, marks: [] })} />
+        {PINS.map((p, c) => (
+          <g key={c} role="button" tabIndex={0} aria-label={`${w.pin} (${w.colors[c]})`} aria-pressed={ink === c} style={{ cursor: "grab" }}
+            onPointerDown={(e) => begin(e, { kind: "pin", c })}
+            onKeyDown={(e) => keyTap(e, () => {
+              setInk(c);
+              const v = ticks.find((t) => !has(c, t) && t >= (from + to) / 2 - 1e-9) ?? ticks.find((t) => !has(c, t));
+              if (v !== undefined) set(withChain(c, [...kept[c], v]));
+            })}>
+            <title>{`${w.pin} (${w.colors[c]})`}</title>
+            <circle cx={p.x} cy={p.y} r={13} fill="#fff" stroke={ink === c ? COLORS[c] : "#ced4da"} strokeWidth={ink === c ? 3 : 1} />
+            <circle cx={p.x} cy={p.y} r={7} fill={COLORS[c]} />
+          </g>
+        ))}
+        <Bin {...BIN} hot={binHot} label={w.bin} title={w.binTitle} onTap={() => marks.length && set(withChains(d, kept.map(() => [])))} />
         {drawing(true, `nl${id}`)}
         {end("from")}
         {end("to")}
         {pinV !== null && (
           <g pointerEvents="none" opacity={0.5}>
-            <line x1={X(pinV)} y1={LINE_Y - 14} x2={X(pinV)} y2={LINE_Y + 14} stroke={BLUE} strokeWidth={2} strokeDasharray="3 3" />
-            <text x={X(pinV)} y={LINE_Y + 32} fontSize={SIZE + 2} fontWeight={700} textAnchor="middle" fill={BLUE}>{fmt(pinV)}</text>
+            <line x1={X(pinV)} y1={LINE_Y - 14} x2={X(pinV)} y2={LINE_Y + 14} stroke={COLORS[pinAt!.c]} strokeWidth={2} strokeDasharray="3 3" />
+            <text x={X(pinV)} y={LINE_Y + 32} fontSize={SIZE + 2} fontWeight={700} textAnchor="middle" fill={COLORS[pinAt!.c]}>{fmt(pinV)}</text>
           </g>
         )}
-        {pinAt && <circle cx={pinAt.x} cy={pinAt.y} r={8} fill={BLUE} opacity={0.85} pointerEvents="none" />}
+        {pinAt && <circle cx={pinAt.x} cy={pinAt.y} r={8} fill={COLORS[pinAt.c]} opacity={0.85} pointerEvents="none" />}
       </svg>
       <p className="live-hint">{w.hint}</p>
       <div hidden>
-        <svg ref={svgRef} width={W} height={H - 80} viewBox={`0 80 ${W} ${H - 80}`} fontFamily={FONT}>
-          <rect y={80} width={W} height={H - 80} fill="#fff" />
+        <svg ref={svgRef} width={W} height={height - 80} viewBox={`0 80 ${W} ${height - 80}`} fontFamily={FONT}>
+          <rect y={80} width={W} height={height - 80} fill="#fff" />
           {drawing(false, `nlc${id}`)}
         </svg>
       </div>

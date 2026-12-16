@@ -1,7 +1,7 @@
 // The live number line: numbers typed any way, any range and step, labels that fit, marks and the sum the jumps write.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { formatJump, formatNumber, jumpSum, labelEvery, moveMark, moveTogether, nearestTick, NUMBER_LINE_RANGES, parseNumber, rangeProblem, slideRange, stepsLong, stretchEnd, ticksOf, toFraction, toggleMark, withRange, withStep } from "../src/math/numberLine.ts";
+import { chainsOf, formatJump, formatNumber, jumpSum, labelEvery, moveMark, moveTogether, nearestTick, NUMBER_LINE_RANGES, parseNumber, rangeProblem, slideRange, stepsLong, stretchEnd, ticksOf, toFraction, toggleMark, withChains, withRange, withStep } from "../src/math/numberLine.ts";
 
 test("numbers can be typed as whole numbers, decimals with a point or a comma, fractions and mixed numbers", () => {
   assert.equal(parseNumber("3"), 3);
@@ -125,4 +125,13 @@ test("the line by hand: ends stretched, the line slid, the step turned", () => {
   assert.deepEqual([withStep(d, 10).to, withStep(d, 0.25).to, withStep(d, 0.25).fractions], [100, 2.5, true]);
   assert.equal(withStep({ ...d, from: -3 }, 10).from, -10);
   assert.equal(stepsLong(withStep(d, 0.1)), 10);
+});
+
+test("each colour is its own chain of marks; a new range trims every chain, an empty one leaves no trace", () => {
+  const d = { from: 0, to: 10, step: 1, fractions: false, marks: [5, 4], jumps: true, together: false };
+  const two = withChains(d, [[5, 4], [5, 7, 9], [], []]);
+  assert.deepEqual(chainsOf(two), [[5, 4], [5, 7, 9], [], []]);
+  assert.deepEqual(chainsOf(withRange(two, { from: 0, to: 8, step: 1 })), [[5, 4], [5, 7], [], []]);
+  assert.equal("more" in withChains(two, [[5], [], [], []]), false);
+  assert.deepEqual(chainsOf(d), [[5, 4], [], [], []]);
 });
