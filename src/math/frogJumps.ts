@@ -96,6 +96,8 @@ export type LiveFrog = GameBase<FrogNotice, { kind: "wrong"; why: FrogWhy }> & {
   jumps: number[];
   /** Each jump's colour pin, by the jump's place; missing means the first colour. */
   tint?: number[];
+  /** The colour pin picked for the next jump. */
+  ink?: number;
   /** The whole zoomed into (0 for 0–1), or -1 for the whole line. */
   zoom: number;
   /** Free play: the jump size, top over bottom. */

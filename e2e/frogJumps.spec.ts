@@ -66,3 +66,14 @@ test("frog jumps: one size, the zoom labels every tick", async ({ page }) => {
   await pic.getByRole("button", { name: "Check" }).click();
   await expect(game.getByText(new RegExp(`Right! ${k} jumps: ${k} × 1/${t.sizes[0].d}`))).toBeVisible();
 });
+
+test("frog jumps: the picked colour is kept with the board", async ({ page }) => {
+  const game = await open(page, 0);
+  const pin = (c: string) => game.locator("svg").first().getByRole("button", { name: new RegExp(`\\(${c}\\)$`) });
+  await pin("purple").click();
+  await expect(pin("purple")).toHaveAttribute("aria-pressed", "true");
+  await page.waitForTimeout(1000); // the board saves a moment after the pick
+  await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(pin("purple")).toHaveAttribute("aria-pressed", "true");
+});

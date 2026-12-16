@@ -3,7 +3,7 @@
 // labelled, and a tap on the zoomed line zooms back out. A puzzle flags a target and asks for the fewest jumps that
 // land on it; free play sets one jump size and reads the jumps as a product. Colour pins top left draw the next jumps in
 // their colour, so two routes can be told apart. Built on the game shell (useGame).
-import { useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { Frac } from "../math/fraction";
 import {
   canJump,
@@ -38,9 +38,9 @@ const COLORS = [ARC, "#e8590c", "#9c36b5", "#1971c2"];
 const fr = (f: Frac) => (f.d === 1 ? `${f.n}` : `${f.n}/${f.d}`);
 
 /** A tappable SVG group with the hand kit's press rules. */
-function Tap({ label, on, children }: { label: string; on: (() => void) | null; children: ReactNode }) {
+function Tap({ label, on, pressed, children }: { label: string; on: (() => void) | null; pressed?: boolean; children: ReactNode }) {
   return (
-    <g role="button" tabIndex={on ? 0 : -1} aria-label={label} aria-disabled={!on || undefined} opacity={on ? 1 : 0.4}
+    <g role="button" tabIndex={on ? 0 : -1} aria-label={label} aria-pressed={pressed} aria-disabled={!on || undefined} opacity={on ? 1 : 0.4}
       style={{ cursor: on ? "pointer" : "default" }} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); on?.(); }}
       onKeyDown={(e) => on && keyTap(e, on)}>
       {children}
@@ -55,11 +55,18 @@ export function FrogJumps({ state: s, set, w: words, svgRef }: PieceProps<"frogJ
   const task = frogNow(s);
   const sizes = task ? task.sizes : [new Frac(s.n, s.d)];
   const stars = frogStars(s.misses);
-  const change = (p: Partial<LiveFrog>) => !s.done && set({ ...s, ...p, said: null });
   const look = (zoom: number) => set({ ...s, zoom });
   const tintOf = (i: number) => s.tint?.[i] ?? 0;
-  // The picked colour is not saved: after a reload the pins start on the last jump's colour.
-  const [ink, setInk] = useState(() => tintOf(s.jumps.length - 1));
+  // The picked colour rides along with every change; boards from before it was saved start on the last jump's colour.
+  const saved = s.ink ?? tintOf(s.jumps.length - 1);
+  const [ink, setInk] = useState(saved);
+  const change = (p: Partial<LiveFrog>) => !s.done && set({ ...s, ...p, ink, said: null });
+  // A pick alone is saved out of undo; an undo brings back an older colour, so the held one is written back.
+  const pick = (k: number) => { setInk(k); if (k !== saved) set({ ...s, ink: k }, true); };
+  useEffect(() => {
+    if (saved !== ink) set({ ...s, ink }, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [s]);
 
   const check = () => {
     if (!task) return;
@@ -189,7 +196,7 @@ export function FrogJumps({ state: s, set, w: words, svgRef }: PieceProps<"frogJ
           {!s.done && COLORS.map((c, k) => {
             const label = `${w.pen} (${w.colors[k]})`;
             return (
-              <Tap key={`pin${k}`} label={label} on={() => setInk(k)}>
+              <Tap key={`pin${k}`} label={label} on={() => pick(k)} pressed={ink === k}>
                 <title>{label}</title>
                 <circle cx={X0 + 14 + 30 * k} cy={30} r={12} fill="#fff" stroke={ink === k ? c : "#ced4da"} strokeWidth={ink === k ? 3 : 1} />
                 <circle cx={X0 + 14 + 30 * k} cy={30} r={6} fill={c} pointerEvents="none" />
