@@ -84,6 +84,13 @@ test("number line by hand: tap, pin, drag a mark, slide, stretch, step, together
   await expect(piece).toContainText("5 + 3 = 8");
   await expect(piece).toContainText("5 − 1 − 1 − 1 = 2");
   await expect(pic.getByRole("button", { name: "Mark 5 (orange)" })).toBeVisible();
+  // Undo takes back marks, not the picked colour: orange stays picked, and the next mark is orange again.
+  const pin = (colour: string) => pic.getByRole("button", { name: new RegExp(`^Drag me onto the line.*${colour}`) });
+  await page.keyboard.press("Control+z");
+  await expect(pic.getByRole("button", { name: "Mark 2 (orange)" })).toHaveCount(0);
+  await expect(pin("orange")).toHaveAttribute("aria-pressed", "true");
+  await page.mouse.click(at(0).x, at(0).y);
+  await expect(pic.getByRole("button", { name: /^Mark .* \(orange\)$/ }).first()).toBeVisible();
   // The picked colour is kept with the board.
   await expect(page.getByText("Saved", { exact: true })).toBeVisible();
   await page.reload();

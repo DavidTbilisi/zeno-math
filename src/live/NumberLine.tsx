@@ -7,7 +7,7 @@
 // written underneath (−3 + 5 − 1 = 1). Each coloured pin marks in its own colour, and each colour is its own chain of
 // jumps with its own sum, so two journeys can leave the same number; a tap on a pin picks the colour taps on the line
 // use. "Copy as a picture" copies the line without the tools.
-import { useId } from "react";
+import { useId, useState } from "react";
 import {
   chainsOf,
   formatJump,
@@ -54,11 +54,19 @@ type Hold =
   | { kind: "line"; base: LiveNumberLine }
   | { kind: "end"; end: "from" | "to"; base: LiveNumberLine };
 
-export function NumberLine({ state: d, set, w: words, svgRef }: PieceProps<"numberLine">) {
+export function NumberLine({ state: d, set: save, w: words, svgRef }: PieceProps<"numberLine">) {
   const w = words.numberLine;
   const id = useId().replace(/:/g, "");
-  // The colour a tap on the line marks in: the last pin tapped or dragged, kept with the board.
-  const ink = d.ink ?? 0;
+  // The colour a tap on the line marks in: the last pin tapped or dragged. Held here, not read back from the board,
+  // because undo puts back the whole state and would take the colour with it; every save writes it.
+  const [ink, setInk] = useState(d.ink ?? 0);
+  const set = (next: LiveNumberLine, c = ink) => save({ ...next, ink: c });
+  /** Colour c picked: saved with its mark if there is one, else on its own and out of undo. */
+  const pick = (c: number, marked?: LiveNumberLine) => {
+    setInk(c);
+    if (marked) set(marked, c);
+    else if (c !== ink) save({ ...d, ink: c }, true);
+  };
   const { from, to, step } = d;
   const ticks = ticksOf(from, to, step);
   const X = (v: number) => X0 + ((v - from) / (to - from)) * L;
@@ -84,8 +92,7 @@ export function NumberLine({ state: d, set, w: words, svgRef }: PieceProps<"numb
         if (v !== kept[h.c][h.i]) set(withChain(h.c, dragTo(h.c, h.i, v)));
       } else if (h.kind === "pin") {
         const v = nearestTick(ticks, valueAt(h.x));
-        if (h.moved && onLine(h.x, h.y) && !has(h.c, v)) set({ ...withChain(h.c, [...kept[h.c], v]), ink: h.c });
-        else if (h.c !== ink) set({ ...d, ink: h.c });
+        pick(h.c, h.moved && onLine(h.x, h.y) && !has(h.c, v) ? withChain(h.c, [...kept[h.c], v]) : undefined);
       } else if (h.kind === "line" && !h.moved && ticks.length) {
         set(withChain(ink, toggleMark(kept[ink], nearestTick(ticks, valueAt(h.x)))));
       }
@@ -281,8 +288,7 @@ export function NumberLine({ state: d, set, w: words, svgRef }: PieceProps<"numb
             onPointerDown={(e) => begin(e, { kind: "pin", c })}
             onKeyDown={(e) => keyTap(e, () => {
               const v = ticks.find((t) => !has(c, t) && t >= (from + to) / 2 - 1e-9) ?? ticks.find((t) => !has(c, t));
-              if (v !== undefined) set({ ...withChain(c, [...kept[c], v]), ink: c });
-              else if (c !== ink) set({ ...d, ink: c });
+              pick(c, v === undefined ? undefined : withChain(c, [...kept[c], v]));
             })}>
             <title>{`${w.pin} (${w.colors[c]})`}</title>
             <circle cx={p.x} cy={p.y} r={13} fill="#fff" stroke={ink === c ? COLORS[c] : "#ced4da"} strokeWidth={ink === c ? 3 : 1} />
