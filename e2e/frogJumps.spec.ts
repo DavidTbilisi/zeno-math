@@ -1,5 +1,5 @@
 // Frog jumps by hand: past the flag (the arc tapped to take the jump off), then on it in the
-// fewest; and the zoom opens one whole with every tick labelled.
+// fewest; and the zoom opens one whole with every tick labelled; a colour pin draws the next jumps in its colour.
 import { expect, test, type Page } from "@playwright/test";
 import { Frac } from "../src/math/fraction.ts";
 import { FROG_LADDER, fewest, frogNow } from "../src/math/frogJumps.ts";
@@ -54,7 +54,10 @@ test("frog jumps: one size, the zoom labels every tick", async ({ page }) => {
   const game = await open(page, 0);
   const pic = game.locator("svg").first();
   const pad = pic.getByRole("button", { name: `Jump 1/${t.sizes[0].d}`, exact: true });
+  // The orange pin draws the next jumps orange.
+  await pic.getByRole("button", { name: /\(orange\)$/ }).click();
   for (let i = 0; i <= k; i++) await pad.click();
+  await expect(pic.getByRole("button", { name: "Take off jump 1 and the ones after it" }).locator("path").nth(1)).toHaveAttribute("stroke", "#e8590c");
   await pic.getByRole("button", { name: `Take off jump ${k + 1} and the ones after it` }).click();
   await pic.getByRole("button", { name: "Zoom into 0 to 1" }).click();
   await expect(pic.getByRole("button", { name: "Zoom out" })).toBeVisible();

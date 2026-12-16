@@ -6528,6 +6528,8 @@ export const en = {
       size: "Jump",
       sizeTop: "Jump size top",
       sizeBottom: "Jump size bottom",
+      pen: "The colour the next jumps draw in",
+      colors: ["green", "orange", "purple", "blue"],
       hint: "Tap a lily pad to jump.",
       jumpsRead: "Jumps: {k}, {e}.",
       freeRead: "{e} = {t}.",

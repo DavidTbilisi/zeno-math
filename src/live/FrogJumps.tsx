@@ -1,8 +1,9 @@
 // Frog jumps, by hand. Lily pads under the line, one per jump size: a tap on a pad makes the frog jump that far. A tap
 // on a jump's arc takes it off, with the jumps after it. Under each whole of the line a lens zooms into it, every tick
 // labelled, and a tap on the zoomed line zooms back out. A puzzle flags a target and asks for the fewest jumps that
-// land on it; free play sets one jump size and reads the jumps as a product. Built on the game shell (useGame).
-import { useId, type ReactNode } from "react";
+// land on it; free play sets one jump size and reads the jumps as a product. Colour pins top left draw the next jumps in
+// their colour, so two routes can be told apart. Built on the game shell (useGame).
+import { useId, useState, type ReactNode } from "react";
 import { Frac } from "../math/fraction";
 import {
   canJump,
@@ -32,6 +33,8 @@ const NY = 170;
 const PY = NY + 128;
 const ARC = "#2f9e44";
 const FLAG = "#e03131";
+/** The colour pins: each jump is drawn in the colour picked when it was made, so two routes to a flag can be compared. */
+const COLORS = [ARC, "#e8590c", "#9c36b5", "#1971c2"];
 const fr = (f: Frac) => (f.d === 1 ? `${f.n}` : `${f.n}/${f.d}`);
 
 /** A tappable SVG group with the hand kit's press rules. */
@@ -54,6 +57,9 @@ export function FrogJumps({ state: s, set, w: words, svgRef }: PieceProps<"frogJ
   const stars = frogStars(s.misses);
   const change = (p: Partial<LiveFrog>) => !s.done && set({ ...s, ...p, said: null });
   const look = (zoom: number) => set({ ...s, zoom });
+  const tintOf = (i: number) => s.tint?.[i] ?? 0;
+  // The picked colour is not saved: after a reload the pins start on the last jump's colour.
+  const [ink, setInk] = useState(() => tintOf(s.jumps.length - 1));
 
   const check = () => {
     if (!task) return;
@@ -88,11 +94,11 @@ export function FrogJumps({ state: s, set, w: words, svgRef }: PieceProps<"frogJ
     const to = at.add(sizes[j]);
     const [x1, x2] = [xOf(at.toNumber()), xOf(to.toNumber())];
     const h = Math.min(90, 18 + (x2 - x1) * 0.45);
-    const take = s.done ? null : () => change({ jumps: s.jumps.slice(0, i) });
+    const take = s.done ? null : () => change({ jumps: s.jumps.slice(0, i), tint: s.tint?.slice(0, i) });
     arcs.push(
       <Tap key={i} label={fill(w.takeOff, { k: i + 1 })} on={take}>
         <path d={`M${x1} ${NY} Q${(x1 + x2) / 2} ${NY - 2 * h} ${x2} ${NY}`} fill="none" stroke="transparent" strokeWidth={14} />
-        <path d={`M${x1} ${NY} Q${(x1 + x2) / 2} ${NY - 2 * h} ${x2} ${NY}`} fill="none" stroke={ARC} strokeWidth={2.5} strokeDasharray={j ? "6 4" : undefined} />
+        <path d={`M${x1} ${NY} Q${(x1 + x2) / 2} ${NY - 2 * h} ${x2} ${NY}`} fill="none" stroke={COLORS[tintOf(i)] ?? ARC} strokeWidth={2.5} strokeDasharray={j ? "6 4" : undefined} />
       </Tap>,
     );
     at = to;
@@ -139,7 +145,7 @@ export function FrogJumps({ state: s, set, w: words, svgRef }: PieceProps<"frogJ
   const pw = 120;
   const pads = sizes.map((size, j) => {
     const x = X0 + 40 + j * (pw + 40);
-    const on = !s.done && canJump(sizes, s.jumps, j) ? () => change({ jumps: [...s.jumps, j] }) : null;
+    const on = !s.done && canJump(sizes, s.jumps, j) ? () => change({ jumps: [...s.jumps, j], tint: [...s.jumps.map((_, i) => tintOf(i)), ink] }) : null;
     const label = fill(w.jump, { f: fr(size) });
     return (
       <Tap key={j} label={label} on={on}>
@@ -176,10 +182,20 @@ export function FrogJumps({ state: s, set, w: words, svgRef }: PieceProps<"frogJ
           {!task && (
             <g>
               <text x={W - 150} y={42} fontSize={15} fill={MUTED} textAnchor="end" pointerEvents="none">{w.size}</text>
-              <NumBox x={W - 142} y={14} w={46} h={40} size={18} value={s.n} min={1} max={6} label={w.sizeTop} onChange={(n) => set({ ...s, n, jumps: [] })} />
-              <NumBox x={W - 90} y={14} w={46} h={40} size={18} value={s.d} min={1} max={12} label={w.sizeBottom} onChange={(d) => set({ ...s, d, jumps: [] })} />
+              <NumBox x={W - 142} y={14} w={46} h={40} size={18} value={s.n} min={1} max={6} label={w.sizeTop} onChange={(n) => set({ ...s, n, jumps: [], tint: [] })} />
+              <NumBox x={W - 90} y={14} w={46} h={40} size={18} value={s.d} min={1} max={12} label={w.sizeBottom} onChange={(d) => set({ ...s, d, jumps: [], tint: [] })} />
             </g>
           )}
+          {!s.done && COLORS.map((c, k) => {
+            const label = `${w.pen} (${w.colors[k]})`;
+            return (
+              <Tap key={`pin${k}`} label={label} on={() => setInk(k)}>
+                <title>{label}</title>
+                <circle cx={X0 + 14 + 30 * k} cy={30} r={12} fill="#fff" stroke={ink === k ? c : "#ced4da"} strokeWidth={ink === k ? 3 : 1} />
+                <circle cx={X0 + 14 + 30 * k} cy={30} r={6} fill={c} pointerEvents="none" />
+              </Tap>
+            );
+          })}
           {line}
           {pads}
           {(s.done || !task) && s.jumps.length > 0 && (
