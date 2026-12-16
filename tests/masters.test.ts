@@ -25,5 +25,10 @@ for (const paper of PAPERS)
       for (const s of texts) assert.equal(s.split("$").length % 2, 1, `${where}: unpaired $ in ${s}`);
       for (const tex of [...texts.flatMap(maths), ...it.steps.flatMap((s) => (s.tex ? [s.tex] : []))]) assert.doesNotThrow(() => latexToSvg(tex), `${where}: ${tex}`);
       for (const p of [it.fig, ...it.steps.map((s) => s.pic)]) if (p) assert.match(draws(p).svg, /^<svg[\s\S]*<\/svg>$/, `${where}: picture`);
+      // A reading item points at one of the paper's passages, and every quote is copied exactly from its paragraph.
+      const passage = it.text === undefined ? undefined : paper.texts?.[it.text];
+      assert.equal(paper.kind === "read", !!passage, `${where}: a reading item has a passage, others none`);
+      for (const s of it.steps)
+        if (s.quote) assert.ok(passage?.paras[s.quote.para]?.includes(s.quote.mark), `${where}: quote not in paragraph ${s.quote.para}: ${s.quote.mark}`);
     }
   });

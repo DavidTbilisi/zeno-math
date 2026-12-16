@@ -1,16 +1,13 @@
 // NAEC 2025 master's exam, logical reasoning, variant I (17 items, 1 h 10 min).
-import { arrow, wrap } from "../chart";
+import { arrow } from "../chart";
 import type { RenderedSvg } from "../latex";
 import type { LogicSpec } from "../logic";
 import type { BoardSpec } from "../logicPuzzles";
-import { C, pale, svgOf, table, tex, txt, type Paper } from "./kit";
+import { C, LH, linesOf, pale, svgOf, table, tex, txt, verdicts, type Paper } from "./kit";
 
 // ---------- local pictures ----------
 
 type Box = { text: string; color?: string; title?: string; f?: string; dashed?: boolean; mark?: "✓" | "✗" };
-const LH = 18;
-// wrap() counts Latin letter widths; one is about 0.55 of the font size.
-const linesOf = (s: string, w: number, size = 13) => wrap(s, Math.floor((w - 28) / (0.55 * size)));
 const boxH = (b: Box, w: number) => 14 + (b.title ? 20 : 0) + linesOf(b.text, w).length * LH + (b.f ? 32 : 0);
 
 function boxAt(x: number, y: number, w: number, h: number, b: Box): string {
@@ -42,24 +39,6 @@ function flow(rows: { boxes: Box[]; label?: string; color?: string }[], w = 560)
     y += h + 2;
   });
   return svgOf(w, y + 4, body);
-}
-
-type Tone = "ok" | "bad" | "mid";
-/** The options, one row each: the letter, why, and ✓ / ✗ / –. */
-function verdicts(rows: { l: string; text: string; tone: Tone }[], w = 560): RenderedSvg {
-  let y = 4;
-  let body = "";
-  for (const r of rows) {
-    const color = r.tone === "ok" ? C.green : r.tone === "bad" ? C.red : C.grey;
-    const ls = linesOf(r.text, w - 96);
-    const h = Math.max(36, 14 + ls.length * LH);
-    body += `<rect x="4" y="${y}" width="${w - 8}" height="${h}" rx="6" fill="${r.tone === "ok" ? pale(C.green) : "#ffffff"}" stroke="${color}" stroke-width="${r.tone === "ok" ? 2.5 : 1.5}"/>`;
-    body += txt(28, y + h / 2, `(${r.l})`, color, 14);
-    ls.forEach((l, k) => (body += txt(54, y + (h - ls.length * LH) / 2 + LH / 2 + k * LH, l, C.ink, 13, "start", 500)));
-    body += txt(w - 26, y + h / 2, r.tone === "ok" ? "✓" : r.tone === "bad" ? "✗" : "–", color, 20, "middle", 700);
-    y += h + 6;
-  }
-  return svgOf(w, y, body);
 }
 
 type Cell = string | { t: string; c: string };
