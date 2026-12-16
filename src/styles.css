@@ -2341,3 +2341,12 @@ span.board-home:hover { background: none; }
 .ms-to-text { margin-left: auto; font-size: 0.85rem; }
 .ms-quote { margin: 8px 0; padding: 10px 14px; white-space: pre-line; border-left: 4px solid #e8590c; background: var(--surface); line-height: 1.6; }
 .ms-quote mark { background: #ffe066; color: #212529; padding: 1px 2px; border-radius: 3px; }
+
+/* Analytical writing: the prompt, the box to write in, the word count, the model answer and the self-check list. */
+.ms-prompt { margin: 8px 0 12px; padding: 12px 16px; border-left: 4px solid #1971c2; background: var(--surface); line-height: 1.65; white-space: pre-line; }
+.ms-essay { display: block; width: 100%; box-sizing: border-box; padding: 12px; border: 1.5px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; line-height: 1.6; resize: vertical; }
+.ms-words { margin: 6px 0 12px; font-size: 0.9rem; color: var(--ok); }
+.ms-words.short { color: var(--danger); }
+.ms-model { margin: 10px 0; padding: 12px 16px; border-left: 4px solid #2f9e44; background: var(--surface); line-height: 1.7; white-space: pre-line; }
+.ms-check { margin: 14px 0 0; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 10px; }
+.ms-check label { display: flex; gap: 8px; align-items: flex-start; margin: 6px 0; line-height: 1.5; }

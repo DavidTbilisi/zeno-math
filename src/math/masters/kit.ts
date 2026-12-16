@@ -35,8 +35,26 @@ export type ExamItem = {
   text?: number;
 };
 
-export type PaperId = "quant1" | "quant2" | "logic1" | "logic2" | "read1" | "read2";
-export type Paper = { id: PaperId; kind: "quant" | "logic" | "read"; variant: 1 | 2; minutes: number; items: ExamItem[]; texts?: Passage[] };
+/**
+ * A writing task: no options, the learner writes, then opens a guide (pictures of how to take the prompt apart and plan
+ * the text, one step at a time), a model answer and a list to check their own text against.
+ */
+export type Essay = {
+  n: number;
+  /** The task's heading as printed, e.g. "დავალება I − მსჯელობის ანალიზი". */
+  title: string;
+  /** The passage or statement to write about. */
+  prompt: string;
+  /** What to do, as printed. */
+  task: string;
+  minWords: number;
+  steps: Step[];
+  model: string;
+  check: string[];
+};
+
+export type PaperId = "quant1" | "quant2" | "logic1" | "logic2" | "read1" | "read2" | "write1" | "write2";
+export type Paper = { id: PaperId; kind: "quant" | "logic" | "read" | "write"; variant: 1 | 2; minutes: number; items: ExamItem[]; texts?: Passage[]; essays?: Essay[] };
 
 export const LETTERS = ["ა", "ბ", "გ", "დ", "ე"];
 
@@ -225,6 +243,40 @@ export function paraMap(paras: { label: string; gist: string }[], o: { mark?: nu
     body += txt(x + 6, (mids[l.from] + mids[l.to]) / 2, l.word, C.purple, 12, "start", 600);
   });
   return svgOf(w, y, body);
+}
+
+export type Box = { text: string; color?: string; title?: string; f?: string; dashed?: boolean; mark?: "✓" | "✗" };
+const boxH = (b: Box, w: number) => 14 + (b.title ? 20 : 0) + linesOf(b.text, w).length * LH + (b.f ? 32 : 0);
+
+function boxAt(x: number, y: number, w: number, h: number, b: Box): string {
+  const color = b.color ?? C.blue;
+  let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${pale(color)}" stroke="${color}" stroke-width="2"${b.dashed ? ` stroke-dasharray="6 4"` : ""}/>`;
+  let cy = y + 9;
+  if (b.title) (s += txt(x + 12, cy + 8, b.title, color, 12, "start", 700)), (cy += 20);
+  for (const l of linesOf(b.text, w)) (s += txt(x + 12, cy + 8, l, C.ink, 13, "start", 500)), (cy += LH);
+  if (b.f) s += tex(b.f, x + w / 2, cy + 15, color);
+  if (b.mark) s += txt(x + w - 16, y + 15, b.mark, b.mark === "✓" ? C.green : C.red, 18, "middle", 700);
+  return s;
+}
+
+/** Rows of boxes, top to bottom, an arrow (with a word beside it) leading into each row after the first. */
+export function flow(rows: { boxes: Box[]; label?: string; color?: string }[], w = 560): RenderedSvg {
+  let y = 4;
+  let body = "";
+  rows.forEach((r, i) => {
+    if (i > 0) {
+      const color = r.color ?? C.grey;
+      body += arrow(w / 2, y + 2, w / 2, y + 26, color, 2.2);
+      if (r.label) body += txt(w / 2 + 12, y + 14, r.label, color, 12, "start", 600);
+      y += 32;
+    }
+    const gap = 14;
+    const bw = (w - 8 - gap * (r.boxes.length - 1)) / r.boxes.length;
+    const h = Math.max(...r.boxes.map((b) => boxH(b, bw)));
+    r.boxes.forEach((b, k) => (body += boxAt(4 + k * (bw + gap), y, bw, h, b)));
+    y += h + 2;
+  });
+  return svgOf(w, y + 4, body);
 }
 
 export { C };

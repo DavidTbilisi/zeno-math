@@ -31,4 +31,12 @@ for (const paper of PAPERS)
       for (const s of it.steps)
         if (s.quote) assert.ok(passage?.paras[s.quote.para]?.includes(s.quote.mark), `${where}: quote not in paragraph ${s.quote.para}: ${s.quote.mark}`);
     }
+    // A writing task: a guide with pictures that draw, a model answer that meets its own word minimum, a check list.
+    for (const e of paper.essays ?? []) {
+      const where = `${paper.id} task ${e.n}`;
+      assert.ok(e.steps.length > 0 && e.steps.every((s) => s.pic), `${where}: every guide step has a picture`);
+      for (const s of e.steps) assert.match(draws(s.pic!).svg, /^<svg[\s\S]*<\/svg>$/, `${where}: picture`);
+      assert.ok(e.model.split(/\s+/).filter(Boolean).length >= e.minWords, `${where}: the model answer is long enough`);
+      assert.ok(e.check.length > 0, `${where}: a check list`);
+    }
   });

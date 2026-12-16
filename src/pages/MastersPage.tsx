@@ -1,12 +1,12 @@
 // The master's exam section: #/masters lists the 2025 NAEC papers (quantitative reasoning, logical reasoning and
-// reading comprehension, two variants each), #/masters/<paper> works through one. Each item is answered first; then its solution opens one step at a time,
+// reading comprehension, two variants each; analytical writing has its own view below), #/masters/<paper> works through one. Each item is answered first; then its solution opens one step at a time,
 // a picture leading every step. The answers chosen are kept in this browser, so a paper can be left and picked up.
 import { Fragment, useEffect, useMemo, useState, type MouseEvent, type ReactNode } from "react";
 import { SiteBar, SiteFoot } from "../components/SiteBar";
 import { useI18n } from "../i18n";
 import { latexToSvg } from "../math/latex";
 import { renderLogic } from "../math/logic";
-import { LETTERS, type ExamItem, type Paper, type Passage, type Pic } from "../math/masters/kit";
+import { LETTERS, type Essay, type ExamItem, type Paper, type Passage, type Pic, type Step } from "../math/masters/kit";
 import { PAPERS, paperOf } from "../math/masters";
 import { svgToDataUrl } from "../math/svg";
 import { fill } from "../math/text";
@@ -20,6 +20,7 @@ const loadChosen = (id: string): Chosen => {
     return {};
   }
 };
+const size = (p: Paper) => p.essays?.length ?? p.items.length;
 const rightOf = (p: Paper, c: Chosen) => p.items.filter((it) => c[it.n] === it.answer).length;
 
 /** Text with maths inside $…$ drawn by MathJax, inline. */
@@ -86,6 +87,44 @@ function Quote({ text, mark }: { text: string; mark: string }) {
   );
 }
 
+/** A worked solution or guide opened one step at a time, a picture leading each step. */
+function Steps({ steps, shown, setShown, passage, label }: { steps: Step[]; shown: number; setShown: (n: number) => void; passage?: Passage; label?: string }) {
+  const { t } = useI18n();
+  const w = t.masters;
+  return (
+    <section className="ms-steps" aria-label={label ?? w.solve}>
+      <ol>
+        {steps.slice(0, shown).map((s, i) => (
+          <li key={i} className="ms-step">
+            <span className="ms-step-n">{fill(w.step, { i: i + 1, n: steps.length })}</span>
+            {s.pic && <PicView pic={s.pic} alt={s.say} />}
+            {s.quote && passage && <Quote text={passage.paras[s.quote.para]} mark={s.quote.mark} />}
+            <p className="ms-say">
+              <MathText s={s.say} />
+            </p>
+            {s.tex && <MathText s={`$${s.tex}$`} />}
+          </li>
+        ))}
+      </ol>
+      <div className="ms-step-buttons">
+        {shown < steps.length && (
+          <>
+            <button type="button" className="btn primary" onClick={() => setShown(shown + 1)}>
+              {w.next}
+            </button>
+            <button type="button" className="btn ghost" onClick={() => setShown(steps.length)}>
+              {w.allSteps}
+            </button>
+          </>
+        )}
+        <button type="button" className="btn ghost" onClick={() => setShown(0)}>
+          {w.hide}
+        </button>
+      </div>
+    </section>
+  );
+}
+
 /**
  * One item. `exam`: a mock exam running, the answer can be changed and nothing is told. `reveal`: a finished mock
  * exam, so an item left blank shows its answer too.
@@ -132,38 +171,7 @@ function Item({ item, chosen, onChoose, exam, reveal, passage }: { item: ExamIte
           {w.solve}
         </button>
       )}
-      {shown > 0 && (
-        <section className="ms-steps" aria-label={w.solve}>
-          <ol>
-            {item.steps.slice(0, shown).map((s, i) => (
-              <li key={i} className="ms-step">
-                <span className="ms-step-n">{fill(w.step, { i: i + 1, n: item.steps.length })}</span>
-                {s.pic && <PicView pic={s.pic} alt={s.say} />}
-                {s.quote && passage && <Quote text={passage.paras[s.quote.para]} mark={s.quote.mark} />}
-                <p className="ms-say">
-                  <MathText s={s.say} />
-                </p>
-                {s.tex && <MathText s={`$${s.tex}$`} />}
-              </li>
-            ))}
-          </ol>
-          <div className="ms-step-buttons">
-            {shown < item.steps.length && (
-              <>
-                <button type="button" className="btn primary" onClick={() => setShown(shown + 1)}>
-                  {w.next}
-                </button>
-                <button type="button" className="btn ghost" onClick={() => setShown(item.steps.length)}>
-                  {w.allSteps}
-                </button>
-              </>
-            )}
-            <button type="button" className="btn ghost" onClick={() => setShown(0)}>
-              {w.hide}
-            </button>
-          </div>
-        </section>
-      )}
+      {shown > 0 && <Steps steps={item.steps} shown={shown} setShown={setShown} passage={passage} />}
     </article>
   );
 }
@@ -211,6 +219,7 @@ function PaperView({ paper }: { paper: Paper }) {
 
 /** A mock exam in this browser: when it started, the answers so far, and when it ended (Finish or the time up). */
 type Mock = { start: number; chosen: Chosen; end?: number };
+type WriteMock = { start: number; texts: Texts; end?: number };
 const mockKey = (id: string) => `masters:${id}:mock`;
 const loadMock = (id: string): Mock | null => {
   try {
@@ -336,6 +345,147 @@ function ExamView({ paper }: { paper: Paper }) {
   );
 }
 
+const wordCount = (s: string) => s.split(/\s+/).filter(Boolean).length;
+type Texts = Record<number, string>;
+
+/**
+ * One writing task: the prompt, a box to write in with a word count, then the guide (pictures, a step at a time), a
+ * model answer and a list to check one's own text against. `locked`: a mock exam is running, so no guide yet.
+ */
+function EssayCard({ essay, text, onText, locked, readOnly }: { essay: Essay; text: string; onText: (s: string) => void; locked?: boolean; readOnly?: boolean }) {
+  const { t } = useI18n();
+  const w = t.masters;
+  const [shown, setShown] = useState(0);
+  const [model, setModel] = useState(false);
+  const words = wordCount(text);
+  return (
+    <article className="ms-item" id={`q${essay.n}`}>
+      <header className="ms-item-head">
+        <span className="ms-n">{essay.n}</span>
+        <span className="ms-topic">{essay.title}</span>
+      </header>
+      <blockquote className="ms-prompt">{essay.prompt}</blockquote>
+      <p className="ms-q">{essay.task}</p>
+      <textarea className="ms-essay" rows={12} value={text} readOnly={readOnly} placeholder={w.writeHere} aria-label={w.writeHere} onChange={(e) => onText(e.target.value)} />
+      <p className={`ms-words${words < essay.minWords ? " short" : ""}`} role="status">
+        {fill(w.words, { w: words, m: essay.minWords })}
+      </p>
+      {!locked && shown === 0 && (
+        <button type="button" className="btn primary" onClick={() => setShown(1)}>
+          {w.guide}
+        </button>
+      )}
+      {shown > 0 && <Steps steps={essay.steps} shown={shown} setShown={setShown} label={w.guide} />}
+      {!locked && shown >= essay.steps.length && (
+        <>
+          <button type="button" className="btn ghost" aria-expanded={model} onClick={() => setModel(!model)}>
+            {w.model}
+          </button>
+          {model && <blockquote className="ms-model">{essay.model}</blockquote>}
+          <fieldset className="ms-check">
+            <legend>{w.checkTitle}</legend>
+            {essay.check.map((c, i) => (
+              <label key={i}>
+                <input type="checkbox" /> {c}
+              </label>
+            ))}
+          </fieldset>
+        </>
+      )}
+    </article>
+  );
+}
+
+/** Writing in practice: the texts are kept in the browser as they are typed. */
+function WritingView({ paper }: { paper: Paper }) {
+  const { t } = useI18n();
+  const w = t.masters;
+  const [texts, setTexts] = useState<Texts>(() => loadChosen(paper.id) as unknown as Texts);
+  const save = (x: Texts) => {
+    setTexts(x);
+    localStorage.setItem(storeKey(paper.id), JSON.stringify(x));
+  };
+  return (
+    <>
+      <a className="site-back" href="#/masters">← {w.back}</a>
+      <h1 className="z-page-title">
+        {w.papers[paper.kind]} · {fill(w.variant, { v: paper.variant === 1 ? "I" : "II" })}
+      </h1>
+      <p className="ms-mock-link">
+        <a className="btn primary" href={`#/masters/${paper.id}/exam`}>
+          {fill(w.mock, { m: paper.minutes })}
+        </a>
+      </p>
+      {(paper.essays ?? []).map((e) => (
+        <EssayCard key={e.n} essay={e} text={texts[e.n] ?? ""} onText={(s) => save({ ...texts, [e.n]: s })} />
+      ))}
+    </>
+  );
+}
+
+/** The writing mock: the paper's time on the clock and no guide until Finish or the time is up. */
+function WritingExam({ paper }: { paper: Paper }) {
+  const { t } = useI18n();
+  const w = t.masters;
+  const [mock, setMock] = useState<WriteMock | null>(() => loadMock(paper.id) as WriteMock | null);
+  const [now, setNow] = useState(Date.now);
+  const limit = paper.minutes * 60_000;
+  const save = (m: WriteMock | null) => {
+    setMock(m);
+    if (m) localStorage.setItem(mockKey(paper.id), JSON.stringify(m));
+    else localStorage.removeItem(mockKey(paper.id));
+  };
+  const running = mock !== null && mock.end === undefined;
+  useEffect(() => {
+    if (!running) return;
+    const tick = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(tick);
+  }, [running]);
+  useEffect(() => {
+    if (running && now - mock.start >= limit) save({ ...mock, end: mock.start + limit });
+  });
+  const essays = paper.essays ?? [];
+  return (
+    <>
+      <a className="site-back" href={`#/masters/${paper.id}`}>← {w.papers[paper.kind]} · {fill(w.variant, { v: paper.variant === 1 ? "I" : "II" })}</a>
+      <h1 className="z-page-title">{fill(w.mock, { m: paper.minutes })}</h1>
+      {!mock ? (
+        <>
+          <p className="course-lede">{fill(w.writeLede, { n: essays.length, m: paper.minutes })}</p>
+          <button type="button" className="btn primary" onClick={() => (save({ start: Date.now(), texts: {} }), setNow(Date.now()))}>
+            {w.start}
+          </button>
+        </>
+      ) : running ? (
+        <>
+          <div className={`ms-clock${limit - (now - mock.start) < 5 * 60_000 ? " low" : ""}`}>
+            <span role="timer" aria-label={w.left}>{clock(limit - (now - mock.start))}</span>
+            <button type="button" className="btn primary" onClick={() => save({ ...mock, end: Date.now() })}>
+              {w.finish}
+            </button>
+          </div>
+          {essays.map((e) => (
+            <EssayCard key={e.n} essay={e} locked text={mock.texts[e.n] ?? ""} onText={(s) => save({ ...mock, texts: { ...mock.texts, [e.n]: s } })} />
+          ))}
+        </>
+      ) : (
+        <>
+          <div className="ms-result" role="status">
+            {mock.end! - mock.start >= limit && <p>{w.timeUp}</p>}
+            <strong>{fill(w.written, { t: clock(mock.end! - mock.start) })}</strong>
+            <button type="button" className="btn ghost" onClick={() => save(null)}>
+              {w.again}
+            </button>
+          </div>
+          {essays.map((e) => (
+            <EssayCard key={e.n} essay={e} readOnly text={mock.texts[e.n] ?? ""} onText={() => {}} />
+          ))}
+        </>
+      )}
+    </>
+  );
+}
+
 export function MastersPage({ id, exam }: { id?: string; exam?: boolean }) {
   const { t } = useI18n();
   const w = t.masters;
@@ -346,7 +496,13 @@ export function MastersPage({ id, exam }: { id?: string; exam?: boolean }) {
       <SiteBar here="masters" />
       <main className="z-page site-masters">
         {paper ? (
-          exam ? <ExamView key={paper.id} paper={paper} /> : <PaperView key={paper.id} paper={paper} />
+          paper.kind === "write" ? (
+            exam ? <WritingExam key={paper.id} paper={paper} /> : <WritingView key={paper.id} paper={paper} />
+          ) : exam ? (
+            <ExamView key={paper.id} paper={paper} />
+          ) : (
+            <PaperView key={paper.id} paper={paper} />
+          )
         ) : (
           <>
             <h1 className="z-page-title">{w.title}</h1>
@@ -354,10 +510,10 @@ export function MastersPage({ id, exam }: { id?: string; exam?: boolean }) {
             <ul className="ms-papers">
               {PAPERS.map((p) => (
                 <li key={p.id}>
-                  <a className={`ms-paper${p.items.length ? "" : " soon"}`} href={`#/masters/${p.id}`} aria-disabled={!p.items.length}>
+                  <a className={`ms-paper${size(p) ? "" : " soon"}`} href={`#/masters/${p.id}`} aria-disabled={!size(p)}>
                     <strong>{w.papers[p.kind]}</strong>
                     <span>{fill(w.variant, { v: p.variant === 1 ? "I" : "II" })}</span>
-                    <span className="ms-paper-count">{p.items.length ? fill(w.count, { n: p.items.length, m: p.minutes }) : w.soon}</span>
+                    <span className="ms-paper-count">{size(p) ? fill(p.essays ? w.tasks : w.count, { n: size(p), m: p.minutes }) : w.soon}</span>
                     {scores[p.id] > 0 && <span className="ms-paper-score">{fill(w.score, { r: scores[p.id], n: p.items.length })}</span>}
                   </a>
                 </li>
