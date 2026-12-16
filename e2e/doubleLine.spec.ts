@@ -1,5 +1,6 @@
 // Double number line by hand: two marks picked, a move off the fewest taken back with ↶, then the flag reached in the
-// fewest moves and read across; and level 1's one move (×n or ÷n) straight from the pair.
+// fewest moves and read across; a move in a picked colour draws its mark in it; and level 1's one move (×n or ÷n)
+// straight from the pair.
 import { expect, test, type Page } from "@playwright/test";
 import { Frac } from "../src/math/fraction.ts";
 import { afterMove, DOUBLE_LADDER, doubleNow, fewest, NS, partner, reached, showVal, targetBot, type DMove, type DoubleTask } from "../src/math/doubleLine.ts";
@@ -51,9 +52,12 @@ test("double line: a move taken back, then the flag in the fewest moves", async 
   expect(moves.length).toBe(2);
   const game = await open(page, s);
   const pic = game.locator("svg").first();
-  // A move off the way: the pair split in two, then taken back.
+  // A move off the way, in orange: the pair split in two, its mark drawn orange, then taken back.
+  await pic.getByRole("button", { name: /\(orange\)$/ }).click();
   await play(game, t, { p: "0", q: String(t.a), op: "split", n: 2 });
   await expect(game.getByText(/split into 2:/)).toBeVisible();
+  await expect(pic.getByRole("button", { name: mark(t, new Frac(t.a, 2)), exact: true }).locator("g[fill]")).toHaveAttribute("fill", "#e8590c");
+  await pic.getByRole("button", { name: /\(black\)$/ }).click();
   await pic.getByRole("button", { name: "Take back the last move" }).click();
   await expect(game.getByText(/^Tap two marks: a move/)).toBeVisible();
   // One mark picked, then the fewest.

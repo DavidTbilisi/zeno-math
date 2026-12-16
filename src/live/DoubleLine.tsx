@@ -2,11 +2,14 @@
 // flag stands on the amount asked, a "?" across from it. A tap on a mark (either line, the column between) picks it; two
 // picked make a gap, blue on both lines, and the pills under the picture split it (÷n) or lay it again from its start
 // (×n). Every new mark shows both amounts, so the partner of the flag can be read once a mark stands on it: the puzzle
-// is done then, its stars from the moves against the fewest. ↶ takes the last move back. Built on the game shell.
-import type { ReactNode } from "react";
+// is done then, its stars from the moves against the fewest. ↶ takes the last move back. The colour pins at the top
+// left pick the colour the next moves draw their marks in, so two routes to the flag show side by side (÷3 then ×5 in
+// one colour, ÷2 then ×5 in another). Built on the game shell.
+import { useState, type ReactNode } from "react";
 import { Frac } from "../math/fraction";
 import {
   afterMove,
+  coloursOf,
   DOUBLE_FRESH,
   DOUBLE_LADDER,
   DOUBLE_NOTICES,
@@ -38,6 +41,8 @@ const L = 460;
 const TY = 120;
 const BY = 222;
 const FLAG = "#e03131";
+/** The moves' colours, the first the plain ink; green, blue and red already mean done, picked and the flag. */
+const COLORS = [INK, "#e8590c", "#9c36b5", "#0c8599"];
 const parse = (s: string) => Frac.parse(s) ?? Frac.ZERO;
 const same = (x: Frac, y: Frac) => x.n === y.n && x.d === y.d;
 
@@ -78,10 +83,13 @@ export function DoubleLine({ state: s, set, w: words, svgRef }: PieceProps<"doub
   const xOf = (v: Frac) => X0 + (v.toNumber() / task.end) * L;
   const gap = gapOf(s.sel);
   const stars = doubleStars(s.moves.length, best);
+  // The colour the next move draws in: picked by a pin, at first the last move's. Not saved: the moves keep theirs.
+  const [ink, setInk] = useState(s.moves.at(-1)?.c ?? 0);
+  const colours = coloursOf(task, s.moves);
 
   const move = (op: DoubleOp, n: number) => {
     if (!gap || s.done) return;
-    const m: DMove = { p: fr(gap[0]), q: fr(gap[1]), op, n };
+    const m: DMove = { p: fr(gap[0]), q: fr(gap[1]), op, n, ...(ink ? { c: ink } : {}) };
     const moves = [...s.moves, m];
     const after = ticksOf(task, moves);
     if (!reached(task, after)) return game.tap({ moves, sel: [], said: null });
@@ -106,7 +114,7 @@ export function DoubleLine({ state: s, set, w: words, svgRef }: PieceProps<"doub
     const given = v.isZero() || (v.isInt() && v.n === task.a);
     const on = s.sel.includes(fr(v));
     const flag = same(v, task.t);
-    const tone = flag ? GREEN : on ? BLUE : INK;
+    const tone = flag ? GREEN : on ? BLUE : COLORS[colours.get(fr(v)) ?? 0];
     const bot = partner(task, v);
     const label = fill(w.mark, { top: showVal(v), bot: showVal(bot) });
     return (
@@ -154,15 +162,16 @@ export function DoubleLine({ state: s, set, w: words, svgRef }: PieceProps<"doub
   const last = s.moves.at(-1);
   const arcs: ReactNode[] = [];
   if (last) {
+    const arcTone = last.c ? COLORS[last.c] : GREEN;
     const [p, q] = [parse(last.p), parse(last.q)];
     const stops = last.op === "split" ? [p, ...madeBy(p, q, "split", last.n), q] : [p, ...Array.from({ length: last.n }, (_, i) => p.add(q.sub(p).mul(new Frac(i + 1))))];
     for (let i = 0; i + 1 < stops.length; i++) {
       const [x1, x2] = [xOf(stops[i]), xOf(stops[i + 1])];
       const h = Math.min(30, 8 + (x2 - x1) * 0.3);
-      arcs.push(<path key={i} d={`M${x1} ${TY - 52} Q${(x1 + x2) / 2} ${TY - 52 - 2 * h} ${x2} ${TY - 52}`} fill="none" stroke={GREEN} strokeWidth={2} />);
+      arcs.push(<path key={i} d={`M${x1} ${TY - 52} Q${(x1 + x2) / 2} ${TY - 52 - 2 * h} ${x2} ${TY - 52}`} fill="none" stroke={arcTone} strokeWidth={2} />);
     }
     arcs.push(
-      <text key="op" x={(xOf(stops[0]) + xOf(stops.at(-1)!)) / 2} y={TY - 86} fontSize={14} fontWeight={700} textAnchor="middle" fill={GREEN}>
+      <text key="op" x={(xOf(stops[0]) + xOf(stops.at(-1)!)) / 2} y={TY - 86} fontSize={14} fontWeight={700} textAnchor="middle" fill={arcTone}>
         {`${last.op === "split" ? "÷" : "×"}${last.n}`}
       </text>,
     );
@@ -223,6 +232,13 @@ export function DoubleLine({ state: s, set, w: words, svgRef }: PieceProps<"doub
           {items.length > 0 ? <PillRows items={items} w={W} y={RY} /> : !s.done && (
             <text x={W / 2} y={RY + 30} fontSize={15} textAnchor="middle" fill={MUTED} pointerEvents="none">{w.pickHint}</text>
           )}
+          {!s.done && COLORS.map((color, c) => (
+            <Tap key={`pen${c}`} label={`${w.pen} (${w.colors[c]})`} on={() => setInk(c)}>
+              <title>{`${w.pen} (${w.colors[c]})`}</title>
+              <circle cx={28 + 30 * c} cy={26} r={12} fill="#fff" stroke={ink === c ? color : "#ced4da"} strokeWidth={ink === c ? 3 : 1} />
+              <circle cx={28 + 30 * c} cy={26} r={6} fill={color} pointerEvents="none" />
+            </Tap>
+          ))}
           {s.moves.length > 0 && !s.done && <Pill x={W - 58} y={8} w={46} h={32} size={18} text="↶" title={w.takeBack} onTap={back} />}
         </svg>
       </Stage>

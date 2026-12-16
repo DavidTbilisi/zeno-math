@@ -7,6 +7,7 @@ import { rng } from "../src/math/random.ts";
 import type { GameLevel } from "../src/math/ladder.ts";
 import {
   afterMove,
+  coloursOf,
   DOUBLE_LADDER,
   doubleNotice,
   doubleNow,
@@ -88,4 +89,11 @@ test("picking marks, the gap smaller first, and values as they read", () => {
   assert.deepEqual([f(3, 2), f(1, 4), f(4, 3), f(7)].map(showVal), ["1.5", "0.25", "4/3", "7"]);
   const t = doubleNow({ mode: "puzzle", stage: 0, level: 1, seed: 1 });
   assert.equal(fewest(t), 1);
+});
+
+test("each mark takes the colour of the move that first made it; the given marks have none", () => {
+  const t = { ctx: "flour" as const, a: 6, A: 30, t: new Frac(10), ask: "bot" as const, end: 15 };
+  // ÷6 from the pair in the first colour, ÷2 in the second: 3 was made by the first already, so it stays first.
+  const c = coloursOf(t, [{ p: "0", q: "6", op: "split", n: 6 }, { p: "0", q: "6", op: "split", n: 2, c: 1 }, { p: "0", q: "6", op: "times", n: 2, c: 2 }]);
+  assert.deepEqual([c.get("1"), c.get("3"), c.get("12"), c.has("0"), c.has("6")], [0, 0, 2, false, false]);
 });
