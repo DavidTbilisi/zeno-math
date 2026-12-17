@@ -94,6 +94,10 @@ export type LiveFrog = GameBase<FrogNotice, { kind: "wrong"; why: FrogWhy }> & {
   timed?: boolean;
   /** The jumps made, each an index into the sizes. */
   jumps: number[];
+  /** Each jump's colour pin, by the jump's place; missing means the first colour. */
+  tint?: number[];
+  /** The colour pin picked for the next jump. */
+  ink?: number;
   /** The whole zoomed into (0 for 0–1), or -1 for the whole line. */
   zoom: number;
   /** Free play: the jump size, top over bottom. */
@@ -103,7 +107,7 @@ export type LiveFrog = GameBase<FrogNotice, { kind: "wrong"; why: FrogWhy }> & {
   done: boolean;
 };
 
-export const FROG_FRESH: Partial<LiveFrog> = { jumps: [], zoom: -1, misses: 0, done: false, said: null };
+export const FROG_FRESH: Partial<LiveFrog> = { jumps: [], tint: [], zoom: -1, misses: 0, done: false, said: null };
 export const FROG_START: LiveFrog = { mode: "puzzle", stage: 0, level: 1, seed: 1, streak: 0, said: null, jumps: [], zoom: -1, n: 1, d: 3, misses: 0, done: false };
 
 export const FROG_LADDER: { level: GameLevel; seed: number }[] = [
