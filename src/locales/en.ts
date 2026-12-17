@@ -5934,6 +5934,9 @@ export const en = {
       gcd: "gcd = {e}: the middle, each shared prime to its smaller power.",
       lcm: "lcm = {e}: everything, each prime to its larger power.",
       uses: "{a}/{b} = {p}/{q} (both ÷ {g}); common denominator {l} = {a} × {x} = {b} × {y}.",
+      gcdIs: "gcd = {v}",
+      lcmIs: "lcm = {v}",
+      product: "{a} × {b} = lcm × gcd = {l} × {g} = {ab}: a × b counts the middle twice, once in each circle.",
     },
     // The words every game on the board shares; each game's own are under its name.
     game: {

@@ -858,7 +858,7 @@ export const LIVE_SIZES: Record<LiveKind, [number, number]> = {
   target: [640, 430],
   closerTo: [640, 520],
   divisible: [600, 510],
-  primeVenn: [660, 560],
+  primeVenn: [660, 600],
   primeSlice: [640, 560],
   kakooma: [600, 600],
   rainPlus: [640, 680],

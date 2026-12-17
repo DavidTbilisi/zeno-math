@@ -5933,6 +5933,9 @@ export const ka: Dict = {
       gcd: "უსგ = {e}: შუა ნაწილი, ყოველი საერთო მარტივი უმცირეს ხარისხში.",
       lcm: "უსჯ = {e}: ყველაფერი, ყოველი მარტივი უდიდეს ხარისხში.",
       uses: "{a}/{b} = {p}/{q} (ორივე ÷ {g}); საერთო მნიშვნელი {l} = {a} × {x} = {b} × {y}.",
+      gcdIs: "უსგ = {v}",
+      lcmIs: "უსჯ = {v}",
+      product: "{a} × {b} = უსჯ × უსგ = {l} × {g} = {ab}: a × b შუა ნაწილს ორჯერ ითვლის, თითოს თითო წრეში.",
     },
     // The words every game on the board shares; each game's own are under its name.
     game: {

@@ -11,6 +11,9 @@ const CY = 230;
 const R = 160;
 const [AX, BX] = [240, 400];
 const ORANGE = "#e8590c";
+const TEAL = "#20c997";
+/** Where the two circles cross, above and below the middle. */
+const LENS = Math.sqrt(R * R - ((BX - AX) / 2) ** 2);
 
 /** One chip per distinct prime: "3²" for two 3s, stacked down the middle of a region. */
 function Chips({ ps, x, color, label, onTap }: { ps: number[]; x: number; color: string; label: (p: number) => string; onTap: (p: number) => void }) {
@@ -48,16 +51,34 @@ export function PrimeVenn({ state: d, set, w: words, svgRef }: PieceProps<"prime
       fill(w.gcd, { e: both.length ? `${powers(both)} = ${g}` : "1" }),
       fill(w.lcm, { e: `${powers([...left, ...both, ...right])} = ${l}` }),
       fill(w.uses, { a: d.a, b: d.b, p: d.a / g, q: d.b / g, g, l, x: l / d.a, y: l / d.b }),
+      fill(w.product, { a: d.a, b: d.b, l, g, ab: d.a * d.b }),
     ]),
   ];
   const H = CY + R + 24 + lines.length * 28;
   return (
     <svg ref={svgRef} className="hand-pic" width={W} height={H} viewBox={`0 0 ${W} ${H}`} fontFamily={FONT} style={{ touchAction: "none" }} aria-label={w.hint}>
       <rect width={W} height={H} fill="#fff" />
+      {done && (
+        // The lcm's outline round both circles: two bigger circles stroked, their insides painted over.
+        <g pointerEvents="none">
+          {[AX, BX].map((x) => <circle key={`o${x}`} cx={x} cy={CY} r={R + 6} fill="none" stroke={TEAL} strokeWidth={4} />)}
+          {[AX, BX].map((x) => <circle key={`i${x}`} cx={x} cy={CY} r={R + 4} fill="#fff" />)}
+        </g>
+      )}
       <circle cx={AX} cy={CY} r={R} fill={BLUE} fillOpacity={0.07} stroke={BLUE} strokeWidth={2} pointerEvents="none" />
       <circle cx={BX} cy={CY} r={R} fill={ORANGE} fillOpacity={0.07} stroke={ORANGE} strokeWidth={2} pointerEvents="none" />
       <NumBox x={24} y={14} w={80} value={d.a} min={2} max={999} label={w.first} onChange={(a) => put({ ...d, a, both: [] })} />
       <NumBox x={W - 104} y={14} w={80} value={d.b} min={2} max={999} label={w.second} onChange={(b) => put({ ...d, b, both: [] })} />
+      {done && (
+        <g pointerEvents="none" fontSize={16} fontWeight={700} textAnchor="middle">
+          <path d={`M${(AX + BX) / 2} ${CY - LENS} A${R} ${R} 0 0 1 ${(AX + BX) / 2} ${CY + LENS} A${R} ${R} 0 0 1 ${(AX + BX) / 2} ${CY - LENS}`}
+            fill="none" stroke={INK} strokeWidth={2} strokeDasharray="3 4" />
+          <text x={(AX + BX) / 2} y={CY - R - 14} fill={TEAL}>{fill(w.lcmIs, { v: l })}</text>
+          <text x={(AX - R + BX - R) / 2} y={CY + 110} fill={BLUE}>{`${d.a} ÷ ${g} = ${d.a / g}`}</text>
+          <text x={(AX + BX) / 2} y={CY + 110} fill={INK}>{fill(w.gcdIs, { v: g })}</text>
+          <text x={(AX + R + BX + R) / 2} y={CY + 110} fill={ORANGE}>{`${d.b} ÷ ${g} = ${d.b / g}`}</text>
+        </g>
+      )}
       <Chips ps={left} x={(AX - R + BX - R) / 2} color={BLUE} label={(p) => fill(w.pair, { p, n: d.a })} onTap={tapSide(d.b)} />
       <Chips ps={right} x={(AX + R + BX + R) / 2} color={ORANGE} label={(p) => fill(w.pair, { p, n: d.b })} onTap={tapSide(d.a)} />
       <Chips ps={both} x={(AX + BX) / 2} color={GREEN} label={(p) => fill(w.unpair, { p })} onTap={(p) => put(unpair(d, p))} />

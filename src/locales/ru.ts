@@ -5933,6 +5933,9 @@ export const ru: Dict = {
       gcd: "НОД = {e}: середина, каждое общее простое в меньшей степени.",
       lcm: "НОК = {e}: всё вместе, каждое простое в большей степени.",
       uses: "{a}/{b} = {p}/{q} (оба ÷ {g}); общий знаменатель {l} = {a} × {x} = {b} × {y}.",
+      gcdIs: "НОД = {v}",
+      lcmIs: "НОК = {v}",
+      product: "{a} × {b} = НОК × НОД = {l} × {g} = {ab}: в a × b середина считается дважды, по разу в каждом круге.",
     },
     // The words every game on the board shares; each game's own are under its name.
     game: {

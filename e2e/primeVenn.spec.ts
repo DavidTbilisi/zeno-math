@@ -14,6 +14,8 @@ test("prime venn: 18 and 24 give gcd 6 and lcm 72", async ({ page }) => {
   await expect(piece).toContainText("gcd = 2 × 3 = 6");
   await expect(piece).toContainText("lcm = 2³ × 3² = 72");
   await expect(piece).toContainText("18/24 = 3/4 (both ÷ 6); common denominator 72 = 18 × 4 = 24 × 3.");
+  await expect(piece).toContainText("18 × 24 = lcm × gcd = 72 × 6 = 432");
+  await expect(piece).toContainText("18 ÷ 6 = 3");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/primeVenn.png` });
   // 18's other 3 has no partner left in 24.
   await tap("Pair a 3 from 18 into the middle");
