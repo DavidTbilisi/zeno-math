@@ -1085,6 +1085,16 @@ function machinePreview(): Piece[] {
   ];
 }
 
+function cakePreview(): Piece[] {
+  // 18 and 24 cut by 2 then 3: the primes on the left, each layer's bracket, 3 and 4 at the bottom.
+  const out: Piece[] = [text(70, 14, "18", 20), text(120, 14, "24", 20)];
+  [["2", "9", "12"], ["3", "3", "4"]].forEach(([p, m, n], i) => {
+    const y = 14 + i * 36;
+    out.push(text(20, y, p, 20), path([[42, y - 16], [42, y + 18], [150, y + 18]], { color: "#1e1e1e", width: 2 }), text(70, y + 36, m, 20), text(120, y + 36, n, 20));
+  });
+  return out;
+}
+
 function growingPreview(): Piece[] {
   // Figures 1, 2 and 3 of an L that grows by two squares each time.
   const out: Piece[] = [];
@@ -2489,6 +2499,22 @@ function divisiblePreview(): Piece[] {
   ];
 }
 
+function rectGcdPreview(): Piece[] {
+  // A 4 × 6 rectangle tiled by six 2 × 2 squares, the biggest that fit: gcd(4, 6) = 2.
+  return [0, 1].flatMap((i) => [0, 1, 2].map((j) => rect(i * 40, j * 40, 40, 40, { fill: FILL.green, color: "#2f9e44", width: 2 }, true)));
+}
+
+function primeVennPreview(): Piece[] {
+  // Two overlapping circles: 18's 3 alone on the left, the shared 2 × 3 in the middle, 24's 2² alone on the right.
+  return [
+    ellipse(60, 70, 58, 58, { fill: FILL.blue, color: "#1971c2", width: 2 }),
+    ellipse(124, 70, 58, 58, { fill: FILL.yellow, color: "#e8590c", width: 2 }),
+    text(30, 70, "3", 20),
+    text(92, 70, "2·3", 20),
+    text(156, 70, "2²", 20),
+  ];
+}
+
 function primeSlicePreview(): Piece[] {
   // 21 with a stroke across it and its pieces 3 and 7 in green beside it; 13, a prime, left whole.
   return [
@@ -3104,7 +3130,9 @@ export const SHAPES: readonly ShapeDef[] = [
   { id: "liveTarget", build: targetPreview, live: "target" },
   { id: "liveCloserTo", build: closerToPreview, live: "closerTo" },
   { id: "liveDivisible", build: divisiblePreview, live: "divisible" },
+  { id: "livePrimeVenn", build: primeVennPreview, live: "primeVenn" },
   { id: "livePrimeSlice", build: primeSlicePreview, live: "primeSlice" },
+  { id: "liveRectGcd", build: rectGcdPreview, live: "rectGcd" },
   { id: "liveKakooma", build: kakoomaPreview, live: "kakooma" },
   { id: "liveRainPlus", build: rainPlusPreview, live: "rainPlus" },
   { id: "liveRainTimes", build: rainTimesPreview, live: "rainTimes" },
@@ -3133,6 +3161,7 @@ export const SHAPES: readonly ShapeDef[] = [
   { id: "liveBalance", build: balancePreview, live: "balance" },
   { id: "liveMachine", build: machinePreview, live: "machine" },
   { id: "liveGrowing", build: growingPreview, live: "growing" },
+  { id: "liveCake", build: cakePreview, live: "cake" },
   { id: "liveNumberShapes", build: numberShapesPreview, live: "numberShapes" },
   { id: "liveBlockShapes", build: blockShapesPreview, live: "blockShapes" },
   { id: "liveAlgebraTiles", build: algebraTilesPreview, live: "algebraTiles" },

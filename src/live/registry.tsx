@@ -15,6 +15,7 @@ import { Chance } from "./Chance";
 import { CloserTo } from "./CloserTo";
 import { Divisible } from "./Divisible";
 import { PrimeSlice } from "./PrimeSlice";
+import { RectGcd } from "./RectGcd";
 import { Kakooma } from "./Kakooma";
 import { NumberRain } from "./NumberRain";
 import { GateRun } from "./GateRun";
@@ -56,6 +57,7 @@ import { FracOrder } from "./FracOrder";
 import { FractionWall } from "./FractionWall";
 import { Geoboard } from "./Geoboard";
 import { NumberLine } from "./NumberLine";
+import { PrimeVenn } from "./PrimeVenn";
 import { Patterns } from "./Patterns";
 import { QuickLook } from "./QuickLook";
 import { Rubik } from "./Rubik";
@@ -77,6 +79,7 @@ import { FracSteps } from "./FracSteps";
 import { Balance } from "./Balance";
 import { Machine } from "./Machine";
 import { Growing } from "./Growing";
+import { Cake } from "./Cake";
 import { BlockShapes } from "./BlockShapes";
 import { NumberShapes } from "./NumberShapes";
 import { AlgebraTiles } from "./AlgebraTiles";
@@ -235,7 +238,9 @@ export const PIECES: { [K in LiveKind]: ComponentType<PieceProps<K>> } = {
   target: Target,
   closerTo: CloserTo,
   divisible: Divisible,
+  primeVenn: PrimeVenn,
   primeSlice: PrimeSlice,
+  rectGcd: RectGcd,
   kakooma: Kakooma,
   rainPlus: NumberRain,
   rainTimes: NumberRain,
@@ -265,6 +270,7 @@ export const PIECES: { [K in LiveKind]: ComponentType<PieceProps<K>> } = {
   balance: Balance,
   machine: Machine,
   growing: Growing,
+  cake: Cake,
   numberShapes: NumberShapes,
   blockShapes: BlockShapes,
   algebraTiles: AlgebraTiles,
