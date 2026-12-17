@@ -2499,6 +2499,11 @@ function divisiblePreview(): Piece[] {
   ];
 }
 
+function rectGcdPreview(): Piece[] {
+  // A 4 × 6 rectangle tiled by six 2 × 2 squares, the biggest that fit: gcd(4, 6) = 2.
+  return [0, 1].flatMap((i) => [0, 1, 2].map((j) => rect(i * 40, j * 40, 40, 40, { fill: FILL.green, color: "#2f9e44", width: 2 }, true)));
+}
+
 function primeVennPreview(): Piece[] {
   // Two overlapping circles: 18's 3 alone on the left, the shared 2 × 3 in the middle, 24's 2² alone on the right.
   return [
@@ -3127,6 +3132,7 @@ export const SHAPES: readonly ShapeDef[] = [
   { id: "liveDivisible", build: divisiblePreview, live: "divisible" },
   { id: "livePrimeVenn", build: primeVennPreview, live: "primeVenn" },
   { id: "livePrimeSlice", build: primeSlicePreview, live: "primeSlice" },
+  { id: "liveRectGcd", build: rectGcdPreview, live: "rectGcd" },
   { id: "liveKakooma", build: kakoomaPreview, live: "kakooma" },
   { id: "liveRainPlus", build: rainPlusPreview, live: "rainPlus" },
   { id: "liveRainTimes", build: rainTimesPreview, live: "rainTimes" },
