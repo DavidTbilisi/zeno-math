@@ -1124,6 +1124,13 @@ input.invalid { border-color: var(--danger); }
 .print-bank ul { display: flex; flex-wrap: wrap; gap: 10px 22px; list-style: none; margin: 8px 0 0; padding: 0; }
 .print-bank img { display: block; max-height: 40px; }
 .print-line { border-bottom: 1px solid #adb5bd; height: 30px; }
+/* The parent report (#1097): one page of words, the practice addresses typed out in full so they wrap rather than spill. */
+.report-skills { padding-left: 22px; margin: 16px 0; }
+.report-skills > li { break-inside: avoid; margin: 0 0 16px; }
+.report-skills h2 { font-size: 17px; margin: 0 0 4px; }
+.report-skills p { margin: 0 0 4px; }
+.report-link { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; overflow-wrap: anywhere; }
+.heat-report { text-decoration: none; font-size: 12px; }
 @media print {
   @page { margin: 14mm; }
   body * { visibility: hidden; }

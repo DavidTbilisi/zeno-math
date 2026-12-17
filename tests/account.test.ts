@@ -332,7 +332,13 @@ test("joined signed in, the record is the account's: any device finds it, and jo
   const rows = dash.students as { code: string; name: string | null; number: number | null }[];
   assert.equal(rows.length, 2);
   assert.equal(rows.find((r) => r.code === joined.body.code)?.name, "Mari Beridze");
-  assert.deepEqual(rows.find((r) => r.code === plain.code), { ...rows.find((r) => r.code === plain.code), name: null, number: 7 });
+  assert.deepEqual(rows.find((r) => r.code === plain.code), { ...rows.find((r) => r.code === plain.code), name: null, number: 7, placed: null });
+
+  // The grade a placement found reaches the teacher's row (the parent report's, #1097) once the account keeps it.
+  const progress = { stats: {}, mistakes: [], answered: 4, placed: 7 };
+  await tablet.call("PUT", "/api/account/state", { since: 0, items: { "zeno.practice.v1": JSON.stringify(progress) } });
+  const after = (await device().call("GET", `/api/research/dashboard?class=${klass}`)).body.students as { code: string; placed: number | null }[];
+  assert.equal(after.find((r) => r.code === joined.body.code)?.placed, 7);
 });
 
 test("a record from before the account is added to it by its code, once", async () => {

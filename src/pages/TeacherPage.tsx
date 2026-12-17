@@ -45,13 +45,17 @@ import { UndoToast, useUndoDelete } from "../components/UndoDelete";
 // first shown, so the dashboard itself doesn't carry them.
 const PrintableTests = lazy(() => import("../components/PrintableTests").then((m) => ({ default: m.PrintableTests })));
 const PrintableHomework = lazy(() => import("../components/PrintableHomework").then((m) => ({ default: m.PrintableHomework })));
+const ParentReport = lazy(() => import("../components/ParentReport").then((m) => ({ default: m.ParentReport })));
 const PaperTest = lazy(() => import("../components/PaperTest").then((m) => ({ default: m.PaperTest })));
 const UsageReport = lazy(() => import("../components/UsageReport").then((m) => ({ default: m.UsageReport })));
 const PeopleCard = lazy(() => import("../components/PeopleCard").then((m) => ({ default: m.PeopleCard })));
 const CalibrationChart = lazy(() => import("../components/CalibrationChart").then((m) => ({ default: m.CalibrationChart })));
 
-/** A class's sheets to print are a page of their own (#562), so Back closes them: #/teacher/<code>/tests/print. */
-const printRoute = () => location.hash.match(/^#\/teacher\/([\w-]+)\/(tests|homework)\/print$/);
+/**
+ * A class's sheets to print are a page of their own (#562), so Back closes them: #/teacher/<code>/tests/print, and a
+ * student's parent report (#1097) #/teacher/<code>/report/s12/print.
+ */
+const printRoute = () => location.hash.match(/^#\/teacher\/([\w-]+)\/(tests|homework|report\/(s\d+))\/print$/);
 
 const PHASES: Phase[] = ["open", "pretest", "session", "posttest", "delayed", "closed"];
 const DAY = 86_400_000;
@@ -357,10 +361,19 @@ export function TeacherPage() {
             <p className="error" role="alert">{w.loadFailed}</p>
           ) : route[2] === "tests" ? (
             <PrintableTests klass={klass} w={w} pw={t.pracWords} back={back} />
-          ) : data?.class.code === klass.code ? (
-            <PrintableHomework klass={klass} rows={data.homework.rows} nameOf={(id) => studentName(id, numbers.get(id))} w={w} pw={t.pracWords} back={back} />
-          ) : (
+          ) : data?.class.code !== klass.code ? (
             wait
+          ) : route[3] ? (
+            (() => {
+              const s = data.students.find((x) => x.id === route[3]);
+              return s ? (
+                <ParentReport klass={klass} student={s} name={s.name ?? studentName(s.id, s)} w={w} pw={t.pracWords} lang={lang} back={back} />
+              ) : (
+                <p className="error" role="alert">{w.loadFailed}</p>
+              );
+            })()
+          ) : (
+            <PrintableHomework klass={klass} rows={data.homework.rows} nameOf={(id) => studentName(id, numbers.get(id))} w={w} pw={t.pracWords} back={back} />
           )}
         </Suspense>
       </div>

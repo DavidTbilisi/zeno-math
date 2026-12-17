@@ -5,7 +5,7 @@
 // light mode, lighter = more in dark mode); grey means no answers on the skill yet. Hovering a cell gives all three
 // levels; "show numbers" puts the percentages in the cells, so nothing depends on colour or hover alone. A mark says
 // how a mastered skill holds (issue #264, spacing.ts): ✓ mastered in practice, ★ kept (right on a review days later),
-// ↺ wrong on its review and practised again.
+// ↺ wrong on its review and practised again. Each student's 📄 opens their parent report (#1097, ParentReport.tsx).
 import { studentName, type Dashboard } from "../api";
 import { fill } from "../math/text";
 import type { SkillId } from "../math/practiceSkills";
@@ -15,7 +15,7 @@ import { useChartTip } from "./ChartTip";
 
 type Words = {
   student: string; answeredShort: string; groupMean: string; noAnswers: string; cellTip: string;
-  pre: string; post: string; delayed: string; holds: Record<Hold, string>;
+  pre: string; post: string; delayed: string; holds: Record<Hold, string>; parentReportFor: string;
   features: Record<Dashboard["class"]["feature"], { on: string; off: string }>;
 };
 type Score = { score: number; complete: boolean } | null;
@@ -93,7 +93,12 @@ export function MasteryHeatmap({ data, words, skillName, pct, showNumbers, showC
                 const who = studentName(s.id, s, showCodes ? s.code : undefined);
                 return (
                   <tr key={s.id}>
-                    <th className="heat-name mono" scope="row">{who}</th>
+                    <th className="heat-name mono" scope="row">
+                      {who}{" "}
+                      <a className="heat-report" href={`#/teacher/${data.class.code}/report/${s.id}/print`} aria-label={fill(words.parentReportFor, { who })} title={fill(words.parentReportFor, { who })}>
+                        📄
+                      </a>
+                    </th>
                     <td className="heat-num">{s.answered}</td>
                     {tests.map((t) => <td key={t} className="heat-num">{score(s[t])}</td>)}
                     {skills.map((k) => cell(who, k, s.mastery[k].n > 0 ? s.mastery[k] : null, k, s.holds[k]))}
