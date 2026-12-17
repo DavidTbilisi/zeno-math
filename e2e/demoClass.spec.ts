@@ -5,12 +5,13 @@ test("a new teacher opens the demo class: a filled heatmap, the tests and a pare
   // Signed out, without the teacher header the config gives every page.
   const page = await browser.newPage({ extraHTTPHeaders: {} });
   await page.goto("/#/teacher");
+  await page.getByRole("link", { name: "Try a demo class" }).click();
+  await expect(page).toHaveURL(/#\/teacher\/demo$/);
+  // Listen only from here: the teacher page before it asks for the class list itself.
   const classCalls: string[] = [];
   page.on("request", (r) => {
     if (/\/api\/(classes|research|students|attempts)/.test(r.url())) classCalls.push(r.url());
   });
-  await page.getByRole("link", { name: "Try a demo class" }).click();
-  await expect(page).toHaveURL(/#\/teacher\/demo$/);
   await expect(page.getByRole("note")).toContainText("Sample data");
 
   await expect(page.locator(".heat tbody tr:not(.heat-group)")).toHaveCount(12);
