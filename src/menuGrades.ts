@@ -43,6 +43,7 @@ export const GRADE_BANDS: Readonly<Record<string, Band>> = {
   // Practice, by area
   "practice/number": [1, 8], "practice/algebra": [6, 12], "practice/geometry": [3, 12], "practice/calculus": LATE, "practice/data": [2, 12],
   // Games: number sense and patterns
+  cake: [5, 8],
   quickLook: [1, 2], estimate: [1, 7], closerTo: [1, 5], target: [1, 6], kakooma: [1, 4],
   // facts by heart
   rainPlus: [1, 4], rainTimes: [2, 7], runPlus: [1, 4], runTimes: [2, 7], joinSum: [1, 5], joinProduct: [3, 7],

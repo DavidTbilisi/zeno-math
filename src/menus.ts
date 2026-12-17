@@ -318,6 +318,7 @@ export const MENUS: MenuGroup[] = [
       {
         title: "senseNumberPatterns", items: [
           { live: "growing", icon: "🧱" },
+          { live: "cake", icon: "🎂" },
           { live: "machine", icon: "⚙️" },
           { live: "divisible", icon: "➗" },
           { live: "primeSlice", icon: "✂️" },
