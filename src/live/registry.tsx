@@ -78,6 +78,7 @@ import { FracSteps } from "./FracSteps";
 import { Balance } from "./Balance";
 import { Machine } from "./Machine";
 import { Growing } from "./Growing";
+import { Cake } from "./Cake";
 import { BlockShapes } from "./BlockShapes";
 import { NumberShapes } from "./NumberShapes";
 import { AlgebraTiles } from "./AlgebraTiles";
@@ -267,6 +268,7 @@ export const PIECES: { [K in LiveKind]: ComponentType<PieceProps<K>> } = {
   balance: Balance,
   machine: Machine,
   growing: Growing,
+  cake: Cake,
   numberShapes: NumberShapes,
   blockShapes: BlockShapes,
   algebraTiles: AlgebraTiles,

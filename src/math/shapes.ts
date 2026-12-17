@@ -1085,6 +1085,16 @@ function machinePreview(): Piece[] {
   ];
 }
 
+function cakePreview(): Piece[] {
+  // 18 and 24 cut by 2 then 3: the primes on the left, each layer's bracket, 3 and 4 at the bottom.
+  const out: Piece[] = [text(70, 14, "18", 20), text(120, 14, "24", 20)];
+  [["2", "9", "12"], ["3", "3", "4"]].forEach(([p, m, n], i) => {
+    const y = 14 + i * 36;
+    out.push(text(20, y, p, 20), path([[42, y - 16], [42, y + 18], [150, y + 18]], { color: "#1e1e1e", width: 2 }), text(70, y + 36, m, 20), text(120, y + 36, n, 20));
+  });
+  return out;
+}
+
 function growingPreview(): Piece[] {
   // Figures 1, 2 and 3 of an L that grows by two squares each time.
   const out: Piece[] = [];
@@ -3145,6 +3155,7 @@ export const SHAPES: readonly ShapeDef[] = [
   { id: "liveBalance", build: balancePreview, live: "balance" },
   { id: "liveMachine", build: machinePreview, live: "machine" },
   { id: "liveGrowing", build: growingPreview, live: "growing" },
+  { id: "liveCake", build: cakePreview, live: "cake" },
   { id: "liveNumberShapes", build: numberShapesPreview, live: "numberShapes" },
   { id: "liveBlockShapes", build: blockShapesPreview, live: "blockShapes" },
   { id: "liveAlgebraTiles", build: algebraTilesPreview, live: "algebraTiles" },

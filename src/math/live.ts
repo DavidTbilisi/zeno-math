@@ -38,6 +38,7 @@ import { FRAC_STEPS_START, type LiveFracSteps } from "./fracSteps";
 import type { LiveBalance } from "./balance";
 import type { LiveMachine } from "./machine";
 import type { LiveGrow } from "./growing";
+import type { LiveCake } from "./cake";
 import { SHAPES_START, type LiveNumberShapes } from "./numberShapes";
 import { BLOCKS_START, type LiveBlockShapes } from "./blockShapes";
 import { TILES_START, type LiveAlgebraTiles } from "./algebraTiles";
@@ -673,6 +674,7 @@ export type LiveStates = {
   balance: LiveBalance;
   machine: LiveMachine;
   growing: LiveGrow;
+  cake: LiveCake;
   numberShapes: LiveNumberShapes;
   blockShapes: LiveBlockShapes;
   algebraTiles: LiveAlgebraTiles;
@@ -889,6 +891,7 @@ export const LIVE_SIZES: Record<LiveKind, [number, number]> = {
   balance: [680, 560],
   machine: [600, 610],
   growing: [600, 660],
+  cake: [580, 520],
   numberShapes: [640, 740],
   blockShapes: [680, 580],
   algebraTiles: [680, 640],
@@ -1106,6 +1109,7 @@ export function initialLive<K extends LiveKind>(kind: K): LiveStates[K] {
     fracSteps: FRAC_STEPS_START,
     balance: { mode: "puzzle", stage: 0, level: 1, seed: 1, guess: [], weighed: false, misses: 0, done: false, streak: 0, said: null },
     machine: { mode: "puzzle", stage: 0, level: 1, seed: 1, tried: [], typed: "", misses: 0, done: false, streak: 0, said: null },
+    cake: { a: 18, b: 24, cuts: [] },
     growing: { mode: "puzzle", stage: 0, level: 1, seed: 1, built: [], typed: "", misses: 0, done: false, streak: 0, said: null },
     numberShapes: SHAPES_START,
     blockShapes: BLOCKS_START,
