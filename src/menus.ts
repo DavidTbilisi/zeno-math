@@ -320,6 +320,7 @@ export const MENUS: MenuGroup[] = [
           { live: "growing", icon: "🧱" },
           { live: "machine", icon: "⚙️" },
           { live: "divisible", icon: "➗" },
+          { live: "primeVenn", icon: "◎" },
           { live: "primeSlice", icon: "✂️" },
           { live: "doubleLine", icon: "⚌" },
         ],

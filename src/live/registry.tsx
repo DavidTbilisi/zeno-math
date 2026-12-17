@@ -56,6 +56,7 @@ import { FracOrder } from "./FracOrder";
 import { FractionWall } from "./FractionWall";
 import { Geoboard } from "./Geoboard";
 import { NumberLine } from "./NumberLine";
+import { PrimeVenn } from "./PrimeVenn";
 import { Patterns } from "./Patterns";
 import { QuickLook } from "./QuickLook";
 import { Rubik } from "./Rubik";
@@ -235,6 +236,7 @@ export const PIECES: { [K in LiveKind]: ComponentType<PieceProps<K>> } = {
   target: Target,
   closerTo: CloserTo,
   divisible: Divisible,
+  primeVenn: PrimeVenn,
   primeSlice: PrimeSlice,
   kakooma: Kakooma,
   rainPlus: NumberRain,
