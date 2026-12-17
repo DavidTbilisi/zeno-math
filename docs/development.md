@@ -108,6 +108,8 @@ src/math/whereItBreaks.ts the worked answers to judge: the right working, or one
 src/model/arms.ts         what a class tests: the features, the two arms, the condition each arm practises in
 src/model/stuckList.ts    the stuck list: ten questions without three right in a row, the reason (mistake, ticked idea, weakest idea), groups
 src/model/parentReport.ts the parent report (#1097): the two or three weakest skills answered on, each with the level that breaks
+src/model/demoClass.ts    the demo class (#1098): twelve sample students and four weeks of answers, simulated from a fixed seed through the learner model
+src/model/describe.ts     a group's mean, SD and n, and Cohen's d between two groups (the tests card)
 src/model/pace.ts         relative response time: question norms, the three-layer pace model, speed-weighted EMA (rejected), a change of pace
 src/model/conceptGraph.ts the ideas inside a skill: fractions and arithmetic, and signed numbers, powers, brackets, order of operations, rounding; each mistake's idea
 src/math/orderOps.ts      order of operations worked the right way or as a known mistake would, for the generator and for reading a question's ideas
@@ -116,6 +118,7 @@ server/marking.ts, checker.ts  every answer marked again on the server with the 
 src/model/testForms.ts    the test forms A and B (pre- and post-test) and C (delayed post-test), built from the class code
 src/components/TestRunner.tsx  taking a test: one question at a time, no marks, form messages only
 src/pages/TeacherPage.tsx the teacher's page (#/teacher): classes in a side list, the class header (code, join link, class board), then tabs: Today (phase steps, stuck, pace), Progress (class per topic, mastery heatmap), Homework, Study (arms, tests, paper test, calibration)
+src/pages/DemoClassPage.tsx the demo class (#/teacher/demo): the mastery heatmap, the tests and parent reports of a sample class, made in the browser
 src/components/MasteryHeatmap.tsx, CalibrationChart.tsx, ChartTip.tsx  the dashboard's charts and their readouts
 src/model/datasets.ts     public data sets (ASSISTments) as observations, read as a stream
 src/model/analysis.ts     the study's planned analysis: ANCOVA, Welch's test, least squares, scores from the export

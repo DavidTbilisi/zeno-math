@@ -27,7 +27,7 @@ export const HOLD_MARK: Record<Hold, string> = { mastered: "✓", kept: "★", a
 
 /** `only`: the skills to show (a topic chosen on the teacher's Progress tab); all the class practises otherwise. */
 export function MasteryHeatmap({ data, words, skillName, pct, showNumbers, showCodes, only }: {
-  data: Dashboard;
+  data: Pick<Dashboard, "class" | "students">;
   words: Words;
   skillName: (k: SkillId) => string;
   pct: (x: number) => string;

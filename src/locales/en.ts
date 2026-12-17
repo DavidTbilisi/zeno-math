@@ -13062,6 +13062,15 @@ export const en = {
     homeworkDuringTest: "No homework while a test is running. It opens again when the test is over.",
     notInStudy: "not in the study",
     noTests: "No test has started yet.",
+    demo: {
+      link: "Try a demo class",
+      hint: "A made-up class of twelve with four weeks of answers: see what this page shows before you make your own.",
+      title: "Demo class",
+      className: "Year 4 · demo",
+      banner: "Sample data: these students are made up. This is not a real class, nothing here is saved, and nothing is counted.",
+      makeOwn: "Make your own class",
+      names: ["Amelia", "Noah", "Grace", "Leo", "Isla", "Oscar", "Mia", "Theo", "Ruby", "Jack", "Lily", "Sam"],
+    },
   },
   pracWords: {
     bad: "Couldn't read “{s}”.",

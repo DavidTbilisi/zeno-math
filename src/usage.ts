@@ -32,6 +32,8 @@ export function pageName(hash: string, pathname = "/"): string | null {
   if (/^#\/b\//.test(hash)) return "board";
   if (/^#\/s\//.test(hash)) return "shared board";
   if (/^#\/join\//.test(hash)) return "join";
+  // The demo class (#1098) is counted apart, so it never swells the count of teachers at work.
+  if (/^#\/teacher\/demo(\/|$)/.test(hash)) return "teacher/demo";
   // The teacher's sheets to print carry the class code in their address.
   if (/^#\/teacher/.test(hash)) return hash === "#/teacher/usage" ? "teacher/usage" : /\/print$/.test(hash) ? "teacher/print" : "teacher";
   const account = hash.match(/^#\/account(?:\/(reset|verify))?/);

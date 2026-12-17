@@ -10,6 +10,7 @@ import "./styles.css";
 // Excalidraw + MathJax are heavy; load them only when a board is opened.
 const BoardPage = lazy(() => import("./pages/BoardPage").then((m) => ({ default: m.BoardPage })));
 const TeacherPage = lazy(() => import("./pages/TeacherPage").then((m) => ({ default: m.TeacherPage })));
+const DemoClassPage = lazy(() => import("./pages/DemoClassPage").then((m) => ({ default: m.DemoClassPage })));
 const SharedBoardPage = lazy(() => import("./pages/SharedBoardPage").then((m) => ({ default: m.SharedBoardPage })));
 const LessonPage = lazy(() => import("./pages/LessonPage").then((m) => ({ default: m.LessonPage })));
 const LessonHostPane = lazy(() => import("./pages/LessonPage").then((m) => ({ default: m.LessonHostPane })));
@@ -129,6 +130,13 @@ function Pages({ hash }: { hash: string }) {
     return (
       <Suspense fallback={<div className="center-msg">…</div>}>
         <AboutPage />
+      </Suspense>
+    );
+  // The demo class (#1098) needs no sign-in and no server: the teacher page's own checks don't come into it.
+  if (hash === "#/teacher/demo" || hash.startsWith("#/teacher/demo/"))
+    return (
+      <Suspense fallback={<div className="center-msg">…</div>}>
+        <DemoClassPage hash={hash} />
       </Suspense>
     );
   if (hash.startsWith("#/teacher"))
