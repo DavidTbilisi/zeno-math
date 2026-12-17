@@ -2549,6 +2549,12 @@ The front page for schools and universities is published at **[davidtbilisi.gith
     medium level; each with a sentence on the first level that doesn't go well yet and the practice address that opens
     that skill and level. Words only: no percentages, no colours. A child with no answers gets "do a placement first"
     instead. Only the teacher page reaches it: no link to share, nothing sent
+  - *Demo class* (teacher's page, *Try a demo class*, also before signing in): a made-up Year 4 class of twelve
+    students with four weeks of answers, to see what the teacher page gives before making a class. It shows the mastery
+    by skill with its ✓ ★ ↺ marks, the tests card with pre- and post-test scores, and a parent report for every
+    student. Different students are stuck on different skills, and some skills are harder for everyone. A banner says
+    it is sample data. It is made in the browser from a fixed seed, so it is the same every time; nothing is saved or
+    sent, and it can't be changed
   - *Site usage*: the teacher's page links to anonymous counts of the last 7, 30 or 90 days: visits per day, the
     steps from arriving to practising, and the pages, board tools, practice skills, referring sites, screens,
     languages and script errors seen most. Only names and numbers are kept: no cookie, no visitor id, no address —

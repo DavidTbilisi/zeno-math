@@ -10,6 +10,7 @@
 // shown beside the scores as an outcome of its own.
 import type { DatabaseSync } from "node:sqlite";
 import type { SkillId } from "../src/math/practiceSkills.ts";
+import { cohen, describe, mean } from "../src/model/describe.ts";
 import { CURRICULUM, GRADES, type Grade } from "../src/model/curriculum.ts";
 import { PRACTICE_KEY } from "../src/model/accountState.ts";
 import type { Level } from "../src/model/elo.ts";
@@ -37,20 +38,6 @@ type AttemptRow = {
   outcome: string; first_correct: number; counted: number; solution_viewed: number; ms_total: number; ms_first: number | null; created_at: number;
 };
 const share = (xs: readonly boolean[]) => (xs.length ? xs.filter(Boolean).length / xs.length : null);
-const mean = (xs: readonly number[]) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : null);
-const sd = (xs: readonly number[]) => {
-  if (xs.length < 2) return null;
-  const m = mean(xs)!;
-  return Math.sqrt(xs.reduce((s, x) => s + (x - m) ** 2, 0) / (xs.length - 1));
-};
-const describe = (xs: readonly number[]) => ({ n: xs.length, mean: mean(xs), sd: sd(xs) });
-/** Cohen's d of a over b with the pooled SD: a first look; the planned analysis is `npm run analyse`. */
-function cohen(a: readonly number[], b: readonly number[]) {
-  const [x, y] = [describe(a), describe(b)];
-  if (x.n < 2 || y.n < 2) return null;
-  const pooled = Math.sqrt(((x.n - 1) * x.sd! ** 2 + (y.n - 1) * y.sd! ** 2) / (x.n + y.n - 2));
-  return pooled ? (x.mean! - y.mean!) / pooled : null;
-}
 function median(xs: readonly number[]) {
   if (!xs.length) return null;
   const s = [...xs].sort((a, b) => a - b);

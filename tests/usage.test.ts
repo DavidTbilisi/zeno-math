@@ -135,6 +135,8 @@ test("a page's name never holds a board, a class, a token or a person", () => {
   assert.equal(pageName("#/teacher"), "teacher");
   assert.equal(pageName("#/teacher/usage"), "teacher/usage");
   assert.equal(pageName("#/teacher/S5VDZY/tests/print"), "teacher/print");
+  assert.equal(pageName("#/teacher/demo"), "teacher/demo");
+  assert.equal(pageName("#/teacher/demo/report/s3/print"), "teacher/demo");
   // What says only which part of the site: kept as it is.
   assert.equal(pageName("#/practice/fractions.add"), "practice/fractions.add");
   assert.equal(pageName("#/library/live/trigBuild"), "library/live/trigBuild");

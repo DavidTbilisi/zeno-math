@@ -11,6 +11,7 @@ import { api as boardApi, ApiError, studentName, teacherApi, type ClassBoard, ty
 import { Countdown } from "../components/Countdown";
 import { HeatLegend, MasteryHeatmap } from "../components/MasteryHeatmap";
 import { StuckList } from "../components/StuckList";
+import { TestsCard } from "../components/TestsCard";
 import { PaceList } from "../components/PaceList";
 import { PlateauList } from "../components/PlateauList";
 import { PredictionList } from "../components/PredictionList";
@@ -28,7 +29,7 @@ import { fill } from "../math/text";
 import type { Phase } from "../learner";
 import { AREAS, type Area, type SkillId } from "../math/practiceSkills";
 import { GRADES, skillsOfGrade } from "../model/curriculum";
-import { DEFAULT_TEST_LENGTH, MAX_TEST_LENGTH, MIN_TEST_LENGTH, TEST_PHASES } from "../model/testForms";
+import { DEFAULT_TEST_LENGTH, MAX_TEST_LENGTH, MIN_TEST_LENGTH } from "../model/testForms";
 import { ARMS, FEATURES, type Feature } from "../model/arms";
 import { MASTERED_AT } from "../model/policy";
 import { classTopics, topicOf, type TopicId } from "../model/topics";
@@ -103,6 +104,16 @@ function AskToTeach({ w }: { w: Dict["teacher"] }) {
       )}
       {failed && <p className="error" role="alert">{w.loadFailed}</p>}
     </div>
+  );
+}
+
+/** The demo class (#1098): a filled class to look at before making one, for anyone, signed in or not. */
+function DemoLink({ w }: { w: Dict["teacher"] }) {
+  return (
+    <p className="demo-link">
+      <a className="z-btn z-btn-line small" href="#/teacher/demo">{w.demo.link}</a>
+      <span className="hint">{w.demo.hint}</span>
+    </p>
   );
 }
 
@@ -314,6 +325,7 @@ export function TeacherPage() {
               <a className="btn primary" href="#/account">{w.signInLink}</a>
             </div>
           )}
+          {access !== "checking" && <DemoLink w={w} />}
         </div>
       </div>
     );
@@ -381,12 +393,9 @@ export function TeacherPage() {
   }
   // A topic chosen for another class may not be one this class practises: then every skill shows.
   const shownTopic = topic && data?.class.skills.some((k) => topicOf(topic).skills.includes(k)) ? topic : null;
-  const describe = (g: { n: number; mean: number | null; sd: number | null }) =>
-    g.n ? fill(w.meanSd, { mean: share(g.mean), sd: g.sd === null ? "—" : num(g.sd * 100, 1), n: g.n }) : "—";
   const groups = data && ARMS.map((a) => [a, data.arms[a]] as const);
   const armName = data ? w.features[data.class.feature] : null;
-  // The tests the class has reached, and how long after the post-test the delayed one came (or how long it has been).
-  const reached = data ? TEST_PHASES.filter((p) => data.tests.started[p] !== null) : [];
+  // How long after the post-test the delayed one came (or how long it has been).
   const days = (from: number, to: number) => Math.floor((to - from) / DAY);
   const { post: postStart, delayed: delayedStart } = data?.tests.started ?? { post: null, delayed: null };
   type Group = Dashboard["arms"]["on"];
@@ -441,6 +450,7 @@ export function TeacherPage() {
             ) : (
               <p className="muted">{w.noClasses}</p>
             )}
+            <DemoLink w={w} />
             <form
               className="new-class"
               onSubmit={(e) => {
@@ -656,48 +666,7 @@ export function TeacherPage() {
                           </table>
                         </section>
 
-                        <section className="card tests-card">
-                          <h3>{w.tests}</h3>
-                          <p className="hint">{w.testsHint}</p>
-                          {reached.length ? (
-                            <>
-                              <table className="data-table">
-                                <thead>
-                                  <tr>
-                                    <th />
-                                    {groups!.map(([a]) => <th key={a} scope="col">{armName![a]}</th>)}
-                                    <th scope="col" title={w.effect}>d</th>
-                                  </tr>
-                                </thead>
-                                <tbody>
-                                  {reached.map((p) => (
-                                    <tr key={p} data-test={p}>
-                                      <th scope="row">{w[p]}</th>
-                                      {groups!.map(([a, g]) => (
-                                        <td key={a}>
-                                          {describe(g[p])}
-                                          <br />
-                                          <span className="muted small">{fill(w.finished, { k: g[p].finished, n: g[p].n })}</span>
-                                        </td>
-                                      ))}
-                                      <td>{num(data.tests.effect[p], 2)}</td>
-                                    </tr>
-                                  ))}
-                                </tbody>
-                              </table>
-                              <p className="hint">d: {w.effect}. {w.effectHint}</p>
-                              <h3>{w.formCheck}</h3>
-                              <table className="data-table">
-                                <tbody>
-                                  <tr><th scope="row">{w.formA}</th><td>{describe(data.tests.forms.A)}</td></tr>
-                                  <tr><th scope="row">{w.formB}</th><td>{describe(data.tests.forms.B)}</td></tr>
-                                </tbody>
-                              </table>
-                            </>
-                          ) : (
-                            <p className="muted">{w.noTests}</p>
-                          )}
-                        </section>
+                        <TestsCard data={data} w={w} share={share} num={num} />
 
                         <section className="card">
                           <h3>{w.calibration}</h3>
