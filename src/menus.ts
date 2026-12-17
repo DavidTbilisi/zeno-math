@@ -322,6 +322,7 @@ export const MENUS: MenuGroup[] = [
           { live: "divisible", icon: "➗" },
           { live: "primeSlice", icon: "✂️" },
           { live: "doubleLine", icon: "⚌" },
+          { live: "rectGcd", icon: "▦" },
         ],
       },
       {

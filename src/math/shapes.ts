@@ -2489,6 +2489,11 @@ function divisiblePreview(): Piece[] {
   ];
 }
 
+function rectGcdPreview(): Piece[] {
+  // A 4 × 6 rectangle tiled by six 2 × 2 squares, the biggest that fit: gcd(4, 6) = 2.
+  return [0, 1].flatMap((i) => [0, 1, 2].map((j) => rect(i * 40, j * 40, 40, 40, { fill: FILL.green, color: "#2f9e44", width: 2 }, true)));
+}
+
 function primeSlicePreview(): Piece[] {
   // 21 with a stroke across it and its pieces 3 and 7 in green beside it; 13, a prime, left whole.
   return [
@@ -3105,6 +3110,7 @@ export const SHAPES: readonly ShapeDef[] = [
   { id: "liveCloserTo", build: closerToPreview, live: "closerTo" },
   { id: "liveDivisible", build: divisiblePreview, live: "divisible" },
   { id: "livePrimeSlice", build: primeSlicePreview, live: "primeSlice" },
+  { id: "liveRectGcd", build: rectGcdPreview, live: "rectGcd" },
   { id: "liveKakooma", build: kakoomaPreview, live: "kakooma" },
   { id: "liveRainPlus", build: rainPlusPreview, live: "rainPlus" },
   { id: "liveRainTimes", build: rainTimesPreview, live: "rainTimes" },

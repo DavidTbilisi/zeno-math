@@ -15,6 +15,7 @@ import { Chance } from "./Chance";
 import { CloserTo } from "./CloserTo";
 import { Divisible } from "./Divisible";
 import { PrimeSlice } from "./PrimeSlice";
+import { RectGcd } from "./RectGcd";
 import { Kakooma } from "./Kakooma";
 import { NumberRain } from "./NumberRain";
 import { GateRun } from "./GateRun";
@@ -236,6 +237,7 @@ export const PIECES: { [K in LiveKind]: ComponentType<PieceProps<K>> } = {
   closerTo: CloserTo,
   divisible: Divisible,
   primeSlice: PrimeSlice,
+  rectGcd: RectGcd,
   kakooma: Kakooma,
   rainPlus: NumberRain,
   rainTimes: NumberRain,
