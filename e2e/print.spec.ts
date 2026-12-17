@@ -64,3 +64,49 @@ test("printed homework carries an answer bank: the student's own answers, mixed 
   const key = await sheet.locator("[data-key] li img").evaluateAll((xs) => xs.map((x) => x.getAttribute("alt")).sort());
   expect(await bank.evaluateAll((xs) => xs.map((x) => x.getAttribute("alt")).sort())).toEqual(key);
 });
+
+test("a parent report names the weakest skills answered on, fits one page, and asks for a placement when there are no answers", async ({ browser, request }) => {
+  const headers = { "X-Teacher-Password": "e2e-teacher" };
+  const page = await browser.newPage({ extraHTTPHeaders: {} });
+  await signIn(page);
+  const name = `Report class ${Date.now()}`;
+  const { code } = await (await request.post("/api/classes", { data: { name, skills: ["fractions", "decimals", "percent", "times"] }, headers })).json();
+  const answered = await (await request.post("/api/students", { data: { class: code } })).json();
+  const none = await (await request.post("/api/students", { data: { class: code } })).json();
+  // Answers on three of the four skills: the report names exactly those three, never the one without answers.
+  let n = 0;
+  for (const skill of ["fractions", "times", "percent"])
+    for (let i = 0; i < 2; i++) {
+      const data = {
+        clientId: `report-${Date.now()}-${n++}`, student: answered.code, skill, level: 1, seed: i + 1, review: false, outcome: "revealed", solutionViewed: true,
+        msTotal: 9000, shownAt: Date.now() - 9000, answers: [{ input: "12345", verdict: "wrong", ms: 9000 }], policy: "free",
+      };
+      expect((await request.post("/api/attempts", { data })).status()).toBe(201);
+    }
+  const students = (await (await request.get(`/api/research/dashboard?class=${code}`, { headers })).json()).students as { id: string; code: string }[];
+  const idOf = (c: string) => students.find((s) => s.code === c)!.id;
+
+  // From the student's row on the Progress tab.
+  await page.goto("/#/teacher");
+  await page.getByRole("button", { name: new RegExp(code) }).click();
+  await page.getByRole("tab", { name: "Progress" }).click();
+  await page.locator(`a[href="#/teacher/${code}/report/${idOf(answered.code)}/print"]`).click();
+  const sheet = page.getByRole("main", { name: "Parent report" });
+  await expect(sheet.locator(".report-skills > li")).toHaveCount(3);
+  const named = await sheet.locator(".report-skills h2").allTextContents();
+  expect(named.sort()).toEqual(["Fractions", "Multiplication", "Percentages"]);
+  await expect(sheet).toContainText("No placement yet");
+  await expect(sheet.locator(".report-link").first()).toContainText("#/practice/");
+  await expect(sheet).not.toContainText("%");
+
+  // On paper: one A4 page.
+  await page.emulateMedia({ media: "print" });
+  const pdf = await page.pdf({ format: "A4" });
+  expect((pdf.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length).toBe(1);
+  await page.emulateMedia({ media: "screen" });
+
+  // No answers: the placement first, no skills.
+  await page.goto(`/#/teacher/${code}/report/${idOf(none.code)}/print`);
+  await expect(sheet).toContainText("Do a placement first");
+  await expect(sheet.locator(".report-skills")).toHaveCount(0);
+});

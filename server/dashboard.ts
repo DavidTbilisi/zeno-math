@@ -10,7 +10,8 @@
 // shown beside the scores as an outcome of its own.
 import type { DatabaseSync } from "node:sqlite";
 import type { SkillId } from "../src/math/practiceSkills.ts";
-import { CURRICULUM } from "../src/model/curriculum.ts";
+import { CURRICULUM, GRADES, type Grade } from "../src/model/curriculum.ts";
+import { PRACTICE_KEY } from "../src/model/accountState.ts";
 import type { Level } from "../src/model/elo.ts";
 import { auc, calibration, evidence, logLoss, type Prediction } from "../src/model/evaluate.ts";
 import { hasIdeas, knownOf, SKILL_IDEAS } from "../src/model/ideaState.ts";
@@ -70,8 +71,11 @@ export function dashboard(db: DatabaseSync, classCode: string) {
     { code: string; name: string; skills: string | null; feature: Feature; createdAt: number } | undefined;
   if (!klass) return null;
   const skills: SkillId[] = klass.skills ? JSON.parse(klass.skills) : [...CURRICULUM];
-  const students = stmt(db, "SELECT s.id, s.code, s.arm, s.condition, s.list_no, COALESCE(a.name, s.name) AS name, s.account_id IS NULL AND s.name IS NOT NULL AS added FROM students s LEFT JOIN accounts a ON a.id = s.account_id WHERE s.class_code = ? ORDER BY s.id")
-    .all(classCode) as { id: number; code: string; arm: Arm; condition: string; list_no: number | null; name: string | null; added: number }[];
+  const students = stmt(db, `
+    SELECT s.id, s.code, s.arm, s.condition, s.list_no, COALESCE(a.name, s.name) AS name, s.account_id IS NULL AND s.name IS NOT NULL AS added, p.value AS progress
+    FROM students s LEFT JOIN accounts a ON a.id = s.account_id LEFT JOIN account_state p ON p.account_id = s.account_id AND p.key = ?
+    WHERE s.class_code = ? ORDER BY s.id
+  `).all(PRACTICE_KEY, classCode) as { id: number; code: string; arm: Arm; condition: string; list_no: number | null; name: string | null; added: number; progress: string | null }[];
   const attempts = classAttempts(db, classCode);
 
   const model = currentModel(db);
@@ -106,6 +110,8 @@ export function dashboard(db: DatabaseSync, classCode: string) {
       name: s.name,
       /** Added by the teacher by name and not yet signed in to: the teacher can send its link or take it out. */
       added: s.added === 1,
+      /** The grade the student's placement found, from the progress their account keeps (#1097); null without one. */
+      placed: placedGrade(s.progress),
       arm: s.arm,
       condition: s.condition,
       answered: mine.length,
@@ -208,6 +214,16 @@ export function dashboard(db: DatabaseSync, classCode: string) {
   };
 }
 export type Dashboard = NonNullable<ReturnType<typeof dashboard>>;
+
+/** The placed grade in a stored copy of free practice's progress (src/practiceProgress.ts), if it is one. */
+function placedGrade(progress: string | null): Grade | null {
+  try {
+    const placed: unknown = JSON.parse(progress ?? "null")?.placed;
+    return GRADES.includes(placed as Grade) ? (placed as Grade) : null;
+  } catch {
+    return null;
+  }
+}
 
 export type StuckRow = {
   student: string; code: string; skill: SkillId;

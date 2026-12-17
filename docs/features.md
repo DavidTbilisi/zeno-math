@@ -2543,6 +2543,12 @@ The front page for schools and universities is published at **[davidtbilisi.gith
     its payments are theirs. Until then the teacher can take the student out again (a typo), or merge
     them into the student who joined on their own: the lessons and payments move to that record. No money passes through
     Zeno — see [Payments](api.md#payments)
+  - *Parent report* (teacher's page, Progress tab, the 📄 beside a student in the mastery table): one printable A4
+    page for a parent after a free check. It names the child, the grade their placement found (when they placed while
+    signed in) and the two or three weakest skills they have answered on, by the chance of a right first answer at
+    medium level; each with a sentence on the first level that doesn't go well yet and the practice address that opens
+    that skill and level. Words only: no percentages, no colours. A child with no answers gets "do a placement first"
+    instead. Only the teacher page reaches it: no link to share, nothing sent
   - *Site usage*: the teacher's page links to anonymous counts of the last 7, 30 or 90 days: visits per day, the
     steps from arriving to practising, and the pages, board tools, practice skills, referring sites, screens,
     languages and script errors seen most. Only names and numbers are kept: no cookie, no visitor id, no address —

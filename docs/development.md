@@ -107,6 +107,7 @@ src/model/breaks.ts       where it breaks: three right in a row on a skill made 
 src/math/whereItBreaks.ts the worked answers to judge: the right working, or one with a trap or slip worked in, and the mistakes offered
 src/model/arms.ts         what a class tests: the features, the two arms, the condition each arm practises in
 src/model/stuckList.ts    the stuck list: ten questions without three right in a row, the reason (mistake, ticked idea, weakest idea), groups
+src/model/parentReport.ts the parent report (#1097): the two or three weakest skills answered on, each with the level that breaks
 src/model/pace.ts         relative response time: question norms, the three-layer pace model, speed-weighted EMA (rejected), a change of pace
 src/model/conceptGraph.ts the ideas inside a skill: fractions and arithmetic, and signed numbers, powers, brackets, order of operations, rounding; each mistake's idea
 src/math/orderOps.ts      order of operations worked the right way or as a known mistake would, for the generator and for reading a question's ideas
