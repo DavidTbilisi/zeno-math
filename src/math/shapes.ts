@@ -2489,6 +2489,17 @@ function divisiblePreview(): Piece[] {
   ];
 }
 
+function primeVennPreview(): Piece[] {
+  // Two overlapping circles: 18's 3 alone on the left, the shared 2 × 3 in the middle, 24's 2² alone on the right.
+  return [
+    ellipse(60, 70, 58, 58, { fill: FILL.blue, color: "#1971c2", width: 2 }),
+    ellipse(124, 70, 58, 58, { fill: FILL.yellow, color: "#e8590c", width: 2 }),
+    text(30, 70, "3", 20),
+    text(92, 70, "2·3", 20),
+    text(156, 70, "2²", 20),
+  ];
+}
+
 function primeSlicePreview(): Piece[] {
   // 21 with a stroke across it and its pieces 3 and 7 in green beside it; 13, a prime, left whole.
   return [
@@ -3104,6 +3115,7 @@ export const SHAPES: readonly ShapeDef[] = [
   { id: "liveTarget", build: targetPreview, live: "target" },
   { id: "liveCloserTo", build: closerToPreview, live: "closerTo" },
   { id: "liveDivisible", build: divisiblePreview, live: "divisible" },
+  { id: "livePrimeVenn", build: primeVennPreview, live: "primeVenn" },
   { id: "livePrimeSlice", build: primeSlicePreview, live: "primeSlice" },
   { id: "liveKakooma", build: kakoomaPreview, live: "kakooma" },
   { id: "liveRainPlus", build: rainPlusPreview, live: "rainPlus" },

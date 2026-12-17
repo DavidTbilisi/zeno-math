@@ -5394,6 +5394,7 @@ export const en = {
       liveTarget: "Make the target: cards and signs",
       liveCloserTo: "Closer to? Benchmarks against the clock",
       liveDivisible: "Divisible by? Tap every divisor",
+      livePrimeVenn: "Prime Venn: gcd and lcm from prime factors",
       livePrimeSlice: "Prime slice: cut the numbers that aren't prime",
       liveKakooma: "Kakooma: find the sum of two others",
       liveRainPlus: "Number rain: + and − facts before they land",
@@ -5922,6 +5923,20 @@ export const en = {
       jumps: "Jumps",
       together: "Move together",
       colors: ["blue", "orange", "green", "purple"],
+    },
+    primeVenn: {
+      first: "First number",
+      second: "Second number",
+      pair: "Pair a {p} from {n} into the middle",
+      unpair: "Take a {p} back out of the middle",
+      noPair: "{n} has no {p} left to pair with: only a prime in both circles goes in the middle.",
+      hint: "Tap a prime that is in both circles to pair it into the middle.",
+      gcd: "gcd = {e}: the middle, each shared prime to its smaller power.",
+      lcm: "lcm = {e}: everything, each prime to its larger power.",
+      uses: "{a}/{b} = {p}/{q} (both ÷ {g}); common denominator {l} = {a} × {x} = {b} × {y}.",
+      gcdIs: "gcd = {v}",
+      lcmIs: "lcm = {v}",
+      product: "{a} × {b} = lcm × gcd = {l} × {g} = {ab}: a × b counts the middle twice, once in each circle.",
     },
     // The words every game on the board shares; each game's own are under its name.
     game: {

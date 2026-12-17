@@ -51,6 +51,7 @@ export const MENUS: MenuGroup[] = [
           { live: "signArrow", icon: "↻" },
           { live: "signPattern", icon: "⟋" },
           { live: "division", icon: "÷" },
+          { live: "primeVenn", icon: "◎" },
           { live: "rootZoom", icon: "√" },
           { live: "absLine", icon: "|x|" },
         ], shapes: ["numberLine", "barModel", "partWhole", "multiplicationSquare"],

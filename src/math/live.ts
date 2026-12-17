@@ -10,6 +10,7 @@ import type { LiveQuickLook } from "./quickLook";
 import type { LiveTarget } from "./target";
 import type { LiveNear } from "./benchmark";
 import type { LiveDivisible } from "./divisible";
+import type { LivePrimeVenn } from "./primeVenn";
 import type { LivePrimeSlice } from "./primeSlice";
 import type { LiveKakooma } from "./kakooma";
 import { rainStart, type LiveRain } from "./numberRain";
@@ -641,6 +642,7 @@ export type LiveStates = {
   target: LiveTarget;
   closerTo: LiveNear;
   divisible: LiveDivisible;
+  primeVenn: LivePrimeVenn;
   primeSlice: LivePrimeSlice;
   kakooma: LiveKakooma;
   rainPlus: LiveRain;
@@ -856,6 +858,7 @@ export const LIVE_SIZES: Record<LiveKind, [number, number]> = {
   target: [640, 430],
   closerTo: [640, 520],
   divisible: [600, 510],
+  primeVenn: [660, 600],
   primeSlice: [640, 560],
   kakooma: [600, 600],
   rainPlus: [640, 680],
@@ -1072,6 +1075,7 @@ export function initialLive<K extends LiveKind>(kind: K): LiveStates[K] {
     quickLook: { mode: "puzzle", stage: 0, level: 1, seed: 1, i: 0, results: [], phase: "ready", answer: null, relooked: false, streak: 0, said: null },
     target: { mode: "puzzle", stage: 0, level: 1, seed: 1, sum: [], ways: [], hinted: false, streak: 0, said: null },
     closerTo: { mode: "puzzle", stage: 0, level: 1, seed: 1, i: 0, results: [], picked: null, streak: 0, said: null },
+    primeVenn: { a: 18, b: 24, both: [] },
     divisible: { mode: "puzzle", stage: 0, level: 1, seed: 1, chosen: [], wrong: [], misses: 0, hint: null, done: false, streak: 0, said: null },
     primeSlice: { mode: "puzzle", stage: 0, level: 1, seed: 1, done: false, cuts: 0, spared: 0, slips: 0, marks: [], streak: 0, said: null },
     kakooma: { mode: "puzzle", stage: 0, level: 1, seed: 1, solved: [], wrong: null, misses: 0, hinted: false, streak: 0, said: null },
