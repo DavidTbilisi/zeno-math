@@ -4,6 +4,7 @@
 // a claim true or false, with a counterexample when false. Uses the proof answer kinds of src/math/proofs.ts.
 import { fill } from "../chart";
 import type { Exercise, Gen, Part, Trap } from "../practiceTypes";
+import { proofRows, type ProofRow } from "../proofPics";
 import {
   CLAIM_TEX,
   CLAIMS,
@@ -34,20 +35,10 @@ const shuffled = <T>(r: Rng, xs: readonly T[]) => {
   }
   return a;
 };
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-
 /** The lines of a proof, each with its letter or number in front; one line may be marked. */
 export function linesPic(claim: string, tags: string[], lines: string[], marked = -1): Exercise["pic"] {
-  const H = 24;
-  const rows = lines
-    .map((l, i) => {
-      const y = 34 + i * H;
-      const mark = i === marked ? `<rect x="0" y="${y - 16}" width="600" height="${H - 2}" rx="4" fill="#fff3bf"/>` : "";
-      return `${mark}<text x="6" y="${y}" font-size="14" font-weight="700" fill="#1971c2">${esc(tags[i])}</text><text x="34" y="${y}" font-size="14" fill="#1e1e1e">${esc(l)}</text>`;
-    })
-    .join("");
-  const svg = `<text x="6" y="12" font-size="13" font-style="italic" fill="#495057">${esc(claim)}</text>${rows}`;
-  return { svg: (x: number, y: number) => `<g transform="translate(${x} ${y})">${svg}</g>`, h: 34 + lines.length * H, w: 600 };
+  const pic = proofRows(claim, lines.map((text, i) => ({ tag: tags[i], text, tone: i === marked ? "mark" : "plain" })));
+  return { svg: (x: number, y: number) => `<g transform="translate(${x} ${y})">${pic.body}</g>`, h: pic.h, w: pic.w };
 }
 export const numbers = (n: number) => Array.from({ length: n }, (_, i) => `${i + 1}.`);
 
@@ -60,15 +51,20 @@ export function orderLines(p: { claim: string; lines: string[]; wrong: string },
   const seq = Array.from({ length: n }, (_, k) => at(k));
   const slip = seq.map((v, k) => (k === mimics ? at(n) : v));
   const traps: Trap[] = [{ id: "lookAlikeLine", a: { k: "lines", count: n + 1, seq: slip }, vars: { x: LINE_LETTERS[at(n)], y: LINE_LETTERS[at(mimics)] } }];
+  // The solution: the proof's lines in order under their letters, and the look-alike struck out after them.
+  const rows: ProofRow[] = [...p.lines.map((text, k) => ({ tag: LINE_LETTERS[at(k)], text, tone: "right" as const })), { tag: LINE_LETTERS[at(n)], text: p.wrong, tone: "out" }];
+  const steps = [seq.map((i) => `\\text{${LINE_LETTERS[i]}}`).join(" \\to ")];
   return {
     prompt: "",
     q: "",
     pic: linesPic(p.claim, shown.map((_, i) => `${LINE_LETTERS[i]}`), shown.map((k) => (k === n ? p.wrong : p.lines[k]))),
+    // The letters in order are the answer shown above it, so the picture is the whole solution.
+    solution: { kind: "proof", spec: { claim: p.claim, rows, steps: [] } },
     answer: { k: "lines", count: n + 1, seq, traps },
     show: `\\text{${linesText(seq)}}`,
     plain: linesText(seq),
     format: "lines",
-    steps: [seq.map((i) => `\\text{${LINE_LETTERS[i]}}`).join(" \\to ")],
+    steps,
   };
 }
 export const orderPart = (id: ProofId, r: Rng, W: ProofWords): Part => ({ ...orderLines(W.proofs[id], PROOFS[id].mimics, r), prompt: fill(W.prompt.order, { claim: W.proofs[id].claim }) });
@@ -84,6 +80,8 @@ export function reasonLines(p: { claim: string; lines: string[] }, reasons: read
     prompt: fill(W.prompt.reason, { m: m + 1 }),
     q: "",
     pic: linesPic(p.claim, numbers(p.lines.length), p.lines, m),
+    // The solution: the marked line with its reason written under it.
+    solution: { kind: "proof", spec: { claim: p.claim, rows: p.lines.map((text, i) => ({ tag: `${i + 1}.`, text, ...(i === m ? { tone: "mark", note: W.reasons[right] } : {}) })), steps: [] } },
     answer: { k: "pick", options, right: opts.indexOf(right) },
     show: `\\text{${W.reasons[right]}}`,
     plain: W.reasons[right],
@@ -103,6 +101,8 @@ export function flawLines(p: { claim: string; lines: string[] }, f: { first: num
     prompt: fill(W.prompt.flaw, { claim: p.claim }),
     q: "",
     pic: linesPic(p.claim, numbers(p.lines.length), p.lines),
+    // The solution: the first wrong line in red, with why underneath.
+    solution: { kind: "proof", spec: { claim: p.claim, rows: p.lines.map((text, i) => ({ tag: `${i + 1}.`, text, tone: i === f.first ? "wrong" : "plain" })), steps: [`${f.first + 1}:\\ ${tex}`] } },
     answer: { k: "pick", options, right: f.first, traps },
     show: `${f.first + 1}`,
     plain: `${f.first + 1}`,

@@ -124,6 +124,12 @@ export async function renderSolution(sol: { kind: SolutionKind; spec: unknown },
       const spec = s as import("./dataGraphs").DiagramSolution & { steps: string[] };
       return (await import("./dataGraphs")).renderDiagram(spec, (await import("./practice")).renderSteps(spec.steps));
     }
+    case "proof": {
+      // The proof drawn as it should be: in order, with what the question asked about marked, and the working beneath.
+      const spec = s as import("./proofPics").ProofSolution;
+      const { latexToSvg } = await import("./latex");
+      return (await import("./proofPics")).renderProof(spec, spec.steps.map((st) => latexToSvg(st)));
+    }
     case "arc": {
       const spec = s as import("./arcs").ArcSolution;
       return (await import("./arcs")).renderArc(spec, (await import("./practice")).renderSteps(spec.steps));
