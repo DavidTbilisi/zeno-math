@@ -107,3 +107,20 @@ test("every proof, faulty proof and claim has its words in every language, line 
       }
   }
 });
+
+test("the proof pictures stay narrow, and the solution draws the proof in order with the look-alike struck out", async () => {
+  const { renderProof } = await import("../src/math/proofPics.ts");
+  for (const words of [en, ka, ru]) {
+    for (const id of Object.keys(PROOFS) as ProofId[]) {
+      const part = orderPart(id, rngOf(3), words.pracWords.proofs);
+      // A wide picture is shrunk to fit a phone's card, and its text with it.
+      assert.ok(part.pic && part.pic.w <= 300, id);
+      assert.equal(part.solution?.kind, "proof");
+      const spec = part.solution?.spec as { claim: string; rows: { tag: string; text: string; tone?: "right" | "out" }[]; steps: string[] };
+      const W = words.pracWords.proofs.proofs[id];
+      assert.deepEqual(spec.rows.filter((r) => r.tone === "right").map((r) => r.text), W.lines, id);
+      assert.deepEqual(spec.rows.filter((r) => r.tone === "out").map((r) => r.text), [W.wrong], id);
+      assert.match(renderProof(spec, []).svg, /<line /);
+    }
+  }
+});
