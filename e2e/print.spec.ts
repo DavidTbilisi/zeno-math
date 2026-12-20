@@ -1,6 +1,8 @@
 // The class's tests on paper: all three forms and their answer keys, and nothing else when printed. The preview is a
 // page of its own (#562): it has an address, and Back closes it.
 import { expect, test } from "@playwright/test";
+import { en } from "../src/locales/en.ts";
+import { check, exercise, trapInputs } from "../src/math/practice.ts";
 import { signIn } from "./helpers.ts";
 
 test("a teacher prints the three test forms with answer keys", async ({ browser, request }) => {
@@ -83,6 +85,15 @@ test("a parent report names the weakest skills answered on, fits one page, and a
       };
       expect((await request.post("/api/attempts", { data })).status()).toBe(201);
     }
+  // The same known mistake on two fractions questions.
+  const traps = Array.from({ length: 300 }, (_, i) => i + 1).flatMap((seed) => trapInputs(exercise("fractions", 1, seed, en.pracWords)).filter((t) => t.id === "addAcross").slice(0, 1).map((t) => ({ seed, input: t.input }))).slice(0, 2);
+  for (const { seed, input } of traps) {
+    const data = {
+      clientId: `report-${Date.now()}-${n++}`, student: answered.code, skill: "fractions", level: 1, seed, review: false, outcome: "revealed", solutionViewed: true,
+      msTotal: 9000, shownAt: Date.now() - 9000, answers: [{ input, verdict: "wrong", ms: 9000 }], policy: "free",
+    };
+    expect((await request.post("/api/attempts", { data })).status()).toBe(201);
+  }
   const students = (await (await request.get(`/api/research/dashboard?class=${code}`, { headers })).json()).students as { id: string; code: string }[];
   const idOf = (c: string) => students.find((s) => s.code === c)!.id;
 
@@ -98,6 +109,11 @@ test("a parent report names the weakest skills answered on, fits one page, and a
   await expect(sheet).toContainText("No placement yet");
   await expect(sheet.locator(".report-link").first()).toContainText("#/practice/");
   await expect(sheet).not.toContainText("%");
+  // Only the repeated mistake is shown: the child's latest answer with it, and the checker's words.
+  const mistake = sheet.locator(".report-mistake");
+  await expect(mistake).toHaveCount(1);
+  await expect(mistake).toContainText(`Your child's answer: ${traps[1].input}`);
+  await expect(mistake).toContainText(check(exercise("fractions", 1, traps[1].seed, en.pracWords), traps[1].input, en.pracWords).hint!);
 
   // On paper: one A4 page.
   await page.emulateMedia({ media: "print" });

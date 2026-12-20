@@ -4,6 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DEMO_SEED, DEMO_SKILLS, DEMO_STUDENTS, demoClass } from "../src/model/demoClass.ts";
 import { weakestSkills } from "../src/model/parentReport.ts";
+import { mistakeOf } from "../server/marking.ts";
 
 const demo = demoClass();
 
@@ -26,6 +27,12 @@ test("a full class: every student has answers on the skills, both tests and a re
   }
   assert.ok(data.tests.started.pre !== null && data.tests.started.post !== null);
   assert.equal(data.tests.started.delayed, null);
+});
+
+test("the mistakes its parent reports show are ones the checker recognises, and every report has one", () => {
+  const { klass, data } = demo;
+  for (const e of Object.values(data.students[0].repeats)) assert.ok(mistakeOf({ ...e, level: e.level as 1 | 2 | 3 }, e.input), `${e.skill}: ${e.input}`);
+  for (const s of data.students) assert.ok(weakestSkills(s.mastery, klass.skills).some((x) => s.repeats[x.skill]), `${s.id}'s report names a mistake`);
 });
 
 test("believable: different weakest skills, every mark, and the class better after practice", () => {

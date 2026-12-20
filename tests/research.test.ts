@@ -539,6 +539,22 @@ test("the dashboard: mastery for every student and skill, the two groups, and th
   assert.deepEqual(bins.map((b: { n: number; observed: number }) => [b.n, b.observed]), [[4, 0], [4, 1]]);
 });
 
+test("a mistake repeated on a weakest skill reaches the parent report with its latest answer, until three right in a row", async () => {
+  const { code } = (await call("POST", "/api/classes", { skills: ["fractions"] }, TEACHER)).body;
+  const { code: child } = (await call("POST", "/api/students", { class: code })).body;
+  const [first, second] = Array.from({ length: 300 }, (_, i) => i + 1)
+    .flatMap((seed) => trapInputs(exercise("fractions", 1, seed, en.pracWords)).filter((t) => t.id === "addAcross").slice(0, 1).map((t) => ({ seed, input: t.input })));
+  const post = async (x: Record<string, unknown>) => assert.equal((await call("POST", "/api/attempts", attempt(child, { skill: "fractions", level: 1, ...x }))).status, 201);
+  const wrong = (q: { seed: number; input: string }) => post({ seed: q.seed, outcome: "revealed", solutionViewed: true, answers: [{ input: q.input, verdict: "wrong", ms: 9000 }] });
+  const repeats = async () => (await call("GET", `/api/research/dashboard?class=${code}`, undefined, TEACHER)).body.students[0].repeats;
+  await wrong(first);
+  assert.deepEqual(await repeats(), {}, "once is a slip");
+  await wrong(second);
+  assert.deepEqual(await repeats(), { fractions: { skill: "fractions", level: 1, ...second } });
+  for (let seed = 1; seed <= 3; seed++) await post({ seed, answers: [{ input: exercise("fractions", 1, seed, en.pracWords).plain, verdict: "correct", ms: 4000 }] });
+  assert.deepEqual(await repeats(), {}, "a mistake they got over isn't named");
+});
+
 test("the stuck list: ten questions without three right in a row, why, grouped, and off the list when seen or after a streak", async () => {
   const { code } = (await call("POST", "/api/classes", { skills: ["fractions"] }, TEACHER)).body;
   const join = async () => (await call("POST", "/api/students", { class: code })).body as { code: string };

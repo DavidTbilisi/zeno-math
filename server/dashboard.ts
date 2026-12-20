@@ -24,6 +24,8 @@ import type { Arm, Feature } from "../src/model/arms.ts";
 import { TEST_PHASES, type TestPhase } from "../src/model/testForms.ts";
 import { becauseOf, groupByReason, isStuckNow, sinceLastStreak, type Because, type Example } from "../src/model/stuckList.ts";
 import type { MistakeId } from "../src/math/mistakes.ts";
+import { weakestSkills } from "../src/model/parentReport.ts";
+import { STUCK_WITHIN } from "../src/model/stuck.ts";
 import { stmt } from "./db.ts";
 import { mistakeOf } from "./marking.ts";
 import { homeworkOverview } from "./homework.ts";
@@ -52,6 +54,27 @@ const classAttempts = (db: DatabaseSync, classCode: string) => stmt(db, `
 `).all(classCode) as AttemptRow[];
 /** Right first time, wrong, or nothing to say, by the rule the model learns by. */
 const verdict = (a: AttemptRow) => evidence(a.counted, a.outcome, a.first_correct === 1, a.faded !== null || a.breaks !== null);
+
+/** The mistakes the checker names in a question's wrong answers, each with the answer that gave it. */
+const mistakesIn = (t: Pick<AttemptRow, "skill" | "level" | "seed" | "answers">) => (JSON.parse(t.answers) as { input: string; verdict: string }[]).flatMap((x): { mistake: MistakeId; example: Example }[] => {
+  if (x.verdict !== "wrong") return [];
+  const mistake = mistakeOf({ skill: t.skill, level: t.level, seed: t.seed }, x.input);
+  return mistake ? [{ mistake, example: { skill: t.skill, level: t.level, seed: t.seed, input: x.input } }] : [];
+});
+
+/**
+ * The mistake a student repeats on a skill now, as its latest wrong answer (the parent report shows it). Only since
+ * they last had three right in a row, so a mistake they got over isn't named, and at most the last ten questions, as
+ * the checker rebuilds each one every time the teacher page loads.
+ */
+function repeatedNow(mine: readonly AttemptRow[], skill: SkillId): Example | undefined {
+  const tries = mine.flatMap((a) => {
+    const correct = a.skill === skill ? verdict(a) : null;
+    return correct === null ? [] : [{ ...a, correct, hard: undefined }];
+  });
+  const because = becauseOf(sinceLastStreak(tries).slice(-STUCK_WITHIN), mistakesIn);
+  return because?.kind === "mistake" ? because.example : undefined;
+}
 
 export function dashboard(db: DatabaseSync, classCode: string) {
   const klass = stmt(db, "SELECT code, name, skills, feature, created_at AS createdAt FROM classes WHERE code = ?").get(classCode) as
@@ -88,6 +111,11 @@ export function dashboard(db: DatabaseSync, classCode: string) {
     const spacing = currentSpacing(db, s.id);
     const verdicts = mine.map(verdict).filter((v) => v !== null);
     const test = scores.get(s.id) ?? {};
+    // The chance of a right first answer at each level, and how many answers on the skill it rests on.
+    const mastery = Object.fromEntries(skills.map((k) => {
+      const m = model.mastery(`s${s.id}`, k);
+      return [k, { p: [m.p[1], m.p[2], m.p[3]], n: m.n }];
+    }));
     return {
       id: `s${s.id}`,
       code: s.code,
@@ -109,11 +137,12 @@ export function dashboard(db: DatabaseSync, classCode: string) {
       delayed: test.delayed ? { ...test.delayed, complete: complete(test.delayed) } : null,
       rightFirst: share(verdicts),
       lastAt: mine.at(-1)?.created_at ?? null,
-      // The chance of a right first answer at each level, and how many answers on the skill it rests on.
-      mastery: Object.fromEntries(skills.map((k) => {
-        const m = model.mastery(`s${s.id}`, k);
-        return [k, { p: [m.p[1], m.p[2], m.p[3]], n: m.n }];
-      })),
+      mastery,
+      /** On the skills their parent report names, the mistake the student repeats, where there is one. */
+      repeats: Object.fromEntries(weakestSkills(mastery, skills).flatMap(({ skill }) => {
+        const example = repeatedNow(mine, skill);
+        return example ? [[skill, example]] : [];
+      })) as Partial<Record<SkillId, Example>>,
       /** Each of the class's skills the student has mastered: kept once right on a review days later, again after a wrong one. */
       holds: Object.fromEntries(skills.flatMap((k) => {
         const h = holdOf(spacing[k]);
@@ -245,17 +274,12 @@ function stuckList(db: DatabaseSync, classCode: string, students: readonly { id:
     const since = sinceLastStreak(tries, seen.get(k));
     if (!isStuckNow(since)) continue;
     const { student_id: id, skill } = tries[0];
-    const mistakes = (t: Tried) => (JSON.parse(t.answers) as { input: string; verdict: string }[]).flatMap((x) => {
-      if (x.verdict !== "wrong") return [];
-      const mistake = mistakeOf({ skill: t.skill, level: t.level, seed: t.seed }, x.input);
-      return mistake ? [{ mistake, example: { skill: t.skill, level: t.level, seed: t.seed, input: x.input } as Example }] : [];
-    }) satisfies { mistake: MistakeId; example: Example }[];
     let weakest: { idea: string; known: number } | undefined;
     if (hasIdeas(skill)) {
       const ideas = currentIdeas(db, id);
       for (const idea of SKILL_IDEAS[skill]) if (!weakest || knownOf(ideas, idea) < weakest.known) weakest = { idea, known: knownOf(ideas, idea) };
     }
-    rows.push({ student: `s${id}`, code: codes.get(id)!, skill, answers: since.length, through: since.at(-1)!.id, because: becauseOf(since, mistakes, weakest) });
+    rows.push({ student: `s${id}`, code: codes.get(id)!, skill, answers: since.length, through: since.at(-1)!.id, because: becauseOf(since, mistakesIn, weakest) });
   }
   return groupByReason(rows);
 }

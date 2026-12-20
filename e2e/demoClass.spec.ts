@@ -24,6 +24,12 @@ test("a new teacher opens the demo class: a filled heatmap, the tests and a pare
   await expect(page).toHaveURL(/#\/teacher\/demo\/report\/s3\/print$/);
   await expect(page.getByRole("note")).toContainText("Sample data");
   await expect(page.locator(".report-skills > li")).toHaveCount(3);
+  // The fullest a report gets: a repeated mistake on all three skills, one with a drawing, still on one A4 page.
+  await expect(page.locator(".report-mistake")).toHaveCount(3);
+  await page.emulateMedia({ media: "print" });
+  const pdf = await page.pdf({ format: "A4" });
+  expect((pdf.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length).toBe(1);
+  await page.emulateMedia({ media: "screen" });
   await page.getByRole("link", { name: "← Back to the class" }).click();
   await expect(page).toHaveURL(/#\/teacher\/demo$/);
   expect(classCalls).toEqual([]);
