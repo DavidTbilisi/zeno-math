@@ -26,7 +26,7 @@ export function HomeworkCard({ klass, data, api, t, lang, showCodes, onChanged }
   const [topic, setTopic] = useState<SkillId | "">("");
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
-  const { open, study, rows } = data.homework;
+  const { open, study, mayReturn, rows } = data.homework;
   const students = new Map(data.students.map((s) => [s.id, s]));
   const nameOf = (id: string) => studentName(id, students.get(id), showCodes ? students.get(id)?.code : undefined);
   const skillName = (k: SkillId) => t.pracWords.skills[k];
@@ -67,7 +67,7 @@ export function HomeworkCard({ klass, data, api, t, lang, showCodes, onChanged }
       {!study && (
         <p className="hint study-off">
           {w.studyOff}{" "}
-          {!rows.length && !data.games.assigned.length && !Object.keys(data.games.stars).length && <button className="btn small" disabled={busy} onClick={() => void switchStudy(true)}>{w.studyBack}</button>}
+          {mayReturn && <button className="btn small" disabled={busy} onClick={() => void switchStudy(true)}>{w.studyBack}</button>}
         </p>
       )}
       {!open ? (

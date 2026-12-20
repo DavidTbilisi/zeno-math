@@ -210,8 +210,9 @@ export function teacherApi() {
   const headers: Record<string, string> = {};
   return {
     classes: () => req<ClassSummary[]>("GET", "/api/classes", undefined, false, headers),
-    create: (name: string, skills?: string[], testLength?: number, feature?: Feature) =>
-      req<ClassSummary>("POST", "/api/classes", { name, skills, testLength, feature }, false, headers),
+    /** study: what the class tests and how long its tests are; null for a class out of the study. */
+    create: (name: string, skills: string[] | undefined, study: { testLength: number; feature: Feature } | null) =>
+      req<ClassSummary>("POST", "/api/classes", { name, skills, study: !!study, ...study }, false, headers),
     /** Moves the class on; minutes starts a timed session. */
     setPhase: (code: string, phase: Phase, minutes?: number) =>
       req<{ phase: Phase; sessionEnds: number | null }>("POST", `/api/classes/${encodeURIComponent(code)}/phase`, { phase, minutes }, false, headers),
@@ -254,7 +255,7 @@ export function teacherApi() {
       req<Payment>("POST", `/api/classes/${encodeURIComponent(code)}/payments`, payment, false, headers),
     /** Takes out a payment entered by mistake. */
     unpay: (code: string, id: number) => req<void>("POST", `/api/classes/${encodeURIComponent(code)}/payments`, { id, remove: true }, false, headers),
-    /** Takes the class out of the study or puts it back (409 back in once it has had homework). */
+    /** Takes the class out of the study or puts it back (409 back in when mayReturn is false). */
     study: (code: string, study: boolean) =>
       req<{ study: boolean }>("POST", `/api/classes/${encodeURIComponent(code)}/study`, { study }, false, headers),
     /** A test written on paper, typed in: one answer per question in the printout's order, "" for one left blank. */

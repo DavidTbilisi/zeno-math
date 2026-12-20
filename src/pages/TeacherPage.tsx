@@ -134,6 +134,8 @@ export function TeacherPage() {
   const [showNumbers, setShowNumbers] = useState(false);
   const [showCodes, setShowCodes] = useState(false);
   const [showTable, setShowTable] = useState(false);
+  // Most classes are taught, not studied, so a new one is out of the study unless the teacher ticks it.
+  const [inStudy, setInStudy] = useState(false);
   const [testLength, setTestLength] = useState(DEFAULT_TEST_LENGTH);
   const [feature, setFeature] = useState<Feature>("policy");
   const [minutes, setMinutes] = useState(20);
@@ -207,9 +209,10 @@ export function TeacherPage() {
 
   const create = async () => {
     try {
-      const made = await api.create(name.trim(), picks.length ? picks : undefined, testLength, feature);
+      const made = await api.create(name.trim(), picks.length ? picks : undefined, inStudy ? { testLength, feature } : null);
       setName("");
       setPicks([]);
+      setInStudy(false);
       setTestLength(DEFAULT_TEST_LENGTH);
       setFeature("policy");
       setClasses(await api.classes());
@@ -441,8 +444,8 @@ export function TeacherPage() {
                     <button className={`class-item${c.code === selected ? " selected" : ""}`} aria-pressed={c.code === selected} onClick={() => setSelected(c.code)}>
                       <strong>{c.name}</strong>
                       <span className="mono small">{c.code}</span>
-                      <span className="muted small">{w.features[c.feature].name}{!c.study && ` · ${w.notInStudy}`}</span>
-                      <span className="muted small">{fill(w.studentsCount, { n: c.students, a: c.on, f: c.off })}</span>
+                      <span className="muted small">{c.study ? w.features[c.feature].name : w.notInStudy}</span>
+                      <span className="muted small">{fill(c.study ? w.studentsCount : w.studentsTotal, { n: c.students, a: c.on, f: c.off })}</span>
                     </button>
                   </li>
                 ))}
@@ -463,20 +466,29 @@ export function TeacherPage() {
                 <span>{w.className}</span>
                 <input value={name} onChange={(e) => setName(e.target.value)} maxLength={100} />
               </label>
+              <label className="check">
+                <input type="checkbox" checked={inStudy} onChange={(e) => setInStudy(e.target.checked)} />
+                <span>{w.inStudy}</span>
+              </label>
+              <span className="hint">{inStudy ? w.inStudyHint : w.teachingHint}</span>
+              {inStudy && (
+                <>
+                  <label className="field">
+                    <span>{w.testLength}</span>
+                    <input type="number" min={MIN_TEST_LENGTH} max={MAX_TEST_LENGTH} value={testLength}
+                      onChange={(e) => setTestLength(Math.min(MAX_TEST_LENGTH, Math.max(MIN_TEST_LENGTH, Math.round(Number(e.target.value) || DEFAULT_TEST_LENGTH))))} />
+                  </label>
+                  <label className="field">
+                    <span>{w.feature}</span>
+                    <select value={feature} onChange={(e) => setFeature(e.target.value as Feature)}>
+                      {FEATURES.map((f) => <option key={f} value={f}>{w.features[f].name}</option>)}
+                    </select>
+                  </label>
+                  <span className="hint">{w.features[feature].hint} {w.featureHint}</span>
+                </>
+              )}
               <details className="new-class-more">
               <summary>{w.moreSettings}</summary>
-              <label className="field">
-                <span>{w.testLength}</span>
-                <input type="number" min={MIN_TEST_LENGTH} max={MAX_TEST_LENGTH} value={testLength}
-                  onChange={(e) => setTestLength(Math.min(MAX_TEST_LENGTH, Math.max(MIN_TEST_LENGTH, Math.round(Number(e.target.value) || DEFAULT_TEST_LENGTH))))} />
-              </label>
-              <label className="field">
-                <span>{w.feature}</span>
-                <select value={feature} onChange={(e) => setFeature(e.target.value as Feature)}>
-                  {FEATURES.map((f) => <option key={f} value={f}>{w.features[f].name}</option>)}
-                </select>
-              </label>
-              <span className="hint">{w.features[feature].hint} {w.featureHint}</span>
               <span className="hint">{w.skillsHint}</span>
               <div className="snippets">
                 {AREAS.map((a) => (
@@ -510,8 +522,8 @@ export function TeacherPage() {
               <section className="class-head">
                 <div className="class-head-name">
                   <h2>{current.name}</h2>
-                  <p className="muted">{fill(tw.feature, { feature: w.features[current.feature].name })}{!current.study && ` · ${w.notInStudy}`}</p>
-                  <p className="muted small">{fill(w.studentsCount, { n: current.students, a: current.on, f: current.off })}</p>
+                  <p className="muted">{current.study ? fill(tw.feature, { feature: w.features[current.feature].name }) : w.notInStudy}</p>
+                  <p className="muted small">{fill(current.study ? w.studentsCount : w.studentsTotal, { n: current.students, a: current.on, f: current.off })}</p>
                 </div>
                 <div className="class-head-code">
                   <p className="class-code">

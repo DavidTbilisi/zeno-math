@@ -62,6 +62,7 @@ test("a teacher makes a class, a student joins and practises, and the pre-test r
   await signIn(teacher);
   await teacher.reload();
   await teacher.locator(".new-class").getByLabel("Name").fill("E2E class");
+  await teacher.locator(".new-class").getByLabel(en.teacher.inStudy).check();
   await teacher.locator(".new-class summary").click();
   await teacher.locator(".new-class").getByLabel("Questions per test").fill("4");
   await teacher.locator(".new-class").getByRole("button", { name: "Algebra" }).click();
@@ -125,6 +126,10 @@ test("the join link fills the class code in; one account is one record on every 
   const link = await teacher.getByRole("textbox", { name: "Join link" }).inputValue();
   expect(link).toMatch(new RegExp(`#/join/${code}$`));
   await expect(teacher.getByRole("img", { name: "QR code of the join link" })).toBeVisible();
+  // Made without ticking the study, the class has its homework open.
+  await expect(teacher.locator(".class-head")).toContainText(en.teacher.notInStudy);
+  await teacher.getByRole("tab", { name: "Homework" }).click();
+  await expect(teacher.getByRole("button", { name: en.teacher.homeworkMake })).toBeVisible();
   // The QR code grows in place for the class to scan, with no dialog over the page, and the same click shrinks it.
   const show = teacher.getByRole("button", { name: "Show to the class" });
   await show.click();
@@ -368,6 +373,9 @@ test("a teacher tests spaced review in a class: two arms, the delayed post-test 
   await teacher.goto("/#/teacher");
   const form = teacher.locator(".new-class");
   await form.getByLabel("Name").fill(name);
+  // What a class tests shows only for a class in a study.
+  await expect(form.getByLabel("What to test")).toHaveCount(0);
+  await form.getByLabel(en.teacher.inStudy).check();
   await form.locator("summary").click();
   await form.getByLabel("Questions per test").fill("4");
   await form.getByLabel("What to test").selectOption("spaced");

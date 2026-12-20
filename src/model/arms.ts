@@ -55,5 +55,11 @@ export const conditionOf = (feature: Feature, arm: Arm): "adaptive" | "fixed" =>
 export const hasFeature = (klass: { feature: Feature; arm: Arm }, f: Feature): boolean =>
   f === klass.feature ? klass.arm === "on" : !ON_TRIAL.includes(f);
 
+/**
+ * The arm every student of a class out of the study gets (a tutor's, say): the practice everyone has outside a study,
+ * so nobody goes without a feature for a comparison nobody makes.
+ */
+export const usualArm = (feature: Feature): Arm => (ON_TRIAL.includes(feature) ? "off" : "on");
+
 /** The arm of a student from before arms: the adaptive condition had the feature (the adaptive policy). */
 export const armOfCondition = (condition: string): Arm => (condition === "fixed" ? "off" : "on");

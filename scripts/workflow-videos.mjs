@@ -297,7 +297,7 @@ const SCENES = {
     await say(page, "Under More settings, choose what it practises: whole topics, or every skill of a grade.", 600);
     await click(page, form.locator(".new-class-more summary"), { hold: 700 });
     await click(page, form.getByRole("button", { name: "Grade 7", exact: true }), { hold: 1100 });
-    await say(page, "The class tests one feature. Leave the default unless you run a study.", 1600);
+    await say(page, "Leave \"part of a study\" off: homework then works straight away.", 1600);
     await say(page, "Create the class.", 300);
     await click(page, page.getByRole("button", { name: "Create class" }));
     await page.locator(".class-head h2", { hasText: "Class 7B" }).waitFor();
