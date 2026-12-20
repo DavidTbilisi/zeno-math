@@ -6,7 +6,7 @@
 import { timingSafeEqual } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { DatabaseSync } from "node:sqlite";
-import { accountOf, ADMIN_EMAILS, ROLES, roleOf, type Account, type Role } from "./accounts.ts";
+import { accountOf, ADMIN_EMAILS, mailApproved, ROLES, roleOf, type Account, type Role } from "./accounts.ts";
 import { normalizeCode } from "./codes.ts";
 import { stmt } from "./db.ts";
 import { HttpError, readJson, send } from "./http.ts";
@@ -97,7 +97,7 @@ const MAX_PEOPLE = 1000;
 /**
  * /api/people, an admin's: GET lists the accounts (with their roles and whether ADMIN_EMAILS fixes them as admins)
  * and the classes with their teachers, students who asked to teach first (#873); POST /api/people/<id> { role } sets an
- * account's role, which answers that ask.
+ * account's role, which answers that ask (by mail too, when it is a yes).
  */
 export async function handlePeople(req: IncomingMessage, res: ServerResponse, id: string | undefined, db: DatabaseSync) {
   const me = admin(req, db);
@@ -119,6 +119,7 @@ export async function handlePeople(req: IncomingMessage, res: ServerResponse, id
     const target = Number(id);
     // An admin can't take their own role away: there would be no one to give it back.
     if (target === me.accountId && body.role !== "admin") throw new HttpError(409, "an admin can't take away their own role");
+    if (body.role !== "student") mailApproved(db, target);
     const done = stmt(db, "UPDATE accounts SET role = ?, wants_teach = NULL WHERE id = ?").run(body.role as Role, Number.isSafeInteger(target) ? target : -1);
     return done.changes ? send(res, 200, { role: body.role }) : send(res, 404, { error: "no such account" });
   }

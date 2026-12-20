@@ -174,7 +174,8 @@ Anyone who can open Zeno can make an account at `#/account`: an email, a name an
 salted scrypt hashes, and a session is a cookie scripts can't read. Accounts need no setting.
 
 Mail is optional. With it, a new account is sent a link to confirm its address, and "Forgot your password?" sends a
-link for a new one. Set all three of:
+link for a new one. An admin hears of everyone who asks to be a teacher, and whoever asked hears when they are one. Set
+all three of:
 
 - `SMTP_HOST`: your mail provider's SMTP server. `SMTP_PORT` is 587 by default (the connection starts plain and moves
   to TLS with STARTTLS); 465 speaks TLS from the start. `SMTP_USER` and `SMTP_PASSWORD` sign in; the password is never

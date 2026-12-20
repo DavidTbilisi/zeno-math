@@ -7,9 +7,10 @@ export const mailLang = (v: unknown): MailLang => (MAIL_LANGS.includes(v as Mail
 type Message = { subject: string; text: string };
 /**
  * verify: sent when an account is made, to confirm the address. reset: sent when a new password is asked for.
- * teach: sent to the admins when someone with a confirmed address asks to be a teacher (#873).
+ * teach: sent to the admins when someone with a confirmed address asks to be a teacher (#873). approved: the answer,
+ * sent to the one who asked when an admin gives the role.
  */
-const WORDS: Record<MailLang, { verify: Message; reset: Message; teach: Message }> = {
+const WORDS: Record<MailLang, { verify: Message; reset: Message; teach: Message; approved: Message }> = {
   en: {
     verify: {
       subject: "Confirm your email for Zeno",
@@ -22,6 +23,10 @@ const WORDS: Record<MailLang, { verify: Message; reset: Message; teach: Message 
     teach: {
       subject: "{name} asks to be a teacher on Zeno",
       text: "{name} ({email}) asks to be a teacher on Zeno.\n\nTo give them the role, open \"Teachers and roles\" and press \"Make teacher\" in their row:\n\n{link}\n\nIf you don't know them, leave it: they stay a student.\n",
+    },
+    approved: {
+      subject: "You can now make classes on Zeno",
+      text: "Hello {name},\n\nYour Zeno account is now a teacher's. Open this link, type a name for your first class and press \"Create class\":\n\n{link}\n\nThen send your students the join link that the class shows.\n",
     },
   },
   ka: {
@@ -37,6 +42,10 @@ const WORDS: Record<MailLang, { verify: Message; reset: Message; teach: Message 
       subject: "{name} Zeno-ზე მასწავლებლობას ითხოვს",
       text: "{name} ({email}) Zeno-ზე მასწავლებლის როლს ითხოვს.\n\nროლის მისაცემად გახსენით „მასწავლებლები და როლები“ და მის სტრიქონში დააჭირეთ „მასწავლებლად დანიშვნას“:\n\n{link}\n\nთუ არ იცნობთ, არაფერი გააკეთოთ: ის მოსწავლედ დარჩება.\n",
     },
+    approved: {
+      subject: "უკვე შეგიძლიათ Zeno-ზე კლასების შექმნა",
+      text: "გამარჯობა, {name}!\n\nთქვენი Zeno-ს ანგარიში უკვე მასწავლებლისაა. გახსენით ბმული, ჩაწერეთ პირველი კლასის სახელი და დააჭირეთ „კლასის შექმნას“:\n\n{link}\n\nშემდეგ მოსწავლეებს გაუგზავნეთ შეერთების ბმული, რომელსაც კლასის გვერდზე ნახავთ.\n",
+    },
   },
   ru: {
     verify: {
@@ -51,11 +60,15 @@ const WORDS: Record<MailLang, { verify: Message; reset: Message; teach: Message 
       subject: "{name} просит роль учителя в Zeno",
       text: "{name} ({email}) просит роль учителя в Zeno.\n\nЧтобы дать её, откройте «Учителя и роли» и нажмите «Сделать учителем» в строке этого человека:\n\n{link}\n\nЕсли вы не знаете этого человека, ничего не делайте: роль останется прежней.\n",
     },
+    approved: {
+      subject: "Теперь вы можете создавать классы в Zeno",
+      text: "Здравствуйте, {name}!\n\nВаш аккаунт в Zeno теперь учительский. Откройте ссылку, введите название первого класса и нажмите «Создать класс»:\n\n{link}\n\nЗатем отправьте ученикам ссылку для входа в класс: она на странице класса.\n",
+    },
   },
 };
 
 /** email: the asker's address, in a teach mail. */
-export function mailWords(lang: MailLang, kind: "verify" | "reset" | "teach", name: string, link: string, email = ""): Message {
+export function mailWords(lang: MailLang, kind: "verify" | "reset" | "teach" | "approved", name: string, link: string, email = ""): Message {
   const m = WORDS[lang][kind];
   const put = (s: string) => s.replaceAll("{name}", () => name).replaceAll("{email}", () => email).replace("{link}", () => link);
   return { subject: put(m.subject), text: put(m.text) };

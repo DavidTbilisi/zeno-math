@@ -545,7 +545,7 @@ test("an ask to teach mails the admins, once, and only from a confirmed address 
   // Asked at sign-up: the admin hears of it once the address is confirmed, in the language it was confirmed in.
   const ana = device(base);
   const start0 = inbox.length;
-  await ana.call("POST", "/api/account", { email: "ana@school.example", name: "Ana", password: "long enough", teach: true });
+  await ana.call("POST", "/api/account", { email: "ana@school.example", name: "Ana", password: "long enough", teach: true, lang: "ru" });
   const token = linkToken((await mailTo("ana@school.example", start0)).text, "verify");
   assert.equal(toBoss(), 0, "an unconfirmed address tells nobody");
   const before = inbox.length;
@@ -577,6 +577,36 @@ test("an ask to teach mails the admins, once, and only from a confirmed address 
   const start4 = inbox.length;
   assert.equal((await device(base).call("PUT", "/api/account/reset", { token: reset, password: "another long one", lang: "ru" })).status, 200);
   assert.match((await mailTo("boss@school.example", start4)).text, /^Mia \(mia@school\.example\) просит роль учителя в Zeno\./);
+
+  // The admin's yes is mailed to the one who asked, in the language of the ask (Ana's at sign-up, Lev's later).
+  const boss = device(base);
+  const start5 = inbox.length;
+  await boss.call("POST", "/api/account", { email: "boss@school.example", name: "Boss", password: "long enough" });
+  await device(base).call("POST", "/api/account/verify", { token: linkToken((await mailTo("boss@school.example", start5)).text, "verify") });
+  // Nia asks but never confirms her address; Tom never asks.
+  for (const [name, teach] of [["nia", true], ["tom", false]] as const) {
+    const start = inbox.length;
+    await device(base).call("POST", "/api/account", { email: `${name}@school.example`, name, password: "long enough", teach });
+    const { text } = await mailTo(`${name}@school.example`, start);
+    if (!teach) await device(base).call("POST", "/api/account/verify", { token: linkToken(text, "verify") });
+  }
+  const people = (await boss.call("GET", "/api/people")).body.accounts as { id: number; email: string }[];
+  const setRole = async (name: string, role: string) =>
+    assert.equal((await boss.call("POST", `/api/people/${people.find((a) => a.email === `${name}@school.example`)!.id}`, { role })).status, 200);
+  const start6 = inbox.length;
+  // A no, an unconfirmed address and an account that never asked get nothing; nor does a second change of role.
+  await setRole("mia", "student");
+  await setRole("nia", "teacher");
+  await setRole("tom", "teacher");
+  await setRole("ana", "teacher");
+  const yes = await mailTo("ana@school.example", start6);
+  assert.match(yes.text, /^Здравствуйте, Ana!/);
+  assert.match(yes.text, /https:\/\/zeno\.school\.example\/\?lang=ru#\/teacher\r\n/);
+  await setRole("ana", "student");
+  await setRole("ana", "teacher");
+  await setRole("lev", "teacher");
+  assert.match((await mailTo("lev@school.example", start6)).text, /\?lang=ka#\/teacher\r\n/);
+  assert.deepEqual(inbox.slice(start6).map((m) => m.to).sort(), ["<ana@school.example>", "<lev@school.example>"]);
 });
 
 test("signing in with Google: a confirmed address signs in to its account or makes one, and takes over an unconfirmed one", async () => {

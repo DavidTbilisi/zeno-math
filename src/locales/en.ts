@@ -12828,6 +12828,7 @@ export const en = {
     notTeacherWhy: "Teachers see their students' answers, so an admin of this Zeno checks each new teacher. Ask once; the admin sees it on their list and makes your account a teacher's. Then come back here.",
     askTeach: "Ask to be a teacher",
     askedTeach: "Asked. The admin will see it; reload this page once they have answered.",
+    askedTeachMail: "Asked. You'll get an email once the admin has made your account a teacher's.",
     moreSettings: "More settings (you can leave them as they are)",
     welcome: {
       title: "Welcome! Your class in three steps",
