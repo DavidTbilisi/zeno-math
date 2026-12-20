@@ -49,20 +49,28 @@ export function homeworkOpen(db: DatabaseSync, classCode: string): boolean {
 }
 
 /**
+ * Whether a class out of the study can go back in: none of its students has had homework or games, which would already
+ * have changed their practice, and none joined while it was out, with an arm nobody drew.
+ */
+const mayReturn = (db: DatabaseSync, classCode: string) =>
+  !stmt(db, `
+    SELECT 1 FROM classes WHERE code = ?1 AND games IS NOT NULL
+    UNION ALL SELECT 1 FROM students s WHERE s.class_code = ?1 AND (s.undrawn = 1
+      OR EXISTS (SELECT 1 FROM homework h WHERE h.student_id = s.id) OR EXISTS (SELECT 1 FROM game_stars g WHERE g.student_id = s.id))
+    LIMIT 1
+  `).get(classCode);
+
+/**
  * POST /api/classes/:code/study (teacher): { study: boolean } — takes the class out of the study, or puts it back.
  * Out of the study it may have homework at any time and the all-classes exports leave it out. It goes back in only
- * while none of its students has had homework, which would already have changed their practice (409).
+ * while mayReturn says so (409).
  */
 export async function setStudy(req: IncomingMessage, res: ServerResponse, db: DatabaseSync, classCode: string) {
   const body = await readJson(req, 4096);
   if (typeof body.study !== "boolean") throw new HttpError(400, "study must be true or false");
   if (!stmt(db, "SELECT 1 FROM classes WHERE code = ?").get(classCode)) return send(res, 404, { error: "no such class" });
-  if (body.study && stmt(db, "SELECT 1 FROM homework h JOIN students s ON s.id = h.student_id WHERE s.class_code = ? LIMIT 1").get(classCode))
-    throw new HttpError(409, "the class has had homework, so it can't go back into the study");
-  // Games assigned or played (classGames.ts) have changed practice too.
-  const games = stmt(db, "SELECT games FROM classes WHERE code = ?").get(classCode) as { games: string | null };
-  if (body.study && (games.games || stmt(db, "SELECT 1 FROM game_stars g JOIN students s ON s.id = g.student_id WHERE s.class_code = ? LIMIT 1").get(classCode)))
-    throw new HttpError(409, "the class has had games assigned, so it can't go back into the study");
+  if (body.study && !mayReturn(db, classCode))
+    throw new HttpError(409, "the class has had homework or games, or students joined while it was out of the study, so it can't go back in");
   stmt(db, "UPDATE classes SET study = ? WHERE code = ?").run(body.study ? 1 : 0, classCode);
   return send(res, 200, { study: body.study });
 }
@@ -158,6 +166,8 @@ export function homeworkOverview(db: DatabaseSync, classCode: string, students: 
     open: homeworkOpen(db, classCode),
     /** Whether the class is in the study (issue #299); a class out of it has homework at any time. */
     study: inStudy(db, classCode),
+    /** Whether a class out of the study can still be put in it. */
+    mayReturn: mayReturn(db, classCode),
     rows: students.flatMap((s) => {
       const h = latest(db, s.id);
       if (!h) return [];

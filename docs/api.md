@@ -66,7 +66,7 @@ method and path on these resources must answer 404 or 405, so a route added with
 | GET | `/api/account/state[?since=REV]` | account | the progress that follows the account: `{ rev, items }`, the keys changed since revision `REV` (all of them without it); see *Accounts* |
 | PUT | `/api/account/state` | account | `{ since, items, replace? }`: the keys this browser changed, merged with what is kept; answers `{ rev, items }` with what the browser lacks |
 | GET | `/api/classes` | teacher | the teacher's classes (an admin's: every class): code, name, skills, feature, study, phase, sessionEnds, testLength, students, students per arm (`on`, `off`), attempts |
-| POST | `/api/classes` | teacher | a new class from `{ name?, skills?, testLength?, feature? }`: 201 with its code; see *Arms*. It is the teacher's own (a script's class is nobody's: admins only) |
+| POST | `/api/classes` | teacher | a new class from `{ name?, skills?, testLength?, feature?, study? }`: 201 with its code; see *Arms*, and *Homework* for `study: false`. It is the teacher's own (a script's class is nobody's: admins only) |
 | POST | `/api/classes/:code/owner` | admin | give the class to a teacher or an admin: `{ owner }`, an account id or `null` for nobody; a student's account is 409 |
 | GET | `/api/people` | admin | `{ accounts, classes, me }`: every account with `id, email, name, verified, role, wantsTeach, fixed` (students who asked to teach first) (an admin by `ADMIN_EMAILS`) and `classes` (how many it has), every class's `code, name, owner`, and the admin's own account id |
 | POST | `/api/people/:id` | admin | set an account's role: `{ role }`, `student`, `teacher` or `admin`; an admin taking away their own role is 409 |
@@ -259,14 +259,17 @@ even chance (`stretch`). Answers `201 { students, length, createdAt }`.
 Homework is extra practice, so it waits for the study: until the class has been through its delayed post-test, and
 while any test is running, the request is refused with 409 and the plan carries `homework: null`. The student answers
 it in class practice, whatever the phase, as attempts with policy `homework`; the dashboard's `homework` gives
-`{ open, study, rows: [{ student, createdAt, items }] }`, each item with the student's `outcome` and `firstCorrect`
+`{ open, study, mayReturn, rows: [{ student, createdAt, items }] }`, each item with the student's `outcome` and `firstCorrect`
 (`null` until answered), and its arms leave homework out.
 
-A class that isn't part of the study, a pilot say, can be taken out of it: `POST /api/classes/:code/study`
+A class that isn't part of the study, a tutor's say, is made with `study: false`, or taken out later: `POST /api/classes/:code/study`
 `{ study: false }` (teacher), 200 `{ study }`. It may then have homework at any time (still never while a test is
 running), and the exports of all classes (`attempts.csv` and `tests.csv` without `?class=`) leave it out; its own export
-still has it. `{ study: true }` puts it back, refused with 409 once any of its students has had homework, which has
-already changed their practice. Every class starts in the study.
+still has it. `{ study: true }` puts it back, refused with 409 once any of its students has had homework or games,
+which have already changed their practice, or has joined while it was out (the dashboard's `homework.mayReturn` says
+which). A student who joins a class out of the study isn't given a random arm: they get the usual practice, with every
+feature but those on trial. `study` is `true` unless the request says otherwise; the teacher's page makes a class out of
+the study unless "This class is part of a study" is ticked.
 
 ### Games
 

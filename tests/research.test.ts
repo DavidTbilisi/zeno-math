@@ -1243,6 +1243,27 @@ test("a class out of the study (issue #299): homework at any time but during a t
   assert.equal((await listed()).study, false);
 });
 
+test("a class made out of the study: homework at once, the usual practice for every student, and no way into the study once one has joined", async () => {
+  const make = async (feature: string) => (await call("POST", "/api/classes", { name: "Tutor", skills: ["fractions"], feature, study: false }, TEACHER)).body;
+  assert.equal((await call("POST", "/api/classes", { name: "x", study: "no" }, TEACHER)).status, 400);
+  const { code, study } = await make("policy");
+  assert.equal(study, false);
+  const mayReturn = async () => (await call("GET", `/api/research/dashboard?class=${code}`, undefined, TEACHER)).body.homework.mayReturn;
+  assert.equal(await mayReturn(), true, "nobody has joined yet");
+  // More than a block of four, so a drawn arm would show.
+  for (let i = 0; i < 5; i++) {
+    const s = (await call("POST", "/api/students", { class: code })).body;
+    assert.deepEqual([s.arm, s.condition], ["on", "adaptive"]);
+  }
+  assert.equal((await call("POST", `/api/classes/${code}/homework`, {}, TEACHER)).status, 201);
+  // A feature on trial is nobody's outside a study.
+  const trial = (await make("breaks")).code;
+  for (let i = 0; i < 5; i++) assert.equal((await call("POST", "/api/students", { class: trial })).body.arm, "off");
+  // Their arms weren't drawn, so the class can't be compared: it stays out, homework or not.
+  assert.equal((await call("POST", `/api/classes/${trial}/study`, { study: true }, TEACHER)).status, 409);
+  assert.equal(await mayReturn(), false);
+});
+
 test("a class's roadmap goal (#461): the teacher's to pick, in the class list and on the student", async () => {
   const { code, goal } = (await call("POST", "/api/classes", { name: "Goal", skills: ["fractions"] }, TEACHER)).body;
   assert.equal(goal, null, "a new class has no goal");

@@ -21,7 +21,7 @@ import { learnBreaks, noBreaks, type Breaks } from "../src/model/breaks.ts";
 import type { BreakAnswer } from "../src/math/whereItBreaks.ts";
 import { RATINGS, type Rating } from "../src/model/difficulty.ts";
 import { GOALS, isGoal } from "../src/model/roadmap.ts";
-import { BLOCK, conditionOf, FEATURES, hasFeature, type Arm, type Feature } from "../src/model/arms.ts";
+import { BLOCK, conditionOf, FEATURES, hasFeature, usualArm, type Arm, type Feature } from "../src/model/arms.ts";
 import { dashboard, markSeen } from "./dashboard.ts";
 import { initHomework, isHomework, makeHomework, setStudy, studentHomework } from "./homework.ts";
 import { classGames, initClassGames, recordStars, setGames } from "./classGames.ts";
@@ -152,8 +152,10 @@ export function initResearch(db: DatabaseSync) {
   // The name the teacher gave a student they added (payments before the student signs in); an account's name wins.
   add("students", "name", "TEXT");
   // 0: the class isn't in the study (issue #299), e.g. a pilot: homework at any time, and the all-classes exports
-  // leave it out. Every class is in the study unless the teacher takes it out.
+  // leave it out. A class is in the study unless it is made out of it or the teacher takes it out.
   add("classes", "study", "INTEGER NOT NULL DEFAULT 1");
+  // 1: joined while the class was out of the study, so the arm is the usual practice (usualArm), not drawn at random.
+  add("students", "undrawn", "INTEGER NOT NULL DEFAULT 0");
   // The roadmap the teacher picked for the class (#461): its students' site opens on it until they choose their own.
   // NULL: no goal.
   add("classes", "goal", "TEXT");
@@ -640,31 +642,34 @@ export async function handleResearch(
       const testLength = parseTestLength(body.testLength);
       const feature = body.feature ?? "policy";
       if (!oneOf(FEATURES, feature)) throw new HttpError(400, `feature must be one of ${FEATURES.join(", ")}`);
+      const inStudy = body.study ?? true;
+      if (typeof inStudy !== "boolean") throw new HttpError(400, "study must be true or false");
       const now = Date.now();
       let code = randomCode(CLASS_LEN);
       while (stmt(db, "SELECT 1 FROM classes WHERE code = ?").get(code)) code = randomCode(CLASS_LEN);
       const stored = skills ?? [...CURRICULUM];
       // The class is the teacher's who made it (a script's, with the teacher password, is nobody's: the admins').
-      stmt(db, "INSERT INTO classes (code, name, skills, feature, test_length, created_at, owner_id) VALUES (?, ?, ?, ?, ?, ?, ?)").run(code, name, JSON.stringify(stored), feature, testLength, now, who.accountId);
+      stmt(db, "INSERT INTO classes (code, name, skills, feature, test_length, study, created_at, owner_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").run(code, name, JSON.stringify(stored), feature, testLength, inStudy ? 1 : 0, now, who.accountId);
       logPhase(db, code, "open", null, now);
-      return send(res, 201, { code, name, skills: stored, feature, study: true, goal: null, createdAt: now, phase: "open", sessionEnds: null, testLength, owner: who.accountId });
+      return send(res, 201, { code, name, skills: stored, feature, study: inStudy, goal: null, createdAt: now, phase: "open", sessionEnds: null, testLength, owner: who.accountId });
     }
     return send(res, 405, { error: "method not allowed" });
   }
 
-  // A new record in the class: the next arm of its block, a fresh code. name: the teacher's, for a student added before
-  // they signed in (payments); the student takes the record over by entering its code.
-  const newStudent = (klass: { code: string; block: string; feature: Feature }, listNo: number | null, accountId: number | null, name: string | null) => {
+  // A new record in the class: the next arm of its block (the usual practice in a class out of the study), a fresh code.
+  // name: the teacher's, for a student added before they signed in (payments); the student takes the record over by
+  // entering its code.
+  const newStudent = (klass: { code: string; block: string; feature: Feature; study: number }, listNo: number | null, accountId: number | null, name: string | null) => {
     let block = JSON.parse(klass.block) as Arm[];
-    if (!block.length) block = shuffled(BLOCK);
-    const arm = block.shift()!;
+    if (klass.study && !block.length) block = shuffled(BLOCK);
+    const arm = klass.study ? block.shift()! : usualArm(klass.feature);
     const condition = conditionOf(klass.feature, arm);
     let code = randomCode(STUDENT_LEN);
     while (findStudent(code)) code = randomCode(STUDENT_LEN);
     code = normalizeCode(code);
     stmt(db, "UPDATE classes SET block = ? WHERE code = ?").run(JSON.stringify(block), klass.code);
-    const id = Number(stmt(db, "INSERT INTO students (code, class_code, condition, arm, test_order, list_no, account_id, name, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
-      .run(code, klass.code, condition, arm, nextTestOrder(db, klass.code, arm), listNo, accountId, name, Date.now()).lastInsertRowid);
+    const id = Number(stmt(db, "INSERT INTO students (code, class_code, condition, arm, undrawn, test_order, list_no, account_id, name, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+      .run(code, klass.code, condition, arm, klass.study ? 0 : 1, nextTestOrder(db, klass.code, arm), listNo, accountId, name, Date.now()).lastInsertRowid);
     return { id, code, class: klass.code, condition, feature: klass.feature, arm };
   };
 
@@ -687,7 +692,7 @@ export async function handleResearch(
         const mine = stmt(db, "SELECT id, code FROM students WHERE class_code = ? AND account_id = ? ORDER BY id LIMIT 1").get(classCode, account.id) as
           { id: number; code: string } | undefined;
         if (mine) return { ...mine, name: account.name, already: true };
-        const klass = stmt(db, "SELECT code, block, feature FROM classes WHERE code = ?").get(classCode) as { code: string; block: string; feature: Feature };
+        const klass = stmt(db, "SELECT code, block, feature, study FROM classes WHERE code = ?").get(classCode) as { code: string; block: string; feature: Feature; study: number };
         const s = newStudent(klass, null, account.id, null);
         return { id: s.id, code: s.code, name: account.name, already: false };
       });
@@ -718,7 +723,7 @@ export async function handleResearch(
     const name = typeof body.name === "string" ? body.name.trim() : "";
     if (!name || name.length > 80) throw new HttpError(400, "name must be 1 to 80 characters");
     const made = transaction(db, () => {
-      const klass = stmt(db, "SELECT code, block, feature FROM classes WHERE code = ?").get(classCode) as { code: string; block: string; feature: Feature } | undefined;
+      const klass = stmt(db, "SELECT code, block, feature, study FROM classes WHERE code = ?").get(classCode) as { code: string; block: string; feature: Feature; study: number } | undefined;
       return klass ? newStudent(klass, null, null, name) : null;
     });
     if (!made) return send(res, 404, { error: "no such class" });
@@ -736,7 +741,7 @@ export async function handleResearch(
       // One transaction: the arm leaves the block and the student is stored together, or neither is. (node:sqlite is
       // synchronous, so nothing else runs in between anyway.)
       const joined = transaction(db, () => {
-        const klass = stmt(db, "SELECT code, block, feature FROM classes WHERE code = ?").get(classCode) as { code: string; block: string; feature: Feature } | undefined;
+        const klass = stmt(db, "SELECT code, block, feature, study FROM classes WHERE code = ?").get(classCode) as { code: string; block: string; feature: Feature; study: number } | undefined;
         if (!klass) return null;
         if (account) {
           const mine = stmt(db, "SELECT code, condition, arm FROM students WHERE class_code = ? AND account_id = ? ORDER BY id LIMIT 1").get(klass.code, account.id) as

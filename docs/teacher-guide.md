@@ -6,7 +6,7 @@ the teacher's laptop on the left and the student's phone on the right. Click a p
 ## 1. Make a class
 
 Sign in with your teacher's account (an admin makes an account a teacher's), open `#/teacher`, name the class and, under More settings, choose what it practises: whole
-topics, or every skill of a grade. The class gets a code, a join link and a QR code to show to the room.
+topics, or every skill of a grade. Tick **This class is part of a study** only to compare two halves of the class; homework then waits (see below). The class gets a code, a join link and a QR code to show to the room.
 
 [![Making a class: name, grade, code, join link and QR code](media/workflows/class.png)](media/workflows/class.mp4)
 
@@ -36,8 +36,8 @@ they answer, and **Print the homework** gives a sheet for each student without a
 questions, a **Check yourself** box holds that student's answers in mixed order: an answer not in the box means
 the question needs doing again, so the child can check the sheet without an adult.
 
-Homework opens once the class has taken its delayed post-test, so it can't change what the study compares. A class
-that isn't part of the study, a pilot say, can be taken out of it on the same tab, and then has homework at any time.
+Homework works at any time but during a test. Only in a class made as part of a study does it wait for the delayed
+post-test, so it can't change what the study compares; such a class can be taken out of the study on the same tab.
 
 Under the homework, **Games** assigns games from the Games menu, any with a ladder of puzzles. They open when homework
 does. Each student's site lists them under "Games from your teacher", and their stars come back to a table with a
