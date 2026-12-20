@@ -2,7 +2,7 @@
 // Pages) carries only these, not the whole dictionary. ka.ts and ru.ts in this folder have exactly the same keys.
 export const about = {
   title: "Every step covers half of what's left.",
-  lede: "Zeno is free math practice and whiteboards for schools and universities: one system from counting to a degree. It tells each student what went wrong, and shows the teacher who is stuck.",
+  lede: "Zeno is free math practice and whiteboards for schools, universities and tutors: one system from counting to a degree. It tells each student what went wrong, and shows the teacher who is stuck.",
   tryPractice: "Try the practice",
   forTeachers: "Set up a class",
   getZeno: "Get Zeno for your classes",
@@ -31,6 +31,16 @@ export const about = {
   mistakeWrong: "Not yet. Over the same bottom: {steps}.",
   mistakeUnread: "Write a fraction, like 5/6.",
   mistakeNext: "Another one",
+  tutorTitle: "For maths tutors",
+  tutorLede: "Zeno marks the homework between your lessons, and gives you a page to show the parent.",
+  tutorFacts: [
+    ["Homework between lessons", "One press gives each student their own questions, chosen from their own answers and marked as they answer. You start the next lesson knowing what went wrong."],
+    ["A page for the parent", "One printed page: the skills the child finds hardest, what to practise next, and the mistake that keeps coming back, with the child's own answer."],
+    ["Lessons and payments", "Set the price of a lesson, tick who came and note what was paid. Zeno adds up what each student still owes. No money passes through it."],
+    ["Lessons online", "Send a link and teach on two boards side by side: you see the student's work as they write, and they see yours."],
+  ] as [string, string][],
+  tutorReport: "See a sample parent report",
+  tutorDemo: "Open a demo class",
   pathTitle: "One system, from first steps to a degree",
   pathLede: "More than {skills} skills in {topics} topics, each at three levels. A student's record goes with them from one stage to the next, so nobody starts again in a new program.",
   path: [

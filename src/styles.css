@@ -1347,6 +1347,9 @@ a.site-skill:hover, a.site-skill:focus-visible { border-color: var(--z-ink); }
 .z-facts dt { font-weight: 800; font-size: 1.0625rem; }
 .z-facts dd { margin: 0; color: var(--z-graphite); max-width: 36em; }
 
+/* What a tutor gets: the same list, then a sample report and the demo class */
+.z-tutor .z-ctas { margin-top: 32px; }
+
 .z-section-lede { margin: -16px 0 40px; max-width: 44em; font-size: 1.125rem; color: var(--z-graphite); }
 
 /* It says what went wrong: the words left, a student's answer to check right */

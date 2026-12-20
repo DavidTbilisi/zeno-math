@@ -3,6 +3,7 @@
 // adding across; and the whole path, first steps to university, is on it.
 import { expect, test, type Page } from "@playwright/test";
 import { en } from "../src/locales/en.ts";
+import { ka } from "../src/locales/ka.ts";
 
 const a = en.about;
 
@@ -81,4 +82,18 @@ test("the front page has an address of its own, and its links lead into the app"
   await page.getByRole("link", { name: a.tryPractice }).first().click();
   await expect(page).toHaveURL(/\/#\/practice$/);
   await expect(page.getByRole("heading", { name: en.practice, level: 1 })).toBeVisible();
+});
+
+test("a tutor sent the Georgian link goes from their section to the sample parent report, in Georgian all the way", async ({ browser }) => {
+  // Signed out, in a browser set to English: only the link says Georgian.
+  const page = await browser.newPage({ extraHTTPHeaders: {}, locale: "en-US" });
+  await page.goto("/about?lang=ka");
+  const tutors = page.locator(".z-tutor");
+  await expect(tutors.getByRole("heading", { name: ka.about.tutorTitle })).toBeVisible();
+  await tutors.getByRole("link", { name: ka.about.tutorReport }).click();
+  await expect(page).toHaveURL(/\/\?lang=ka#\/teacher\/demo\/report\/s3\/print$/);
+  await expect(page.getByRole("main", { name: ka.teacher.parentReport })).toBeVisible();
+  await page.goBack();
+  await tutors.getByRole("link", { name: ka.about.tutorDemo }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(ka.teacher.demo.title);
 });
