@@ -1013,9 +1013,13 @@ export type PracticeWords = {
     joinClass: string;
     /** What joining a class does, said before the consent (#874). */
     joinWhat: string;
-    /** What joining a class study means, shown before a student joins; consentAgree is the box they tick. */
+    /**
+     * What joining a class means, shown before a student joins; consentAgree is the box they tick. consentNumber and
+     * consentGroups are about the study, and left out for a class that isn't in it.
+     */
     consentTitle: string;
     consentSaved: string;
+    consentNumber: string;
     consentGroups: string;
     consentStop: string;
     consentAgree: string;

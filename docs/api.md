@@ -67,6 +67,7 @@ method and path on these resources must answer 404 or 405, so a route added with
 | PUT | `/api/account/state` | account | `{ since, items, replace? }`: the keys this browser changed, merged with what is kept; answers `{ rev, items }` with what the browser lacks |
 | GET | `/api/classes` | teacher | the teacher's classes (an admin's: every class): code, name, skills, feature, study, phase, sessionEnds, testLength, students, students per arm (`on`, `off`), attempts |
 | POST | `/api/classes` | teacher | a new class from `{ name?, skills?, testLength?, feature?, study? }`: 201 with its code; see *Arms*, and *Homework* for `study: false`. It is the teacher's own (a script's class is nobody's: admins only) |
+| GET | `/api/classes/:code` | anyone | `{ study }`: whether the class is in the study, so the join page can say what joining means; 404 for no such class |
 | POST | `/api/classes/:code/owner` | admin | give the class to a teacher or an admin: `{ owner }`, an account id or `null` for nobody; a student's account is 409 |
 | GET | `/api/people` | admin | `{ accounts, classes, me }`: every account with `id, email, name, verified, role, wantsTeach, fixed` (students who asked to teach first) (an admin by `ADMIN_EMAILS`) and `classes` (how many it has), every class's `code, name, owner`, and the admin's own account id |
 | POST | `/api/people/:id` | admin | set an account's role: `{ role }`, `student`, `teacher` or `admin`; an admin taking away their own role is 409 |

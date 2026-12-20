@@ -271,7 +271,7 @@ fit; after that, the form must be theirs. See *Paper tests* in [api.md](api.md).
 and on paper, so a student who can't see the picture can still take part.
 
 Students see what taking part means before they join a class: what is saved (and that their number in the class
-list is shown only to the teacher), that the class is split into two groups at random, that taking part is up to them, and how to delete everything. **Join** waits until they tick that
+list is shown only to the teacher), that the class is split into two groups at random, that taking part is up to them, and how to delete everything. A class out of the study isn't split, so its students aren't told of groups or study data. **Join** waits until they tick that
 they agree. Set `ADMIN_EMAILS` or `TEACHER_PASSWORD` whenever students use the server, or any of them could download the class's data.
 Before collecting data from real students, check what consent and ethics approval your school or university
 requires; for children, a parent's consent usually comes first.

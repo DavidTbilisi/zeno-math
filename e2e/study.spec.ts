@@ -82,6 +82,8 @@ test("a teacher makes a class, a student joins and practises, and the pre-test r
   await student.getByLabel("Class code").fill(code);
   const join = student.locator(".practice-join").getByRole("button", { name: "Join" });
   await expect(join).toBeDisabled();
+  // A class in the study says what the study is.
+  await expect(student.locator(".practice-consent")).toContainText(en.pracWords.ui.consentGroups);
   await student.getByLabel("I understand and want to take part").check();
   await join.click();
   await expect(student.locator(".practice-class strong.mono")).toContainText(/Student [A-Z0-9]{4}-[A-Z0-9]{4}/);
@@ -149,7 +151,20 @@ test("the join link fills the class code in; one account is one record on every 
     await student.goto(link.replace(/^https?:\/\/[^/]+/, ""));
     if (!second) {
       await expect(student.getByLabel("Class code")).toHaveValue(code);
-      await student.getByLabel("I understand and want to take part").check();
+      // This class isn't in a study, so nothing is said of one; another code, not known yet, brings the study's words
+      // back and takes the agreement away.
+      const consent = student.locator(".practice-consent");
+      const agree = student.getByLabel("I understand and want to take part");
+      await expect(consent).not.toContainText(en.pracWords.ui.consentGroups);
+      await expect(consent).not.toContainText(en.pracWords.ui.consentNumber);
+      await expect(consent).toContainText(en.pracWords.ui.consentSaved);
+      await agree.check();
+      await student.getByLabel("Class code").fill("NOPE99");
+      await expect(consent).toContainText(en.pracWords.ui.consentGroups);
+      await expect(agree).not.toBeChecked();
+      await student.getByLabel("Class code").fill(code);
+      await expect(consent).not.toContainText(en.pracWords.ui.consentGroups);
+      await agree.check();
       await student.locator(".practice-join").getByRole("button", { name: "Join" }).click();
     }
     const joined = student.locator(".practice-class strong.mono");

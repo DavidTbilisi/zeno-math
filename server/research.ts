@@ -529,6 +529,13 @@ export async function handleResearch(
     return makeHomework(req, res, db, classFor(db, staff(req, db), normalizeCode(decodeURIComponent(id))));
   }
 
+  // Whether a class is in the study: anyone with its code may ask, as anyone with it may join, so the join page can say
+  // what joining means. Nothing else about the class is told.
+  if (resource === "classes" && id && !sub && req.method === "GET") {
+    const row = stmt(db, "SELECT study = 1 AS study FROM classes WHERE code = ?").get(normalizeCode(decodeURIComponent(id))) as { study: number } | undefined;
+    return row ? send(res, 200, { study: row.study === 1 }) : send(res, 404, { error: "no such class" });
+  }
+
   // In the study or not ({ study: boolean }, issue #299).
   if (resource === "classes" && id && sub === "study" && req.method === "POST") {
     return setStudy(req, res, db, classFor(db, staff(req, db), normalizeCode(decodeURIComponent(id))));

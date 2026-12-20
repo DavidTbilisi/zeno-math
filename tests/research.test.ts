@@ -1248,6 +1248,10 @@ test("a class made out of the study: homework at once, the usual practice for ev
   assert.equal((await call("POST", "/api/classes", { name: "x", study: "no" }, TEACHER)).status, 400);
   const { code, study } = await make("policy");
   assert.equal(study, false);
+  // The join page asks, with the code alone, so a student is told about the two groups only in a study.
+  assert.deepEqual((await call("GET", `/api/classes/${code.toLowerCase()}`)).body, { study: false });
+  assert.deepEqual((await call("GET", `/api/classes/${(await newClass()).code}`)).body, { study: true });
+  assert.equal((await call("GET", "/api/classes/NOPE99")).status, 404);
   const mayReturn = async () => (await call("GET", `/api/research/dashboard?class=${code}`, undefined, TEACHER)).body.homework.mayReturn;
   assert.equal(await mayReturn(), true, "nobody has joined yet");
   // More than a block of four, so a drawn arm would show.
