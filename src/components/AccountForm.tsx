@@ -6,6 +6,7 @@ import { account, looksLikeEmail, MIN_PASSWORD, useAccount, whoIsHere, type Acco
 import { ApiError } from "../api";
 import { useI18n } from "../i18n";
 import { Tip } from "./Help";
+import type { Dict } from "../locales/en";
 import type { Site } from "../locales/site/en";
 import { fill } from "../math/text";
 
@@ -59,7 +60,11 @@ export function PasswordField({ label, value, onChange, fresh, error, hint }: {
   );
 }
 
-export function AccountForm({ start = "in", onDone }: { start?: Face; onDone?: (a: Account) => void }) {
+/** Where an ask to teach stands: with mail, the admins hear of it only once the address is confirmed. */
+export const askedTeachWord = (w: Dict["teacher"], verified: boolean, mail: boolean) => (!mail ? w.askedTeach : verified ? w.askedTeachMail : w.askedTeachConfirm);
+
+/** teacher: the form on the teacher's page, where a new account is a teacher's unless they untick it. */
+export function AccountForm({ start = "in", teacher = false, onDone }: { start?: Face; teacher?: boolean; onDone?: (a: Account) => void }) {
   const { t, lang } = useI18n();
   const w = t.site.account;
   const { mail, google, googleFailed } = useAccount();
@@ -67,7 +72,7 @@ export function AccountForm({ start = "in", onDone }: { start?: Face; onDone?: (
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
-  const [teach, setTeach] = useState(false);
+  const [teach, setTeach] = useState(teacher);
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");

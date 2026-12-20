@@ -122,6 +122,7 @@ test("the join link fills the class code in; one account is one record on every 
   await signIn(teacher);
   await teacher.goto("/#/teacher");
   await teacher.locator(".new-class").getByLabel("Name").fill("Join link class");
+  await teacher.locator(".new-class").getByRole("button", { name: "Grade 6", exact: true }).click();
   await teacher.getByRole("button", { name: "Create class" }).click();
   await expect(teacher.locator(".class-head h2")).toHaveText("Join link class");
   const code = (await teacher.locator(".class-code strong").textContent())!.trim();

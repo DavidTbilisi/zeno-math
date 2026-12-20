@@ -8,6 +8,7 @@
 // Homework, and Study (the arms, the tests, paper answers, calibration).
 import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
 import { api as boardApi, ApiError, studentName, teacherApi, type ClassBoard, type ClassSummary, type Dashboard, type Who } from "../api";
+import { AccountForm, askedTeachWord } from "../components/AccountForm";
 import { Countdown } from "../components/Countdown";
 import { HeatLegend, MasteryHeatmap } from "../components/MasteryHeatmap";
 import { StuckList } from "../components/StuckList";
@@ -98,7 +99,7 @@ function AskToTeach({ w }: { w: Dict["teacher"] }) {
       <p><strong>{w.notTeacher}</strong></p>
       <p>{w.notTeacherWhy}</p>
       {asked ? (
-        <p className="acct-ok" role="status">{mail && account?.verified ? w.askedTeachMail : w.askedTeach}</p>
+        <p className="acct-ok" role="status">{askedTeachWord(w, !!account?.verified, mail)}</p>
       ) : (
         <button className="btn primary" onClick={() => accounts.askTeach(lang).then(() => setFailed(false), () => setFailed(true))}>{w.askTeach}</button>
       )}
@@ -131,6 +132,7 @@ export function TeacherPage() {
   const [name, setName] = useState("");
   // Areas and years of the syllabus ("P4") the new class practises, as the server takes them.
   const [picks, setPicks] = useState<string[]>([]);
+  const [needGrade, setNeedGrade] = useState(false);
   const [showNumbers, setShowNumbers] = useState(false);
   const [showCodes, setShowCodes] = useState(false);
   const [showTable, setShowTable] = useState(false);
@@ -208,6 +210,8 @@ export function TeacherPage() {
   }, [access, selected]);
 
   const create = async () => {
+    // With none, the class would practise everything up to university: a 6th grader's first question was an integral.
+    if (!inStudy && !picks.length) return setNeedGrade(true);
     try {
       const made = await api.create(name.trim(), picks.length ? picks : undefined, inStudy ? { testLength, feature } : null);
       setName("");
@@ -323,9 +327,10 @@ export function TeacherPage() {
           ) : access === "notTeacher" ? (
             <AskToTeach w={w} />
           ) : (
+            // Signed in here, and not on the account page: the classes (or the ask to teach) then open in place.
             <div className="teacher-login">
               <p>{w.signIn}</p>
-              <a className="btn primary" href="#/account">{w.signInLink}</a>
+              <AccountForm teacher />
             </div>
           )}
           {access !== "checking" && <DemoLink w={w} />}
@@ -487,6 +492,14 @@ export function TeacherPage() {
                   <span className="hint">{w.features[feature].hint} {w.featureHint}</span>
                 </>
               )}
+              <span className="hint">{w.yearsHint}</span>
+              <div className="snippets">
+                {GRADES.map((g) => (
+                  <PickChip key={g} pick={`G${g}`} picks={picks} setPicks={setPicks} title={skillsOfGrade(g).map(skillName).join(", ")}>
+                    {g === 13 ? w.university : g === 10 || g === 12 ? fill(w.years, { a: g - 1, b: g }) : fill(w.year, { n: g })}
+                  </PickChip>
+                ))}
+              </div>
               <details className="new-class-more">
               <summary>{w.moreSettings}</summary>
               <span className="hint">{w.skillsHint}</span>
@@ -497,15 +510,8 @@ export function TeacherPage() {
                   </PickChip>
                 ))}
               </div>
-              <span className="hint">{w.yearsHint}</span>
-              <div className="snippets">
-                {GRADES.map((g) => (
-                  <PickChip key={g} pick={`G${g}`} picks={picks} setPicks={setPicks} title={skillsOfGrade(g).map(skillName).join(", ")}>
-                    {g === 13 ? w.university : g === 10 || g === 12 ? fill(w.years, { a: g - 1, b: g }) : fill(w.year, { n: g })}
-                  </PickChip>
-                ))}
-              </div>
               </details>
+              {needGrade && !inStudy && !picks.length && <p className="error" role="alert">{w.needGrade}</p>}
               <button className="btn primary" type="submit">{w.create}</button>
             </form>
           </aside>

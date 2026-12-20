@@ -4,7 +4,7 @@
 // confirms the address.
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { account, MIN_PASSWORD, useAccount, type Account } from "../account";
-import { AccountForm, accountError, Field, PasswordField } from "../components/AccountForm";
+import { AccountForm, accountError, askedTeachWord, Field, PasswordField } from "../components/AccountForm";
 import { SiteBar, SiteFoot } from "../components/SiteBar";
 import { useI18n } from "../i18n";
 import { fill } from "../math/text";
@@ -143,6 +143,7 @@ function Profile({ me }: { me: Account }) {
           </div>
         ) : null}
         {note("mail")}
+        {me.wantsTeach && <p className="acct-note">{askedTeachWord(t.teacher, me.verified, mail)}</p>}
         <div className="acct-go">
           <button className="z-btn z-btn-line" disabled={busy} onClick={() => void run("out", () => account.signOut())}>{w.signOut}</button>
         </div>

@@ -294,8 +294,7 @@ const SCENES = {
     await say(page, "Signed in with your teacher's account, open the teacher page.", 1500);
     await say(page, "Name the new class.", 900);
     await type(page, form.getByLabel("Name"), "Class 7B");
-    await say(page, "Under More settings, choose what it practises: whole topics, or every skill of a grade.", 600);
-    await click(page, form.locator(".new-class-more summary"), { hold: 700 });
+    await say(page, "Choose its grade: the class practises the skills taught in it.", 600);
     await click(page, form.getByRole("button", { name: "Grade 7", exact: true }), { hold: 1100 });
     await say(page, "Leave \"part of a study\" off: homework then works straight away.", 1600);
     await say(page, "Create the class.", 300);

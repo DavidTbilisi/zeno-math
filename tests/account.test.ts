@@ -114,7 +114,7 @@ async function mailTo(address: string, after = 0) {
   }
   throw new Error(`no mail to ${address}`);
 }
-const linkToken = (text: string, kind: string) => new RegExp(`https://zeno\\.school\\.example/#/account/${kind}/([\\w-]+)`).exec(text)?.[1];
+const linkToken = (text: string, kind: string) => new RegExp(`https://zeno\\.school\\.example/\\?lang=\\w+#/account/${kind}/([\\w-]+)`).exec(text)?.[1];
 
 test("a password is stored as a salted hash and checked against it", async () => {
   const a = await hashPassword("correct horse");

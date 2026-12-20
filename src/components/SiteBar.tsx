@@ -32,12 +32,14 @@ const TEACHER_LINKS: typeof LINKS = [
 
 /**
  * `teacher` gives the teacher's sections; `children` (a button such as + New board) go before the language. A learner's
- * bar ends with their account (#605): their name once signed in, "Sign in" until then.
+ * bar ends with their account (#605): their name once signed in, "Sign in" until then. Someone who teaches has their
+ * classes first on every page, and their account on the teacher's pages too.
  */
 export function SiteBar({ here, teacher, children }: { here?: Section; teacher?: boolean; children?: ReactNode }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const { account } = useAccount();
+  const links = teacher ? TEACHER_LINKS : account && account.role !== "student" ? [TEACHER_LINKS[0], ...LINKS] : LINKS;
   return (
     <header className={`z-bar site-bar${open ? " open" : ""}`}>
       <a className="z-brand" href="#/"><ZenoMark size={18} /><span>{t.appName}</span></a>
@@ -45,11 +47,11 @@ export function SiteBar({ here, teacher, children }: { here?: Section; teacher?:
         {t.site.menu}
       </button>
       <nav id="site-nav" className="z-nav site-nav" aria-label={t.site.nav}>
-        {(teacher ? TEACHER_LINKS : LINKS).map((l) => (
+        {links.map((l) => (
           <a key={l.id} href={l.href} aria-current={l.id === here ? "page" : undefined} onClick={() => setOpen(false)}>{l.word(t)}</a>
         ))}
         {children}
-        {!teacher && (
+        {(!teacher || account) && (
           <a className="site-account" href="#/account" aria-current={here === "account" ? "page" : undefined} onClick={() => setOpen(false)}>
             {account ? account.name : t.site.account.link}
           </a>
