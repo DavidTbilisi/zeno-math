@@ -90,7 +90,7 @@ function PickChip({ pick, picks, setPicks, title, children }: { pick: string; pi
 /** A student's account on the teacher's page (#873): why an admin decides, and the one button that asks. */
 function AskToTeach({ w }: { w: Dict["teacher"] }) {
   const { lang } = useI18n();
-  const { account } = useAccount();
+  const { account, mail } = useAccount();
   const [failed, setFailed] = useState(false);
   const asked = !!account?.wantsTeach;
   return (
@@ -98,7 +98,7 @@ function AskToTeach({ w }: { w: Dict["teacher"] }) {
       <p><strong>{w.notTeacher}</strong></p>
       <p>{w.notTeacherWhy}</p>
       {asked ? (
-        <p className="acct-ok" role="status">{w.askedTeach}</p>
+        <p className="acct-ok" role="status">{mail && account?.verified ? w.askedTeachMail : w.askedTeach}</p>
       ) : (
         <button className="btn primary" onClick={() => accounts.askTeach(lang).then(() => setFailed(false), () => setFailed(true))}>{w.askTeach}</button>
       )}

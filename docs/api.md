@@ -70,7 +70,7 @@ method and path on these resources must answer 404 or 405, so a route added with
 | GET | `/api/classes/:code` | anyone | `{ study }`: whether the class is in the study, so the join page can say what joining means; 404 for no such class |
 | POST | `/api/classes/:code/owner` | admin | give the class to a teacher or an admin: `{ owner }`, an account id or `null` for nobody; a student's account is 409 |
 | GET | `/api/people` | admin | `{ accounts, classes, me }`: every account with `id, email, name, verified, role, wantsTeach, fixed` (students who asked to teach first) (an admin by `ADMIN_EMAILS`) and `classes` (how many it has), every class's `code, name, owner`, and the admin's own account id |
-| POST | `/api/people/:id` | admin | set an account's role: `{ role }`, `student`, `teacher` or `admin`; an admin taking away their own role is 409 |
+| POST | `/api/people/:id` | admin | set an account's role: `{ role }`, `student`, `teacher` or `admin`; an admin taking away their own role is 409. Someone who asked to teach, from a confirmed address, is mailed when the role is given, in the language they asked in |
 | POST | `/api/classes/:code/phase` | teacher | move the class on: `{ phase, minutes? }`; see *The protocol* |
 | POST | `/api/classes/:code/paper` | teacher | a test written on paper, typed in: `{ student, phase, form?, answers }`; see *Paper tests* |
 | POST | `/api/classes/:code/homework` | teacher | homework for every student in the class: `{ length? }`, 201; see *Homework* |

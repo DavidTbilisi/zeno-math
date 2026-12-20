@@ -125,6 +125,9 @@ export function initAccounts(db: DatabaseSync) {
   // When a student asked to be a teacher (#873), NULL for never or once an admin has set the role.
   if (!(stmt(db, "PRAGMA table_info(accounts)").all() as { name: string }[]).some((c) => c.name === "wants_teach"))
     db.exec("ALTER TABLE accounts ADD COLUMN wants_teach INTEGER");
+  // The language they asked in, for the mail that answers them; NULL (an older ask) is English.
+  if (!(stmt(db, "PRAGMA table_info(accounts)").all() as { name: string }[]).some((c) => c.name === "teach_lang"))
+    db.exec("ALTER TABLE accounts ADD COLUMN teach_lang TEXT");
   const now = Date.now();
   stmt(db, "DELETE FROM sessions WHERE expires_at <= ?").run(now);
   stmt(db, "DELETE FROM account_tokens WHERE expires_at <= ?").run(now);
@@ -333,6 +336,21 @@ function mailAdmins(db: DatabaseSync, accountId: number, lang: MailLang) {
     sendMail(MAIL, { to, subject, text }).catch((e: Error) => console.error(`mail (teach) was not sent: ${e.message}`));
 }
 
+/**
+ * Tells someone who asked to teach that an admin gave them the role. Call it before the ask is cleared: an account that
+ * never asked gets no mail, and neither does an unconfirmed address, whose role doesn't count yet.
+ */
+export function mailApproved(db: DatabaseSync, accountId: number) {
+  if (!MAIL) return;
+  const asker = stmt(db, "SELECT email, name, teach_lang AS lang FROM accounts WHERE id = ? AND role = 'student' AND wants_teach IS NOT NULL AND verified_at IS NOT NULL").get(accountId) as
+    | { email: string; name: string; lang: string | null }
+    | undefined;
+  if (!asker) return;
+  const lang = mailLang(asker.lang);
+  const { subject, text } = mailWords(lang, "approved", asker.name, `${MAIL.site}/?lang=${lang}#/teacher`);
+  sendMail(MAIL, { to: asker.email, subject, text }).catch((e: Error) => console.error(`mail (approved) was not sent: ${e.message}`));
+}
+
 // ---------- limits ----------
 
 // A school reaches the server from one address, so the per-client limits are wide (and ten times wider once someone
@@ -395,7 +413,7 @@ export async function handleAccount(
       const teach = body.teach === true ? now : null;
       const made = transaction(db, () => {
         if (stmt(db, "SELECT 1 FROM accounts WHERE email = ?").get(email)) return null;
-        return Number(stmt(db, "INSERT INTO accounts (email, name, password, created_at, wants_teach) VALUES (?, ?, ?, ?, ?)").run(email, name, hash, now, teach).lastInsertRowid);
+        return Number(stmt(db, "INSERT INTO accounts (email, name, password, created_at, wants_teach, teach_lang) VALUES (?, ?, ?, ?, ?, ?)").run(email, name, hash, now, teach, teach && mailLang(body.lang)).lastInsertRowid);
       });
       if (made === null) return send(res, 409, { error: "an account with this email already exists" });
       signUps.fail(client);
@@ -447,7 +465,7 @@ export async function handleAccount(
     const { account } = signedIn(req, db);
     const body = await readJson(req, MAX_BODY);
     // Asked before: the admins were told then.
-    const asked = account.role === "student" && stmt(db, "UPDATE accounts SET wants_teach = ? WHERE id = ? AND wants_teach IS NULL").run(now, account.id).changes > 0;
+    const asked = account.role === "student" && stmt(db, "UPDATE accounts SET wants_teach = ?, teach_lang = ? WHERE id = ? AND wants_teach IS NULL").run(now, mailLang(body.lang), account.id).changes > 0;
     if (asked) mailAdmins(db, account.id, mailLang(body.lang));
     return send(res, 200, shown(accountById(db, account.id)));
   }
