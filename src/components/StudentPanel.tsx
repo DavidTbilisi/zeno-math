@@ -1,6 +1,6 @@
 // The practice study, for the student: join a class with its code; from then on every question you work on is saved
-// under your record. Joining shows what taking part means first (what is saved, the two groups, how to stop and delete
-// it all), and waits for the student to agree. Signed in, it lists the skills they have kept (right on a review days
+// under your record. Joining shows what taking part means first (what is saved, the two groups if the class is in the
+// study, how to stop and delete it all), and waits for the student to agree. Signed in, it lists the skills they have kept (right on a review days
 // later), those mastered whose review is still to come, and those they are practising again after a wrong review
 // (issue #264, holdOf in spacing.ts).
 //
@@ -44,7 +44,24 @@ export function StudentPanel({ student, pending, ui, skills, invite, claim, onCh
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [sure, setSure] = useState(false);
-  const [agreed, setAgreed] = useState(false);
+  // The class code the server says is out of the study. Any other code, one not looked up yet too, gets the study's
+  // consent: better told too much than too little.
+  const [taught, setTaught] = useState<string | null>(null);
+  const inStudy = taught === null || classCode !== taught;
+  useEffect(() => {
+    if (student || !classCode.trim()) return;
+    let gone = false;
+    const wait = setTimeout(() => {
+      study.klass(classCode).then((c) => !gone && !c.study && setTaught(classCode), () => {});
+    }, 300);
+    return () => {
+      gone = true;
+      clearTimeout(wait);
+    };
+  }, [classCode, student]);
+  // What was on show when the box was ticked: agreeing to a class out of the study doesn't agree to the study.
+  const [agreedTo, setAgreedTo] = useState<"study" | "class" | null>(null);
+  const agreed = agreedTo === "study" || (agreedTo === "class" && !inStudy);
 
   const run = async (work: () => Promise<void>, notFound: string) => {
     setBusy(true);
@@ -124,12 +141,12 @@ export function StudentPanel({ student, pending, ui, skills, invite, claim, onCh
         <div className="practice-consent" role="group" aria-labelledby="practice-consent-title">
           <strong id="practice-consent-title">{ui.consentTitle}</strong>
           <ul>
-            <li>{ui.consentSaved}</li>
-            <li>{ui.consentGroups}</li>
+            <li>{ui.consentSaved}{inStudy && ` ${ui.consentNumber}`}</li>
+            {inStudy && <li>{ui.consentGroups}</li>}
             <li>{ui.consentStop}</li>
           </ul>
           <label className="check inline">
-            <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+            <input type="checkbox" checked={agreed} onChange={(e) => setAgreedTo(!e.target.checked ? null : inStudy ? "study" : "class")} />
             {ui.consentAgree}
           </label>
         </div>

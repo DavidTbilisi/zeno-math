@@ -119,7 +119,8 @@ export const lessons = {
 
 /** The practice study (server/research.ts): joining a class, signing back in, and uploading finished questions. */
 export const study = {
-  /** number: the student's number in the class list; again: join though someone in the class already gave it (409). */
+  /** Whether a class is in the study, for what a student is told before joining. */
+  klass: (classCode: string) => req<{ study: boolean }>("GET", `/api/classes/${encodeURIComponent(classCode)}`),
   /**
    * number: the student's number in the class list; again: join though someone in the class already gave it (409).
    * Signed in to an account, the record is the account's, and joining the same class again gives the same one.
