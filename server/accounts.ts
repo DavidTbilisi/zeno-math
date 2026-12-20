@@ -309,13 +309,13 @@ function takeToken(db: DatabaseSync, token: unknown, kind: TokenKind, now: numbe
   stmt(db, "DELETE FROM account_tokens WHERE token = ?").run(key);
   return row.id;
 }
-/** Where a mailed link leads: the account page's route for it (src/pages/AccountPage.tsx). */
-export const linkFor = (site: string, kind: TokenKind, token: string) => `${site}/#/account/${kind}/${token}`;
+/** Where a mailed link leads: the account page's route for it (src/pages/AccountPage.tsx), in the mail's language. */
+export const linkFor = (site: string, kind: TokenKind, token: string, lang?: MailLang) => `${site}/${lang ? `?lang=${lang}` : ""}#/account/${kind}/${token}`;
 
 /** Mails the account a link. Not waited for: the request is answered whether or not the mail server is quick. */
 function mailLink(db: DatabaseSync, account: Account, kind: TokenKind, lang: MailLang) {
   if (!MAIL) return;
-  const { subject, text } = mailWords(lang, kind, account.name, linkFor(MAIL.site, kind, makeToken(db, account.id, kind)));
+  const { subject, text } = mailWords(lang, kind, account.name, linkFor(MAIL.site, kind, makeToken(db, account.id, kind), lang));
   sendMail(MAIL, { to: account.email, subject, text }).catch((e: Error) => console.error(`mail (${kind}) was not sent: ${e.message}`));
 }
 

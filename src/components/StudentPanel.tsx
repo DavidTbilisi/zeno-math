@@ -16,6 +16,7 @@ import type { Student } from "../learner";
 import type { PracticeWords } from "../math/practice";
 import { fill } from "../math/text";
 import type { Hold } from "../model/spacing";
+import { freshPages } from "../sync";
 import { AccountForm } from "./AccountForm";
 
 export function StudentPanel({ student, pending, ui, skills, invite, claim, onChange }: {
@@ -38,7 +39,8 @@ export function StudentPanel({ student, pending, ui, skills, invite, claim, onCh
   useEffect(() => {
     if (!invite || !box.current) return;
     box.current.open = true;
-    box.current.scrollIntoView({ block: "center" });
+    // From its top: the panel can be taller than a phone.
+    box.current.scrollIntoView({ block: "start" });
   }, [invite]);
   const [ownCode, setOwnCode] = useState("");
   const [error, setError] = useState("");
@@ -120,7 +122,7 @@ export function StudentPanel({ student, pending, ui, skills, invite, claim, onCh
     );
   }
 
-  const join = () => agreed && run(async () => onChange(claim ? await account.addCode(claim) : await study.join(classCode)), ui.noClass);
+  const join = () => run(async () => onChange(claim ? await account.addCode(claim) : await study.join(classCode)), ui.noClass);
   // A student code from before accounts: signed in, it joins the account; otherwise it signs the browser in as before.
   const signIn = () =>
     run(async () => {
@@ -153,7 +155,7 @@ export function StudentPanel({ student, pending, ui, skills, invite, claim, onCh
         {me ? (
           <div className="field-row">
             <input className="mono" aria-label={ui.classCode} placeholder={ui.classCode} autoComplete="off" spellCheck={false}
-              value={classCode} onChange={(e) => setClassCode(e.target.value)} onKeyDown={onEnter(() => void join())} />
+              value={classCode} onChange={(e) => setClassCode(e.target.value)} onKeyDown={onEnter(() => agreed && void join())} />
             <button className="btn small" disabled={busy || !classCode.trim() || !agreed} onClick={() => void join()}>{ui.join}</button>
           </div>
         ) : (
@@ -164,6 +166,9 @@ export function StudentPanel({ student, pending, ui, skills, invite, claim, onCh
               // A personal link waits for the Join button: it brings the teacher's record, not the account's own.
               const mine = accountState().student;
               if (mine && !claim) onChange(mine);
+              // Agreed to already, with the class known: the account was the last step. The pages opened afresh as it
+              // was made, so they do again to show the class; a join that fails leaves the form there to press.
+              else if (agreed && classCode.trim()) void join().then(freshPages);
             }} />
           </div>
         )}

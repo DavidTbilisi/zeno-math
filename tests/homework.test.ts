@@ -43,6 +43,15 @@ test("homework: reviews due first (oldest first, each skill once), then practice
   assert.deepEqual(homeworkFor(input(spacing), 8, rng(7).next), items);
 });
 
+test("homework on one easy skill, which has few questions, doesn't ask the same one twice", () => {
+  const easy = { predictAt: (_s: string, _k: string, level: number) => ({ 1: 0.75, 2: 0.4, 3: 0.2 })[level as 1 | 2 | 3] };
+  for (let n = 0; n < 40; n++) {
+    const items = homeworkFor({ ...input(), model: easy, skills: ["fractionSums"] }, 8, rng(n).next);
+    const asked = items.map((i) => exercise(i.skill, i.level, i.seed, en.pracWords)).map((e) => JSON.stringify([e.prompt, e.q, e.answer]));
+    assert.equal(new Set(asked).size, 8, `seed ${n}`);
+  }
+});
+
 test("homework: no more than two reviews, always at least one practice question and the stretch", () => {
   const due = Object.fromEntries(SKILLS.map((k, i) => [k, { step: 0, due: NOW - (i + 1) * DAY }]));
   assert.equal(homeworkFor(input(due), 8, rng(1).next).filter((i) => i.why === "review").length, HOMEWORK_REVIEWS);

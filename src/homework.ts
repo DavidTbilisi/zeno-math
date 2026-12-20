@@ -52,13 +52,22 @@ export function repairLevel(model: ChanceModel, student: string, skill: SkillId)
 export function homeworkFor(s: HomeworkInput, length: number, random: () => number = Math.random): HomeworkItem[] {
   const seed = () => Math.floor(random() * 2 ** 31);
   const items: HomeworkItem[] = [];
+  // An easy skill has few questions, so two seeds can give the same one: ask for another a few times before letting it be.
+  const asked = new Set<string>();
+  const fresh = (c: Parameters<typeof exerciseFor>[0]) => {
+    const key = (e: ReturnType<typeof exerciseFor>) => JSON.stringify([e.prompt, e.q, e.answer]);
+    let ex = exerciseFor(c, en.pracWords, random);
+    for (let n = 0; n < 8 && asked.has(key(ex)); n++) ex = exerciseFor(c, en.pracWords, random);
+    asked.add(key(ex));
+    return ex;
+  };
   // At least one practice question and the stretch, whatever comes before them.
   const room = length - 2;
   if (s.repair && s.skills.includes(s.repair.skill)) {
     const { skill, idea } = s.repair;
     const level = repairLevel(s.model, s.student, skill);
     while (items.length < Math.min(HOMEWORK_REPAIRS, room)) {
-      const ex = exerciseFor({ skill, level, ...(idea ? { idea } : {}) }, en.pracWords, random);
+      const ex = fresh({ skill, level, ...(idea ? { idea } : {}) });
       items.push({ skill, level, seed: ex.seed, why: "repair", ...(idea ? { idea } : {}) });
     }
   }
@@ -74,7 +83,7 @@ export function homeworkFor(s: HomeworkInput, length: number, random: () => numb
   const recent: SkillId[] = items.map((i) => i.skill);
   const ask = (why: HomeworkWhy, target?: number) => {
     const c = adaptiveChoice(s.model, s.student, s.skills, { ...options, recent, ...(target === undefined ? {} : { target }) });
-    const ex = exerciseFor(c, en.pracWords, random);
+    const ex = fresh(c);
     items.push({ skill: c.skill, level: c.level, seed: ex.seed, why, ...(c.idea ? { idea: c.idea } : {}) });
     recent.push(c.skill);
   };
