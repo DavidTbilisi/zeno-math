@@ -2547,7 +2547,9 @@ The front page for schools and universities is published at **[davidtbilisi.gith
     page for a parent after a free check. It names the child, the grade their placement found (when they placed while
     signed in) and the two or three weakest skills they have answered on, by the chance of a right first answer at
     medium level; each with a sentence on the first level that doesn't go well yet and the practice address that opens
-    that skill and level. Words only: no percentages, no colours. A child with no answers gets "do a placement first"
+    that skill and level. When the child repeats a mistake the checker knows on one of these skills (on two or more of
+    their last ten questions, since they last had three right in a row), the report shows the latest question with it,
+    the child's own answer and what Zeno tells the child about it. No percentages, no colours. A child with no answers gets "do a placement first"
     instead. Only the teacher page reaches it: no link to share, nothing sent
   - *Demo class* (teacher's page, *Try a demo class*, also before signing in): a made-up Year 4 class of twelve
     students with four weeks of answers, to see what the teacher page gives before making a class. It shows the mastery

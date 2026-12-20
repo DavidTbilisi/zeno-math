@@ -16,6 +16,7 @@ import type { Level } from "./elo.ts";
 import { adaptiveChoice, fixedChoice, isMastered, learnEma, RECENT, type EmaState } from "./policy.ts";
 import { rng } from "./random.ts";
 import { DAY, holdOf, holds, learnSpacing, nextReview, type Hold, type Spacing } from "./spacing.ts";
+import type { Example } from "./stuckList.ts";
 import { DEFAULT_TEST_LENGTH, TEST_PHASES, type TestPhase } from "./testForms.ts";
 
 export const DEMO_SEED = 1098;
@@ -33,6 +34,18 @@ const QUESTIONS = 12;
 /** Monday 7 September 2026, the start of a school term: fixed, so the demo is the same on any day. */
 const START = Date.UTC(2026, 8, 7, 9);
 const MINUTE = 60_000;
+
+/**
+ * The simulated answers are only right or wrong, so the mistake a parent report shows on a skill is picked by hand: a
+ * real question and a wrong answer the checker recognises, the same for every student (tests/demoClass.test.ts).
+ */
+const REPEATS: Partial<Record<SkillId, Example>> = Object.fromEntries(([
+  { skill: "money", level: 2, seed: 2, input: "26.27" },
+  { skill: "divide", level: 3, seed: 6, input: "30" },
+  { skill: "shadeFraction", level: 2, seed: 2, input: "shade:0,1" },
+  { skill: "decimals", level: 2, seed: 7, input: "521900" },
+  { skill: "fractionSums", level: 2, seed: 7, input: "10/20" },
+] satisfies Example[]).map((e) => [e.skill, e]));
 
 const sigmoid = (x: number) => 1 / (1 + Math.exp(-x));
 
@@ -125,6 +138,7 @@ export function demoClass(seed = DEMO_SEED): DemoClass {
       const m = model.mastery(p.id, k);
       return [k, { p: [m.p[1], m.p[2], m.p[3]], n: m.n }];
     })),
+    repeats: REPEATS,
     holds: Object.fromEntries(skills.flatMap((k) => {
       const h = holdOf(p.spacing[k]);
       return h ? [[k, h]] : [];

@@ -424,6 +424,8 @@ question: a repeat keeps the first, with 200 `{ stored: false }`.
   - each test's form (pre, post, delayed), answers, score (right answers over the test's questions) and whether it
     is complete;
   - mastery of every skill (the chance of a right first answer at each level, and the answers that rests on);
+  - `repeats`: on the weakest skills their parent report names, the mistake they repeat, as its latest wrong answer
+    (`{ skill, level, seed, input }`); a skill without one is left out;
   - `holds`: each of the class's skills the student has mastered, as `mastered` (reached in practice, its review
     days later still to come), `kept` (right on a review days later) or `again` (wrong on a review, practised again),
     from their spaced reviews (`holdOf` in `src/model/spacing.ts`), and `held`, how many skills are in each.

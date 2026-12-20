@@ -1135,6 +1135,12 @@ input.invalid { border-color: var(--danger); }
 .report-skills > li { break-inside: avoid; margin: 0 0 16px; }
 .report-skills h2 { font-size: 17px; margin: 0 0 4px; }
 .report-skills p { margin: 0 0 4px; }
+/* Small enough that three of them, one with a drawing, still leave the report on one page. */
+.report-mistake { margin: 4px 0 6px; padding-left: 12px; border-left: 2px solid #adb5bd; font-size: 14px; line-height: 1.4; }
+.report-mistake p { margin: 0 0 2px; }
+.report-question { margin: 0 0 4px; }
+.report-tex { vertical-align: middle; max-width: 100%; max-height: 36px; }
+.report-pic { display: block; max-width: 100%; max-height: 80px; margin: 2px 0; }
 .report-link { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; overflow-wrap: anywhere; }
 .heat-report { text-decoration: none; font-size: 12px; }
 @media print {
