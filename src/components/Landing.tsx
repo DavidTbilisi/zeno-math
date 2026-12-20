@@ -1,5 +1,5 @@
 // The front page for schools and universities, in the app (pages/AboutPage.tsx) and published on its own (landing.tsx):
-// what Zeno is, a wrong answer named as the practice names it, the whole path from first steps to a degree, what a
+// what Zeno is, a wrong answer named as the practice names it, what a tutor gets, the whole path from first steps to a degree, what a
 // class gets, how a class starts, and where the data lives. Its centrepiece is Zeno's own paradox played out: each
 // right answer covers half of the gap that is left. The bar and the calls to action come from the page using it.
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
@@ -171,11 +171,13 @@ type LandingProps = {
   /** The hero's buttons, and the one at the foot of the page. */
   ctas: ReactNode;
   endCta: ReactNode;
+  /** The tutors' buttons, a sample report and the demo class: only the app has those pages. */
+  tutorCtas?: ReactNode;
   /** Where a topic of the path leads: its page in the app, or the one published beside the front page. */
   topicHref: (id: string) => string;
 };
 
-export function Landing({ a, bar, ctas, endCta, topicHref }: LandingProps) {
+export function Landing({ a, bar, ctas, endCta, tutorCtas, topicHref }: LandingProps) {
   return (
     <div className="z">
       {bar}
@@ -196,6 +198,20 @@ export function Landing({ a, bar, ctas, endCta, topicHref }: LandingProps) {
             <p>{a.mistakeTeacher}</p>
           </div>
           <MistakeDemo a={a} />
+        </section>
+
+        <section className="z-section z-tutor">
+          <h2>{a.tutorTitle}</h2>
+          <p className="z-section-lede">{a.tutorLede}</p>
+          <dl className="z-facts">
+            {a.tutorFacts.map(([k, v]) => (
+              <div key={k}>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
+          </dl>
+          {tutorCtas && <div className="z-ctas">{tutorCtas}</div>}
         </section>
 
         <section className="z-section">
