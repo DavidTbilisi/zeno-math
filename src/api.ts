@@ -131,7 +131,7 @@ export const study = {
     return student;
   },
   /** The student, the goal their teacher picked for the class (#461, null for none) and the games assigned to it. */
-  student: (code: string) => req<Student & { answered: number; goal: GoalId | null; games: GameId[]; pay: StudentPay | null }>("GET", `/api/students/${encodeURIComponent(code)}`),
+  student: (code: string) => req<Student & { answered: number; goal: GoalId | null; games: GameId[]; pay: StudentPay | null; homework: { left: number; of: number } | null }>("GET", `/api/students/${encodeURIComponent(code)}`),
   /** The stars of an assigned game's ladder, as this browser has them; the server keeps the best of each puzzle. */
   stars: (code: string, game: GameId, stars: number[]) =>
     req<{ stars: number[]; passed: boolean }>("POST", `/api/students/${encodeURIComponent(code)}/games`, { game, stars }, true),

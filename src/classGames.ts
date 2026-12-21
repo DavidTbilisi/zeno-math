@@ -92,6 +92,24 @@ export function useClassGames(): GameId[] {
   return games;
 }
 
+/**
+ * The signed-in student's homework still to do, as the server says now (null: none, or not in a class). Asked on each
+ * visit and not from classInfo's once-a-page answer, so homework done meanwhile isn't announced again.
+ */
+export function useClassHomework(): { left: number; of: number } | null {
+  const [homework, setHomework] = useState<{ left: number; of: number } | null>(null);
+  useEffect(() => {
+    const s = loadStudent();
+    if (!s) return;
+    let live = true;
+    study.student(s.code).then((me) => live && setHomework(me.homework ?? null), () => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+  return homework;
+}
+
 /** The signed-in student's own lessons and payments, as the server says (null: none kept, or not in a class). */
 export function useClassPay(): StudentPay | null {
   const [pay, setPay] = useState<StudentPay | null>(null);

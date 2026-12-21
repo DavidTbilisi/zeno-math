@@ -141,7 +141,7 @@ test("a student signs back in with their code, typed loosely", async () => {
   const loose = joined.code.toLowerCase().replace("-", " ");
   const back = await call("GET", `/api/students/${encodeURIComponent(loose)}`);
   assert.equal(back.status, 200);
-  assert.deepEqual(back.body, { ...joined, answered: 0, goal: null, games: [], pay: null });
+  assert.deepEqual(back.body, { ...joined, answered: 0, goal: null, games: [], pay: null, homework: null });
   assert.equal((await call("GET", "/api/students/AAAA-BBBB")).status, 404);
 });
 
@@ -1147,6 +1147,8 @@ test("homework (issue #297): refused until the delayed post-test, each student's
   const mine = (await plan(a)).homework;
   const theirs = (await plan(b)).homework;
   assert.deepEqual([mine.items.length, mine.done, mine.items.at(-1).why], [6, [], "stretch"]);
+  const left = async (s: string) => (await call("GET", `/api/students/${s}`)).body.homework;
+  assert.deepEqual(await left(a), { left: 6, of: 6 }, "the home page hears of it");
   assert.ok(mine.items.every((i: { skill: string }) => skills.includes(i.skill)));
   assert.notEqual(mine.id, theirs.id);
   // On one topic: every question on it; a skill the class doesn't have is refused. Then back to all the class's skills.
@@ -1166,6 +1168,7 @@ test("homework (issue #297): refused until the delayed post-test, each student's
   assert.equal((await answer(a, q0, [{ verdict: "correct", ms: 9000 }])).status, 201);
   assert.equal((await answer(a, q1, [{ verdict: "wrong", ms: 9000 }, { verdict: "correct", ms: 19000 }])).status, 201);
   assert.deepEqual((await plan(a)).homework.done, [0, 1]);
+  assert.deepEqual(await left(a), { left: 4, of: 6 });
   // Anything else isn't homework: another seed, or someone else's question.
   assert.equal((await answer(a, { ...q0, seed: q0.seed + 1 }, [{ verdict: "correct", ms: 9000 }])).status, 400);
   assert.equal((await answer(b, q0, [{ verdict: "correct", ms: 9000 }])).status, 400);
@@ -1183,6 +1186,7 @@ test("homework (issue #297): refused until the delayed post-test, each student's
   // A new test (another study in the same class) hides homework again.
   await move("pretest");
   assert.equal((await plan(a)).homework, null);
+  assert.equal(await left(a), null);
   assert.equal((await make()).status, 409);
 });
 

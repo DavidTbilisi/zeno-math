@@ -811,7 +811,10 @@ export async function handleResearch(
     if (req.method === "GET") {
       const { n } = stmt(db, "SELECT COUNT(*) AS n FROM attempts WHERE student_id = ?").get(student.id) as { n: number };
       const { goal } = stmt(db, "SELECT goal FROM classes WHERE code = ?").get(student.class) as { goal: string | null };
-      return send(res, 200, { code: student.code, class: student.class, condition: student.condition, feature: student.feature, arm: student.arm, answered: n, goal, games: classGames(db, student.class), pay: studentPay(db, student) });
+      // Homework still to do, for the student's home page to say so (null: none open, none made, or all done).
+      const hw = studentHomework(db, student);
+      const homework = hw && hw.done.length < hw.items.length ? { left: hw.items.length - hw.done.length, of: hw.items.length } : null;
+      return send(res, 200, { code: student.code, class: student.class, condition: student.condition, feature: student.feature, arm: student.arm, answered: n, goal, games: classGames(db, student.class), pay: studentPay(db, student), homework });
     }
     // Knowing the code is enough to wipe the record: it is all that ties the answers to the student.
     if (req.method === "DELETE") {
