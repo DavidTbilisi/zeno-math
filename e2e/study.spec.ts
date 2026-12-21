@@ -620,6 +620,12 @@ test("in free practice a student is told their homework is waiting, and one butt
   const student = await (await browser.newContext()).newPage();
   const board = await (await request.post("/api/boards", { data: { title: "Student" } })).json();
   await student.addInitScript((s) => localStorage.setItem("zeno.student.v1", s), JSON.stringify(joined));
+  // The home page says so first, and its button opens class practice on the first question.
+  await student.goto("/#/");
+  const card = student.locator(".site-homework");
+  await expect(card).toContainText("Your homework is waiting: 4 of 4 questions still to do.");
+  await card.getByRole("link", { name: "Do my homework" }).click();
+  await expect(student.getByText("📝 Homework: question 1 of 4")).toBeVisible();
   await student.goto(`/#/b/${board.id}`);
   await openPractice(student);
   await expect(student.getByText("📝 Homework: question 1 of 4")).toBeVisible();

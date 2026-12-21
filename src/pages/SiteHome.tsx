@@ -2,7 +2,7 @@
 // topic), the roadmap they last opened with its next step, every goal with its bar, the featured topics with theirs,
 // and plain practice. The boards are one section of the site now (#/boards).
 import { useState } from "react";
-import { starsHere, useClassGames, useClassPay } from "../classGames";
+import { starsHere, useClassGames, useClassHomework, useClassPay } from "../classGames";
 import { chooseGoal, useGoal } from "../classGoal";
 import { gameIcon } from "../components/GamesCard";
 import { gradeName } from "../components/GradeCard";
@@ -51,6 +51,7 @@ export function SiteHome() {
   const { goal, fromClass } = useGoal();
   const games = useClassGames();
   const pay = useClassPay();
+  const homework = useClassHomework();
   const map = goal ? ROADMAPS[goal] : null;
   const next = map ? roadNext(map, work) : null;
   const all = map ? progressOf(itemsOf(map), work) : null;
@@ -60,6 +61,16 @@ export function SiteHome() {
     <div className="z site">
       <SiteBar />
       <main className="z-page site-home">
+        {homework && (
+          // Above everything, on a phone too: the teacher set it, so it comes before anything the learner chose.
+          <section className="site-continue site-homework" role="status">
+            <div className="site-continue-text"><strong>📝 {fill(t.pracWords.ui.homeworkWaiting, { n: homework.left, of: homework.of })}</strong></div>
+            <div className="site-continue-go">
+              <a className="z-btn z-btn-marker" href="#/practice">{t.pracWords.ui.homeworkGo}</a>
+            </div>
+          </section>
+        )}
+
         <section className="site-hero">
           <div className="site-hero-text">
             <h1>{s.heroTitle}</h1>
