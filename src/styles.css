@@ -1768,6 +1768,12 @@ span.board-home:hover { background: none; }
 .site-menu { display: none; }
 /* Onto a second line where the sections, a button and a name don't fit: from a tablet to a small laptop. */
 .site-nav { flex-wrap: wrap; justify-content: flex-end; gap: 8px 14px; }
+.site-nav a { white-space: nowrap; }
+/* Beside the mark, not under it: the bar itself doesn't wrap, the sections do (a phone has the Menu button instead). */
+@media (min-width: 721px) {
+  .site > .site-bar { flex-wrap: nowrap; }
+  .site-nav { flex: 1 1 0; min-width: 0; }
+}
 .site-nav a[aria-current="page"] { color: var(--z-ink); text-decoration: underline; text-decoration-color: var(--z-marker); text-decoration-thickness: 4px; text-underline-offset: 6px; }
 .site-foot { display: flex; flex-wrap: wrap; gap: 8px 24px; width: 100%; max-width: var(--z-width); box-sizing: border-box; margin: 0 auto; padding: 24px 24px 40px; border-top: 1px solid var(--border); font-size: 0.875rem; }
 .site-foot a { color: var(--z-graphite); }
