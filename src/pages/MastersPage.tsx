@@ -9,6 +9,8 @@ import { latexToSvg } from "../math/latex";
 import { renderLogic } from "../math/logic";
 import { LETTERS, type Essay, type ExamItem, type Paper, type Passage, type Pic, type Step } from "../math/masters/kit";
 import { PAPERS, paperOf } from "../math/masters";
+import { GUIDES, guideOf, toolsOf } from "../math/masters/guides";
+import { entryName, libEntry } from "../library";
 import { svgToDataUrl } from "../math/svg";
 import { fill } from "../math/text";
 
@@ -90,7 +92,7 @@ function Quote({ text, mark }: { text: string; mark: string }) {
 }
 
 /** A worked solution or guide opened one step at a time, a picture leading each step. */
-function Steps({ steps, shown, setShown, passage, label }: { steps: Step[]; shown: number; setShown: (n: number) => void; passage?: Passage; label?: string }) {
+function Steps({ steps, shown, setShown, passage, label, hide }: { steps: Step[]; shown: number; setShown: (n: number) => void; passage?: Passage; label?: string; hide?: string }) {
   const { t } = useI18n();
   const w = t.masters;
   return (
@@ -120,7 +122,7 @@ function Steps({ steps, shown, setShown, passage, label }: { steps: Step[]; show
           </>
         )}
         <button type="button" className="btn ghost" onClick={() => setShown(0)}>
-          {w.hide}
+          {hide ?? w.hide}
         </button>
       </div>
     </section>
@@ -135,7 +137,12 @@ function Item({ item, chosen, onChoose, exam, reveal, passage }: { item: ExamIte
   const { t } = useI18n();
   const w = t.masters;
   const [shown, setShown] = useState(0);
+  const [guideShown, setGuideShown] = useState(0);
   const done = !exam && (chosen !== undefined || !!reveal);
+  // Not while the clock runs: the guide and the tools would tell more than the exam does.
+  const guideId = exam ? undefined : guideOf(item.topic);
+  const guide = guideId && GUIDES[guideId];
+  const tools = exam ? [] : toolsOf(item.topic).flatMap((p) => libEntry(p) ?? []);
   return (
     <article className="ms-item" id={`q${item.n}`}>
       <header className="ms-item-head">
@@ -147,6 +154,28 @@ function Item({ item, chosen, onChoose, exam, reveal, passage }: { item: ExamIte
           </a>
         )}
       </header>
+      {(guide || tools.length > 0) && (
+        <p className="ms-help">
+          {guide && guideShown === 0 && (
+            <button type="button" className="btn small ghost" onClick={() => setGuideShown(1)}>
+              {w.howType}
+            </button>
+          )}
+          {tools.length > 0 && <span className="ms-tools-word">{w.tools}</span>}
+          {tools.map((e) => (
+            <a key={e.path} className="ms-tool" href={`#/library/${e.path}`}>
+              {e.icon} {entryName(t, e)}
+            </a>
+          ))}
+        </p>
+      )}
+      {guide && guideShown > 0 && (
+        <section className="ms-guide">
+          <h3>{guide.title}</h3>
+          <p>{guide.lede}</p>
+          <Steps steps={guide.steps} shown={guideShown} setShown={setGuideShown} label={guide.title} hide={w.hideGuide} />
+        </section>
+      )}
       <p className="ms-q">
         <MathText s={item.q} />
       </p>
