@@ -16,6 +16,8 @@ import { condOf } from "../math/masters/conds";
 import { liarsOf } from "../math/liars";
 import { argMapOf } from "../math/logicArgue";
 import { setOf } from "../math/masters/sets";
+import { suffSpecOf } from "../math/masters/suff";
+import { suffOf } from "../math/suffHunt";
 import { setsOf } from "../math/sets";
 import { liarOf } from "../math/masters/liars";
 import { InlinePiece } from "../live/InlinePiece";
@@ -161,6 +163,7 @@ function Item({ paperId, item, chosen, onChoose, exam, reveal, passage }: { pape
   const liar = exam ? undefined : liarOf(paperId, item.n, lang, item.options);
   const arg = exam ? undefined : argOf(item);
   const sets = exam ? undefined : setOf(paperId, item.n, lang, item.options);
+  const suff = exam ? undefined : suffSpecOf(paperId, item.n, lang, item.options, item.answer);
   return (
     <article className="ms-item" id={`q${item.n}`}>
       <header className="ms-item-head">
@@ -172,14 +175,14 @@ function Item({ paperId, item, chosen, onChoose, exam, reveal, passage }: { pape
           </a>
         )}
       </header>
-      {(guide || game || cond || liar || arg || sets || tools.length > 0) && (
+      {(guide || game || cond || liar || arg || sets || suff || tools.length > 0) && (
         <p className="ms-help">
           {guide && guideShown === 0 && (
             <button type="button" className="btn small ghost" onClick={() => setGuideShown(1)}>
               {w.howType}
             </button>
           )}
-          {(game || cond || liar || arg || sets) && (
+          {(game || cond || liar || arg || sets || suff) && (
             <button type="button" className="btn small" aria-expanded={hand} onClick={() => setHand(!hand)}>
               🧩 {w.byHand}
             </button>
@@ -204,6 +207,7 @@ function Item({ paperId, item, chosen, onChoose, exam, reveal, passage }: { pape
       {liar && hand && <InlinePiece kind="liars" label={w.byHand} initial={liarsOf(liar)} />}
       {arg && hand && <InlinePiece kind="argMap" label={w.byHand} initial={argMapOf(arg)} />}
       {sets && hand && <InlinePiece kind="setMap" label={w.byHand} initial={setsOf(sets)} />}
+      {suff && hand && <InlinePiece kind="suffHunt" label={w.byHand} initial={suffOf(suff)} />}
       <p className="ms-q">
         <MathText s={item.q} />
       </p>
