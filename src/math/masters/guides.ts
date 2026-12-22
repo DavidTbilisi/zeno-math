@@ -2,6 +2,7 @@
 // line under each (the papers' own format), and the Zeno tools that fit an item's topic. Both are found from the
 // item's topic tag, so the papers' items need no extra field. In Georgian, the language the exam is sat in.
 import type { BoardSpec } from "../logicPuzzles";
+import { GUIDES_EN } from "./en/guides";
 import { C, flow, numberLine, table, verdicts, type ExamItem, type Step } from "./kit";
 
 export type GuideId = "sufficiency" | "games";
@@ -171,6 +172,8 @@ const GAMES: Guide = {
 };
 
 export const GUIDES: Readonly<Record<GuideId, Guide>> = { sufficiency: SUFFICIENCY, games: GAMES };
+/** A guide in the reader's language: English where written, otherwise the exam's Georgian. */
+export const guideIn = (id: GuideId, lang: string): Guide => (lang === "en" ? GUIDES_EN[id] : undefined) ?? GUIDES[id];
 export const isGuide = (id: string): id is GuideId => id in GUIDES;
 
 /** The guide for an item, from its topic tag. */

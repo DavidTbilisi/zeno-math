@@ -29,7 +29,7 @@ export const en = {
   masters: {
     link: "Master's exam",
     title: "Master's exam: maths, logic, reading, writing",
-    lede: "The 2025 NAEC papers, every item, and a third practice variant of our own. Pick an answer, then open the solution: a picture at each step. The questions are in Georgian, as in the exam.",
+    lede: "The 2025 NAEC papers, every item, and a third practice variant of our own. Pick an answer, then open the solution: a picture at each step. Shown here in English; the exam itself is in Georgian, so switch the language to ქართული to practise on the original wording.",
     papers: { quant: "Quantitative reasoning", logic: "Logical reasoning", read: "Reading comprehension", write: "Analytical writing" },
     variant: "Variant {v}",
     own: "A practice variant written for Zeno in the format of the exam, not an official NAEC paper.",
