@@ -38,6 +38,7 @@ import type { LiveCondChain } from "./condChain";
 import type { LiveLiars } from "./liars";
 import type { LiveArgMap } from "./logicArgue";
 import type { LiveSets } from "./sets";
+import type { LiveSuff } from "./suffHunt";
 import { PIZZA_START, type LivePizza } from "./pizzaSlice";
 import { RULE_START, type LiveRuleCard } from "./ruleCard";
 import { FRAC_STEPS_START, type LiveFracSteps } from "./fracSteps";
@@ -680,6 +681,7 @@ export type LiveStates = {
   liars: LiveLiars;
   argMap: LiveArgMap;
   setMap: LiveSets;
+  suffHunt: LiveSuff;
   pizzaSlice: LivePizza;
   ruleCard: LiveRuleCard;
   fracSteps: LiveFracSteps;
@@ -903,6 +905,7 @@ export const LIVE_SIZES: Record<LiveKind, [number, number]> = {
   liars: [760, 640],
   argMap: [760, 900],
   setMap: [760, 920],
+  suffHunt: [760, 900],
   pizzaSlice: [640, 560],
   ruleCard: [680, 920],
   fracSteps: [680, 900],
@@ -1130,6 +1133,7 @@ export function initialLive<K extends LiveKind>(kind: K): LiveStates[K] {
     liars: { spec: { vars: [], lines: [], cases: [] }, at: [], pick: 0, seen: [], test: -1 },
     argMap: { spec: { ask: "strengthen", pattern: "none", legend: "", premises: "", links: "", conclusion: "", options: "" }, on: -1, tried: [], gap: false, answer: false },
     setMap: { spec: { ask: "follows", legend: "", facts: "", options: "" }, drawn: [], on: -1, tried: [], region: -1, answer: false },
+    suffHunt: { spec: { ask: "", conds: [], rows: [], labels: [], enough: [], why: [], cases: [] }, placed: [], claims: [], sel: -1, note: null, answer: false },
     pizzaSlice: PIZZA_START,
     ruleCard: RULE_START,
     fracSteps: FRAC_STEPS_START,

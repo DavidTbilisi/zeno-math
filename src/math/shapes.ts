@@ -1081,6 +1081,15 @@ function setMapPreview(): Piece[] {
   ];
 }
 
+function suffHuntPreview(): Piece[] {
+  // The decision table: I alone ✗ with two clashing cases, II alone ✓.
+  return [
+    rect(10, 10, 240, 34, { ...THIN, color: "#c92a2a" }, true), text(20, 33, "I", 16, "left"), text(130, 33, "3 · −3", 15, "center", "#c92a2a"), text(232, 34, "✗", 20, "center", "#c92a2a"),
+    rect(10, 54, 240, 34, { ...THIN, color: "#2f9e44" }, true), text(20, 77, "II", 16, "left"), text(130, 77, "3", 15, "center"), text(232, 78, "✓", 20, "center", "#2f9e44"),
+    text(130, 120, "(B)", 18, "center", "#2f9e44"),
+  ];
+}
+
 function argMapPreview(): Piece[] {
   // A premise, the dashed gap with an option dropped in, and the conclusion.
   return [
@@ -3204,6 +3213,7 @@ export const SHAPES: readonly ShapeDef[] = [
   { id: "liveLiars", build: liarsPreview, live: "liars" },
   { id: "liveArgMap", build: argMapPreview, live: "argMap" },
   { id: "liveSetMap", build: setMapPreview, live: "setMap" },
+  { id: "liveSuffHunt", build: suffHuntPreview, live: "suffHunt" },
   { id: "livePizzaSlice", build: pizzaSlicePreview, live: "pizzaSlice" },
   { id: "liveRuleCard", build: ruleCardPreview, live: "ruleCard" },
   { id: "liveFracSteps", build: fracStepsPreview, live: "fracSteps" },
