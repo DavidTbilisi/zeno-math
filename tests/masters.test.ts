@@ -41,3 +41,21 @@ for (const paper of PAPERS)
       assert.ok(e.check.length > 0, `${where}: a check list`);
     }
   });
+
+test("question-type guides draw, and every topic's tools are real library pages", async () => {
+  const { GUIDES, guideOf, toolsOf } = await import("../src/math/masters/guides.ts");
+  const { libEntry } = await import("../src/library.ts");
+  for (const g of Object.values(GUIDES)) {
+    assert.ok(g.steps.length > 0 && g.steps.every((s) => s.pic), `${g.id}: every step has a picture`);
+    for (const s of g.steps) {
+      assert.match(draws(s.pic!).svg, /^<svg[\s\S]*<\/svg>$/, `${g.id}: picture`);
+      assert.equal(s.say.split("$").length % 2, 1, `${g.id}: unpaired $`);
+      for (const tex of maths(s.say)) assert.doesNotThrow(() => latexToSvg(tex), `${g.id}: ${tex}`);
+    }
+  }
+  const items = PAPERS.flatMap((p) => p.items);
+  // Every data-sufficiency item in the papers opens the guide.
+  assert.ok(items.filter((it) => it.options[0]?.startsWith("საკმარისია I")).every((it) => guideOf(it.topic) === "sufficiency"));
+  for (const it of items) for (const p of toolsOf(it.topic)) assert.ok(libEntry(p), `${it.topic}: no library page ${p}`);
+  assert.deepEqual(toolsOf("უტოლობები, მთელი რიცხვები"), ["live/ineqFind"], "an inequality is not an equation");
+});
