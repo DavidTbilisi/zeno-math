@@ -7,9 +7,9 @@ import { SiteBar, SiteFoot } from "../components/SiteBar";
 import { useI18n } from "../i18n";
 import { latexToSvg } from "../math/latex";
 import { renderLogic } from "../math/logic";
-import { LETTERS, type Essay, type ExamItem, type Paper, type Passage, type Pic, type Step } from "../math/masters/kit";
-import { PAPERS, paperOf } from "../math/masters";
-import { boardOf, GUIDES, guideOf, toolsOf } from "../math/masters/guides";
+import { lettersIn, type Essay, type ExamItem, type Paper, type PaperId, type Passage, type Pic, type Step } from "../math/masters/kit";
+import { paperOf, papersIn, topicKa } from "../math/masters";
+import { boardOf, guideIn, guideOf, toolsOf } from "../math/masters/guides";
 import { ruleBoardOf } from "../math/ruleBoard";
 import { InlinePiece } from "../live/InlinePiece";
 import { entryName, libEntry } from "../library";
@@ -135,17 +135,20 @@ function Steps({ steps, shown, setShown, passage, label, hide }: { steps: Step[]
  * One item. `exam`: a mock exam running, the answer can be changed and nothing is told. `reveal`: a finished mock
  * exam, so an item left blank shows its answer too.
  */
-function Item({ item, chosen, onChoose, exam, reveal, passage }: { item: ExamItem; chosen?: number; onChoose: (i: number) => void; exam?: boolean; reveal?: boolean; passage?: Passage }) {
-  const { t } = useI18n();
+function Item({ paperId, item, chosen, onChoose, exam, reveal, passage }: { paperId: PaperId; item: ExamItem; chosen?: number; onChoose: (i: number) => void; exam?: boolean; reveal?: boolean; passage?: Passage }) {
+  const { t, lang } = useI18n();
+  const LETTERS = lettersIn(lang);
+  // Guides and tools are found by the Georgian tag, whatever language the item is shown in.
+  const topic = topicKa(paperId, item.n) || item.topic;
   const w = t.masters;
   const [shown, setShown] = useState(0);
   const [guideShown, setGuideShown] = useState(0);
   const [hand, setHand] = useState(false);
   const done = !exam && (chosen !== undefined || !!reveal);
   // Not while the clock runs: the guide and the tools would tell more than the exam does.
-  const guideId = exam ? undefined : guideOf(item.topic);
-  const guide = guideId && GUIDES[guideId];
-  const tools = exam ? [] : toolsOf(item.topic).flatMap((p) => libEntry(p) ?? []);
+  const guideId = exam ? undefined : guideOf(topic);
+  const guide = guideId && guideIn(guideId, lang);
+  const tools = exam ? [] : toolsOf(topic).flatMap((p) => libEntry(p) ?? []);
   const game = exam ? undefined : boardOf(item);
   return (
     <article className="ms-item" id={`q${item.n}`}>
@@ -253,7 +256,7 @@ function PaperView({ paper }: { paper: Paper }) {
       </nav>
       {/* key: Start again closes every open solution too. */}
       {withTexts(paper, (it, passage) => (
-        <Item key={`${it.n}:${chosen[it.n] ?? ""}`} item={it} passage={passage} chosen={chosen[it.n]} onChoose={(i) => save({ ...chosen, [it.n]: i })} />
+        <Item key={`${it.n}:${chosen[it.n] ?? ""}`} paperId={paper.id} item={it} passage={passage} chosen={chosen[it.n]} onChoose={(i) => save({ ...chosen, [it.n]: i })} />
       ))}
     </>
   );
@@ -355,7 +358,7 @@ function ExamView({ paper }: { paper: Paper }) {
           ))}
         </nav>
         {withTexts(paper, (it, passage) => (
-          <Item key={it.n} item={it} passage={passage} exam chosen={mock.chosen[it.n]} onChoose={(i) => save({ ...mock, chosen: { ...mock.chosen, [it.n]: i } })} />
+          <Item key={it.n} paperId={paper.id} item={it} passage={passage} exam chosen={mock.chosen[it.n]} onChoose={(i) => save({ ...mock, chosen: { ...mock.chosen, [it.n]: i } })} />
         ))}
       </>
     );
@@ -381,7 +384,7 @@ function ExamView({ paper }: { paper: Paper }) {
         })}
       </nav>
       {withTexts(paper, (it, passage) => (
-        <Item key={it.n} item={it} passage={passage} reveal chosen={mock.chosen[it.n]} onChoose={() => {}} />
+        <Item key={it.n} paperId={paper.id} item={it} passage={passage} reveal chosen={mock.chosen[it.n]} onChoose={() => {}} />
       ))}
     </>
   );
@@ -530,10 +533,11 @@ function WritingExam({ paper }: { paper: Paper }) {
 }
 
 export function MastersPage({ id, exam }: { id?: string; exam?: boolean }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const w = t.masters;
-  const paper = id ? paperOf(id) : undefined;
-  const scores = useMemo(() => Object.fromEntries(PAPERS.map((p) => [p.id, rightOf(p, loadChosen(p.id))])), []);
+  const paper = id ? paperOf(id, lang) : undefined;
+  const papers = papersIn(lang);
+  const scores = useMemo(() => Object.fromEntries(papers.map((p) => [p.id, rightOf(p, loadChosen(p.id))])), [papers]);
   return (
     <div className="z site">
       <SiteBar here="masters" />
@@ -551,7 +555,7 @@ export function MastersPage({ id, exam }: { id?: string; exam?: boolean }) {
             <h1 className="z-page-title">{w.title}</h1>
             <p className="course-lede">{w.lede}</p>
             <ul className="ms-papers">
-              {PAPERS.map((p) => (
+              {papers.map((p) => (
                 <li key={p.id}>
                   <a className={`ms-paper${size(p) ? "" : " soon"}`} href={`#/masters/${p.id}`} aria-disabled={!size(p)}>
                     <strong>{w.papers[p.kind]}</strong>

@@ -67,6 +67,8 @@ export type Paper = {
 };
 
 export const LETTERS = ["ა", "ბ", "გ", "დ", "ე"];
+export const LETTERS_EN = ["A", "B", "C", "D", "E"];
+export const lettersIn = (lang: string) => (lang === "en" ? LETTERS_EN : LETTERS);
 
 export const svgOf = (w: number, h: number, body: string): RenderedSvg => ({
   svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`,
