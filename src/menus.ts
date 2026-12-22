@@ -182,6 +182,7 @@ export const MENUS: MenuGroup[] = [
         title: "secDiscrete", items: [
           { kind: "nt", icon: "ℤ", label: "nt" },
           { kind: "logic", icon: "∧", label: "logic" },
+          { live: "ruleBoard", icon: "🧩" },
           { kind: "comb", icon: "ⁿCₖ", label: "comb" },
           { kind: "gt", icon: "⬡", label: "gt" },
         ], shapes: ["venn2", "venn3"],

@@ -73,6 +73,7 @@ import { FrogJumps } from "./FrogJumps";
 import { MakeOne } from "./MakeOne";
 import { TileDrop } from "./TileDrop";
 import { DoubleLine } from "./DoubleLine";
+import { RuleBoard } from "./RuleBoard";
 import { PizzaSlice } from "./PizzaSlice";
 import { RuleCard } from "./RuleCard";
 import { FracSteps } from "./FracSteps";
@@ -264,6 +265,7 @@ export const PIECES: { [K in LiveKind]: ComponentType<PieceProps<K>> } = {
   makeOne: MakeOne,
   tileDrop: TileDrop,
   doubleLine: DoubleLine,
+  ruleBoard: RuleBoard,
   pizzaSlice: PizzaSlice,
   ruleCard: RuleCard,
   fracSteps: FracSteps,

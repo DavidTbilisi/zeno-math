@@ -9,7 +9,9 @@ import { latexToSvg } from "../math/latex";
 import { renderLogic } from "../math/logic";
 import { LETTERS, type Essay, type ExamItem, type Paper, type Passage, type Pic, type Step } from "../math/masters/kit";
 import { PAPERS, paperOf } from "../math/masters";
-import { GUIDES, guideOf, toolsOf } from "../math/masters/guides";
+import { boardOf, GUIDES, guideOf, toolsOf } from "../math/masters/guides";
+import { ruleBoardOf } from "../math/ruleBoard";
+import { InlinePiece } from "../live/InlinePiece";
 import { entryName, libEntry } from "../library";
 import { svgToDataUrl } from "../math/svg";
 import { fill } from "../math/text";
@@ -138,11 +140,13 @@ function Item({ item, chosen, onChoose, exam, reveal, passage }: { item: ExamIte
   const w = t.masters;
   const [shown, setShown] = useState(0);
   const [guideShown, setGuideShown] = useState(0);
+  const [hand, setHand] = useState(false);
   const done = !exam && (chosen !== undefined || !!reveal);
   // Not while the clock runs: the guide and the tools would tell more than the exam does.
   const guideId = exam ? undefined : guideOf(item.topic);
   const guide = guideId && GUIDES[guideId];
   const tools = exam ? [] : toolsOf(item.topic).flatMap((p) => libEntry(p) ?? []);
+  const game = exam ? undefined : boardOf(item);
   return (
     <article className="ms-item" id={`q${item.n}`}>
       <header className="ms-item-head">
@@ -154,11 +158,16 @@ function Item({ item, chosen, onChoose, exam, reveal, passage }: { item: ExamIte
           </a>
         )}
       </header>
-      {(guide || tools.length > 0) && (
+      {(guide || game || tools.length > 0) && (
         <p className="ms-help">
           {guide && guideShown === 0 && (
             <button type="button" className="btn small ghost" onClick={() => setGuideShown(1)}>
               {w.howType}
+            </button>
+          )}
+          {game && (
+            <button type="button" className="btn small" aria-expanded={hand} onClick={() => setHand(!hand)}>
+              🧩 {w.byHand}
             </button>
           )}
           {tools.length > 0 && <span className="ms-tools-word">{w.tools}</span>}
@@ -176,6 +185,7 @@ function Item({ item, chosen, onChoose, exam, reveal, passage }: { item: ExamIte
           <Steps steps={guide.steps} shown={guideShown} setShown={setGuideShown} label={guide.title} hide={w.hideGuide} />
         </section>
       )}
+      {game && hand && <InlinePiece kind="ruleBoard" label={w.byHand} initial={ruleBoardOf(game)} />}
       <p className="ms-q">
         <MathText s={item.q} />
       </p>

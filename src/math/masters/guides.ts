@@ -1,9 +1,10 @@
 // How a kind of exam question works, before it is met in a paper: a guide per question type, in pictures, one short
 // line under each (the papers' own format), and the Zeno tools that fit an item's topic. Both are found from the
 // item's topic tag, so the papers' items need no extra field. In Georgian, the language the exam is sat in.
-import { C, flow, numberLine, table, verdicts, type Step } from "./kit";
+import type { BoardSpec } from "../logicPuzzles";
+import { C, flow, numberLine, table, verdicts, type ExamItem, type Step } from "./kit";
 
-export type GuideId = "sufficiency";
+export type GuideId = "sufficiency" | "games";
 export type Guide = { id: GuideId; title: string; lede: string; steps: Step[] };
 
 const SUFFICIENCY: Guide = {
@@ -100,11 +101,81 @@ const SUFFICIENCY: Guide = {
   ],
 };
 
-export const GUIDES: Readonly<Record<GuideId, Guide>> = { sufficiency: SUFFICIENCY };
+const GAMES: Guide = {
+  id: "games",
+  title: "განრიგი, დაჯგუფება, რიგი",
+  lede: "ერთი სცენარი და მასზე სამი-ოთხი კითხვა: ვინ სად არის, ვინ ვისთან ერთად, ვინ ვის შემდეგ. ჯერ დაფას ვხატავთ და წესებს მოკლედ ვწერთ, მერე კითხვებს ვპასუხობთ.",
+  steps: [
+    {
+      pic: table(["ჭველფი (3)", "კალა (3)", "ლატფარი (1)"], [["", "", ""], ["", "", "—"], ["", "", "—"]], { colW: 150 }),
+      say: "ჯერ დახატეთ დაფა: ადგილები ზემოთ, რამდენი ეტევა თითოეულში, ქვემოთ კი ვინ უნდა განთავსდეს (A B C D E F G). რიგის ამოცანაში ადგილები დანომრილი უჯრებია.",
+    },
+    {
+      pic: table(
+        ["პირობაში", "მოკლედ"],
+        [
+          ["A ჭველფის სექციაშია", "A@ჭველფი"],
+          ["C და G ერთად არიან", "C = G"],
+          ["A და B ერთად არ არიან", "A ≠ B"],
+          ["ბორჯომი წყალტუბომდეა", "ბორჯომი < წყალტუბო"],
+          ["აბასთუმანს მაშინვე მოსდევს ბორჯომი", "[აბასთუმანი·ბორჯომი]"],
+          ["თუ F კალაშია, E ჭველფშია", "F@კალა → E@ჭველფი"],
+        ],
+        { colW: 250 },
+      ),
+      say: "თითოეული წესი მოკლედ ჩაწერეთ. ასე ერთ შეხედვაზე ჩანს ყველა წესი და აღარ გიწევთ ტექსტის ხელახლა კითხვა.",
+    },
+    {
+      pic: flow([
+        { boxes: [{ title: "წესი", text: "F კალაშია → E ჭველფშია", color: C.blue }] },
+        { label: "ამოტრიალებული, იგივე წესია", color: C.green, boxes: [{ title: "კონტრაპოზიცია", text: "E ჭველფში არ არის → F კალაში არ არის", color: C.green, mark: "✓" }] },
+        { label: "ეს კი არ გამომდინარეობს", color: C.red, boxes: [{ title: "შებრუნება", text: "E ჭველფშია → F კალაშია", color: C.red, mark: "✗" }] },
+      ]),
+      say: "„თუ … მაშინ“ წესს გვერდით მისი კონტრაპოზიციაც მიუწერეთ. კითხვა ხშირად გეუბნებათ, სად არ არის ვინმე, და მაშინ მხოლოდ ამოტრიალებული წესი მუშაობს. შებრუნებული წესი კი არ გამომდინარეობს.",
+    },
+    {
+      pic: flow([
+        { boxes: [{ title: "A@ჭველფი", text: "A უკვე თავის ადგილასაა", color: C.green, mark: "✓" }] },
+        { label: "A ≠ B", boxes: [{ title: "B", text: "ჭველფში ვერ იქნება: კალა ან ლატფარი", color: C.orange }] },
+        { label: "C = G", boxes: [{ title: "C და G", text: "ერთად ორი ადგილი სჭირდებათ: ლატფარში ვერ მოხვდებიან", color: C.purple }] },
+      ]),
+      say: "კითხვებამდე იპოვეთ, რა არის უკვე იძულებული. A ჭველფშია, B მასთან ვერ იქნება. C და G-ს ორი ადგილი სჭირდებათ ერთად, ლატფარში კი ერთი ადგილია. ამიტომ ხშირად ერთადერთი ადგილი რჩება.",
+    },
+    {
+      pic: table(
+        ["კითხვა", "რას აკეთებთ"],
+        [
+          ["რომელი შეიძლება იყოს განაწილება?", "ყოველ ვარიანტს წესებით გადახედეთ, პირველ დარღვევაზე გადახაზეთ"],
+          ["თუ X, რომელია აუცილებლად მართალი?", "X დაფაზე დასვით და ნახეთ, რა გახდა იძულებული"],
+          ["რომელი შეიძლება იყოს მართალი?", "მოძებნეთ ერთი განლაგება, სადაც ასეა"],
+          ["რომელია აუცილებლად მცდარი?", "ის, რისთვისაც ვერცერთ განლაგებას ვერ პოულობთ"],
+          ["რომელია საკმარისი?", "ის, რის შემდეგაც ერთადერთი განლაგება რჩება"],
+        ],
+        { colW: 300 },
+      ),
+      say: "კითხვის სიტყვები გეუბნებათ, რა უნდა გააკეთოთ. ყურადღება მიაქციეთ სიტყვებს „აუცილებლად“, „შეიძლება“ და „გარდა“.",
+    },
+    {
+      pic: flow([
+        {
+          boxes: [
+            { title: "შემთხვევა 1", text: "ლატფარში B: დანარჩენს ვალაგებთ", color: C.blue },
+            { title: "შემთხვევა 2", text: "ლატფარში სხვა ვინმე: ისევ ვალაგებთ", color: C.purple },
+          ],
+        },
+        { label: "„თუ“ კითხვაზე", boxes: [{ text: "ორი-სამი შესაძლო დაფა გვერდიგვერდ დახატეთ და შეადარეთ: რაც ყველაში ერთნაირია, ის აუცილებლად მართალია", color: C.green }] },
+      ]),
+      say: "როცა დაფა ცალსახა არ არის, დაყავით შემთხვევებად: ვინ შეიძლება იყოს ერთადგილიან ლატფარში? ზოგ შემთხვევაში წესი მალე ირღვევა და აღარ გჭირდებათ.",
+    },
+  ],
+};
+
+export const GUIDES: Readonly<Record<GuideId, Guide>> = { sufficiency: SUFFICIENCY, games: GAMES };
 export const isGuide = (id: string): id is GuideId => id in GUIDES;
 
 /** The guide for an item, from its topic tag. */
-export const guideOf = (topic: string): GuideId | undefined => (topic.includes("საკმარისობა") ? "sufficiency" : undefined);
+export const guideOf = (topic: string): GuideId | undefined =>
+  topic.includes("საკმარისობა") ? "sufficiency" : /განრიგ|დაჯგუფ|განლაგ|მიმდევრ/.test(topic) ? "games" : undefined;
 
 /**
  * Zeno's tools for a topic, as library paths (#/library/<path>): the first rules whose word stem is in the topic tag,
@@ -145,6 +216,18 @@ const TOOLS: readonly (readonly [string, readonly string[]])[] = [
   ["მატყუარ", ["tool/logic"]],
 ];
 export const TOOL_STEMS = TOOLS.map(([stem]) => stem);
+
+/**
+ * The logic game an item is about, to work by hand: its solution draws the board a step at a time, so the board with
+ * the most rules is the whole game, and the question's "if …" and options come from whichever step has them.
+ */
+export function boardOf(item: ExamItem): BoardSpec | undefined {
+  const specs = [item.fig, ...item.steps.map((s) => s.pic)].flatMap((p) => (p && "logic" in p && p.logic.board ? [p.logic.board] : []));
+  if (!specs.length) return undefined;
+  const size = (b: BoardSpec) => b.rules.split("\n").filter((r) => r.trim()).length;
+  const best = specs.reduce((a, b) => (size(b) > size(a) ? b : a));
+  return { ...best, ask: best.ask || (specs.find((b) => b.ask)?.ask ?? ""), options: best.options || (specs.find((b) => b.options)?.options ?? "") };
+}
 
 export function toolsOf(topic: string): string[] {
   const paths = TOOLS.filter(([stem]) => topic.includes(stem)).flatMap(([, p]) => p);

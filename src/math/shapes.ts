@@ -1055,6 +1055,15 @@ function doubleLinePreview(): Piece[] {
   ];
 }
 
+function ruleBoardPreview(): Piece[] {
+  // Two group boxes with letters in them, one letter waiting below, and a green and a red rule.
+  return [
+    rect(10, 10, 110, 70, THIN, true), rect(140, 10, 110, 70, THIN, true),
+    text(40, 50, "A  C", 18), text(195, 50, "B", 18), text(130, 104, "D", 18),
+    text(14, 136, "✓ A≠B", 15, "left", "#2f9e44"), text(140, 136, "✗ C=D", 15, "left", "#c92a2a"),
+  ];
+}
+
 function balancePreview(): Piece[] {
   // A level beam on a stand, three squares and a 2 on one pan, 14 on the other.
   const pan = (x: number) => [seg([x, 20], [x - 36, 90], THIN), seg([x, 20], [x + 36, 90], THIN), seg([x - 42, 90], [x + 42, 90], { width: 3 })];
@@ -3155,6 +3164,7 @@ export const SHAPES: readonly ShapeDef[] = [
   { id: "liveMakeOne", build: makeOnePreview, live: "makeOne" },
   { id: "liveTileDrop", build: tileDropPreview, live: "tileDrop" },
   { id: "liveDoubleLine", build: doubleLinePreview, live: "doubleLine" },
+  { id: "liveRuleBoard", build: ruleBoardPreview, live: "ruleBoard" },
   { id: "livePizzaSlice", build: pizzaSlicePreview, live: "pizzaSlice" },
   { id: "liveRuleCard", build: ruleCardPreview, live: "ruleCard" },
   { id: "liveFracSteps", build: fracStepsPreview, live: "fracSteps" },

@@ -12,11 +12,12 @@ import { PIECES } from "./registry";
 import type { PieceProps } from "./ui";
 
 /** With `predict`, a piece that has a "predict, then reveal" (#578) asks for the guess first and stays still until then. */
-export function InlinePiece<K extends LiveKind>({ kind, label, predict }: { kind: K; label?: string; predict?: boolean }) {
+/** `initial`: the state to start from instead of the piece's own start (a master's item opens its own game). */
+export function InlinePiece<K extends LiveKind>({ kind, label, predict, initial }: { kind: K; label?: string; predict?: boolean; initial?: LiveStates[K] }) {
   const { t } = useI18n();
   const asks = !!predict && isPredictKind(kind);
   const [state, setState] = useState<LiveStates[K]>(() => {
-    if (!asks) return initialLive(kind);
+    if (!asks) return initial ?? initialLive(kind);
     const p = PREDICTIONS[kind as keyof typeof PREDICTIONS];
     return (readGuesses()[kind as keyof typeof PREDICTIONS] ? p.after : p.before) as LiveStates[K];
   });
