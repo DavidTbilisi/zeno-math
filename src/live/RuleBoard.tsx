@@ -30,7 +30,7 @@ function flowTokens(names: string[], x0: number, y0: number, right: number): Rec
   });
 }
 /** Words wrapped to `px` wide at a font size, Georgian letters measured wider than Latin ones. */
-function wrapTo(s: string, px: number, size: number): string[] {
+export function wrapTo(s: string, px: number, size: number): string[] {
   const out: string[] = [];
   for (const word of s.split(" ")) {
     const last = out.at(-1);

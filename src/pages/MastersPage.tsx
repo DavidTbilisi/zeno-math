@@ -11,6 +11,8 @@ import { lettersIn, type Essay, type ExamItem, type Paper, type PaperId, type Pa
 import { paperOf, papersIn, topicKa } from "../math/masters";
 import { boardOf, guideIn, guideOf, toolsOf } from "../math/masters/guides";
 import { ruleBoardOf } from "../math/ruleBoard";
+import { condChainOf } from "../math/condChain";
+import { condOf } from "../math/masters/conds";
 import { InlinePiece } from "../live/InlinePiece";
 import { entryName, libEntry } from "../library";
 import { svgToDataUrl } from "../math/svg";
@@ -150,6 +152,7 @@ function Item({ paperId, item, chosen, onChoose, exam, reveal, passage }: { pape
   const guide = guideId && guideIn(guideId, lang);
   const tools = exam ? [] : toolsOf(topic).flatMap((p) => libEntry(p) ?? []);
   const game = exam ? undefined : boardOf(item);
+  const cond = exam ? undefined : condOf(paperId, item.n, lang);
   return (
     <article className="ms-item" id={`q${item.n}`}>
       <header className="ms-item-head">
@@ -161,14 +164,14 @@ function Item({ paperId, item, chosen, onChoose, exam, reveal, passage }: { pape
           </a>
         )}
       </header>
-      {(guide || game || tools.length > 0) && (
+      {(guide || game || cond || tools.length > 0) && (
         <p className="ms-help">
           {guide && guideShown === 0 && (
             <button type="button" className="btn small ghost" onClick={() => setGuideShown(1)}>
               {w.howType}
             </button>
           )}
-          {game && (
+          {(game || cond) && (
             <button type="button" className="btn small" aria-expanded={hand} onClick={() => setHand(!hand)}>
               🧩 {w.byHand}
             </button>
@@ -189,6 +192,7 @@ function Item({ paperId, item, chosen, onChoose, exam, reveal, passage }: { pape
         </section>
       )}
       {game && hand && <InlinePiece kind="ruleBoard" label={w.byHand} initial={ruleBoardOf(game)} />}
+      {cond && hand && <InlinePiece kind="condChain" label={w.byHand} initial={condChainOf(cond, t.logicWords)} />}
       <p className="ms-q">
         <MathText s={item.q} />
       </p>

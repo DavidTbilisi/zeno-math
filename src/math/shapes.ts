@@ -1055,6 +1055,15 @@ function doubleLinePreview(): Piece[] {
   ];
 }
 
+function condChainPreview(): Piece[] {
+  // Two arrow cards that link, and the card they make.
+  return [
+    rect(10, 10, 240, 36, THIN, true), text(130, 34, "p → q", 18),
+    rect(10, 56, 240, 36, THIN, true), text(130, 80, "q → r", 18),
+    rect(10, 102, 240, 36, { ...THIN, color: "#2f9e44" }, true), text(130, 126, "p → r", 18, "center", "#2f9e44"),
+  ];
+}
+
 function ruleBoardPreview(): Piece[] {
   // Two group boxes with letters in them, one letter waiting below, and a green and a red rule.
   return [
@@ -3165,6 +3174,7 @@ export const SHAPES: readonly ShapeDef[] = [
   { id: "liveTileDrop", build: tileDropPreview, live: "tileDrop" },
   { id: "liveDoubleLine", build: doubleLinePreview, live: "doubleLine" },
   { id: "liveRuleBoard", build: ruleBoardPreview, live: "ruleBoard" },
+  { id: "liveCondChain", build: condChainPreview, live: "condChain" },
   { id: "livePizzaSlice", build: pizzaSlicePreview, live: "pizzaSlice" },
   { id: "liveRuleCard", build: ruleCardPreview, live: "ruleCard" },
   { id: "liveFracSteps", build: fracStepsPreview, live: "fracSteps" },

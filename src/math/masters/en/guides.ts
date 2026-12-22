@@ -165,4 +165,91 @@ const GAMES: Guide = {
   ],
 };
 
-export const GUIDES_EN: Partial<Record<GuideId, Guide>> = { sufficiency: SUFFICIENCY, games: GAMES };
+const CONDS: Guide = {
+  id: "conds",
+  title: "“If … then” statements",
+  lede: "Equivalent statements, conditional conclusions, chains of conditions: write every rule as an arrow, then flip and link the arrows. The trap is always the same: an arrow does not go backwards.",
+  steps: [
+    {
+      pic: table(
+        ["A", "B", "A → B"],
+        [
+          ["✓", "✓", "✓"],
+          ["✓", "✗", "✗"],
+          ["✗", "✓", "✓"],
+          ["✗", "✗", "✓"],
+        ],
+        { mark: (r) => (r === 1 ? C.red : undefined), colW: 120 },
+      ),
+      say: "“If A, then B” is the arrow $A \\to B$. It is false in one case only: A happens and B does not. When A does not happen, the rule says nothing. So to show such a sentence false you need one example: A holds and B fails.",
+    },
+    {
+      pic: flow([
+        { boxes: [{ title: "Rule", text: "has a medal → need not give a sample", f: "m \\to \\lnot o", color: C.blue }] },
+        {
+          label: "four readings",
+          boxes: [
+            { title: "Contrapositive", text: "the same rule", f: "o \\to \\lnot m", color: C.green, mark: "✓" },
+            { title: "Converse", text: "does not follow", f: "\\lnot o \\to m", color: C.red, mark: "✗" },
+            { title: "Inverse", text: "does not follow", f: "\\lnot m \\to o", color: C.red, mark: "✗" },
+          ],
+        },
+      ]),
+      say: "To flip an arrow, negate both ends and swap them. That is the same rule. Only swapping, or only negating, makes a new sentence that does not follow: this is the test's main trap.",
+    },
+    {
+      pic: table(
+        ["In the question", "Arrow"],
+        [
+          ["if A, then B", "A → B"],
+          ["A only if B", "A → B"],
+          ["only Bs are A", "A → B"],
+          ["no A without B", "A → B"],
+          ["A unless B", "¬B → A"],
+          ["no A is B", "A → ¬B"],
+          ["A is not required for B", "B → ¬(A is required)"],
+        ],
+        { colW: 270 },
+      ),
+      say: "“Only” marks the end of the arrow: “only students with no debt get a grant” means $s \\to \\lnot d$, not the other way. “Unless” means “if not”, so it negates one side.",
+    },
+    {
+      pic: flow([
+        { boxes: [{ title: "1", text: "fast shutter and sportsman → frozen", f: "s \\land a \\to z", color: C.blue }, { title: "2", text: "blurred → not frozen", f: "b \\to \\lnot z", color: C.purple }] },
+        { label: "flip 2", color: C.purple, boxes: [{ title: "2′", text: "frozen → not blurred", f: "z \\to \\lnot b", color: C.purple }] },
+        { label: "end of 1 = start of 2′", color: C.green, boxes: [{ title: "Chain", text: "fast shutter and sportsman → not blurred", f: "s \\land a \\to \\lnot b", color: C.green, mark: "✓" }] },
+      ]),
+      say: "A chain: the end of one arrow must be the start of the next. If they do not match, flip one. “If s, then if a, then z” is the same as $s \\land a \\to z$: both conditions stand before the arrow.",
+    },
+    {
+      pic: flow([
+        { boxes: [{ title: "Chain", text: "train late and a change → hotel paid", f: "l \\land t \\to h", color: C.blue }] },
+        { label: "flip round t only", color: C.green, boxes: [{ title: "The same rule", text: "train late and hotel not paid → no change", f: "l \\land \\lnot h \\to \\lnot t", color: C.green, mark: "✓" }] },
+      ]),
+      say: "With two conditions before the arrow, you can flip round one of them: it and the end swap places, both negated, and the other condition stays put. The options often have exactly this form.",
+    },
+    {
+      pic: flow([
+        { boxes: [{ title: "Statement", text: "s: broke the contract, because did not supply in full", f: "s \\leftrightarrow (b \\land \\lnot d)", color: C.purple }, { title: "Rule", text: "did not supply in full → broke the contract", f: "\\lnot d \\to b", color: C.blue }] },
+        { label: "b adds nothing", boxes: [{ text: "the statement is true exactly when the supply was not full", f: "s \\leftrightarrow \\lnot d", color: C.green }] },
+        { label: "flip", color: C.green, boxes: [{ text: "statement false → supplied in full", f: "\\lnot s \\to d", color: C.green, mark: "✓" }] },
+      ]),
+      say: "“According to X, A happened because B”: the statement is true when both are. If a rule says B brings A by itself, A adds nothing, and the statement says exactly B.",
+    },
+    {
+      pic: table(
+        ["Statement", "Its negation"],
+        [
+          ["all A are B", "some A are not B"],
+          ["some A are B", "no A is B"],
+          ["if A, then B", "A and not B"],
+          ["A and B", "not A or not B"],
+        ],
+        { colW: 260 },
+      ),
+      say: "“It is not true that all …” does not mean “none”: one exception is enough. The negation of an arrow is not an arrow: it is one case where A holds and B fails.",
+    },
+  ],
+};
+
+export const GUIDES_EN: Partial<Record<GuideId, Guide>> = { sufficiency: SUFFICIENCY, games: GAMES, conds: CONDS };

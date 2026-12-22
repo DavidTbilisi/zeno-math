@@ -5,7 +5,7 @@ import type { BoardSpec } from "../logicPuzzles";
 import { GUIDES_EN } from "./en/guides";
 import { C, flow, numberLine, table, verdicts, type ExamItem, type Step } from "./kit";
 
-export type GuideId = "sufficiency" | "games";
+export type GuideId = "sufficiency" | "games" | "conds";
 export type Guide = { id: GuideId; title: string; lede: string; steps: Step[] };
 
 const SUFFICIENCY: Guide = {
@@ -171,14 +171,101 @@ const GAMES: Guide = {
   ],
 };
 
-export const GUIDES: Readonly<Record<GuideId, Guide>> = { sufficiency: SUFFICIENCY, games: GAMES };
+const CONDS: Guide = {
+  id: "conds",
+  title: "„თუ … მაშინ“ წინადადებები",
+  lede: "ტოლფასი წინადადება, პირობითი დასკვნა, პირობების ჯაჭვი: ყოველი წესი ისრად ჩაწერეთ, მერე ისრებს ამოაბრუნებთ და გადააბამთ. მახე ყოველთვის ერთია: ისარი უკან არ მიდის.",
+  steps: [
+    {
+      pic: table(
+        ["A", "B", "A → B"],
+        [
+          ["✓", "✓", "✓"],
+          ["✓", "✗", "✗"],
+          ["✗", "✓", "✓"],
+          ["✗", "✗", "✓"],
+        ],
+        { mark: (r) => (r === 1 ? C.red : undefined), colW: 120 },
+      ),
+      say: "„თუ A, მაშინ B“ ისარია $A \\to B$. ის მცდარია მხოლოდ ერთ შემთხვევაში: A მოხდა, B კი არა. როცა A არ მომხდარა, წესი არაფერს ამბობს. ამიტომ წინადადების უარსაყოფად ერთი მაგალითი გჭირდებათ: A სრულდება, B არა.",
+    },
+    {
+      pic: flow([
+        { boxes: [{ title: "წესი", text: "მედალი აქვს → სინჯი სავალდებულო არ არის", f: "m \\to \\lnot o", color: C.blue }] },
+        {
+          label: "ოთხი წაკითხვა",
+          boxes: [
+            { title: "კონტრაპოზიცია", text: "იგივე წესია", f: "o \\to \\lnot m", color: C.green, mark: "✓" },
+            { title: "შებრუნება", text: "არ გამომდინარეობს", f: "\\lnot o \\to m", color: C.red, mark: "✗" },
+            { title: "უარყოფა", text: "არ გამომდინარეობს", f: "\\lnot m \\to o", color: C.red, mark: "✗" },
+          ],
+        },
+      ]),
+      say: "ისრის ამობრუნება: ორივე მხარე უარყავით და ადგილები გაუცვალეთ. ეს იგივე წესია. მხოლოდ შებრუნება, ან მხოლოდ უარყოფა ახალი წინადადებაა და არ გამომდინარეობს: ესაა ტესტის მთავარი მახე.",
+    },
+    {
+      pic: table(
+        ["პირობაში", "ისარი"],
+        [
+          ["თუ A, მაშინ B", "A → B"],
+          ["A მხოლოდ მაშინ, თუ B", "A → B"],
+          ["მხოლოდ B-ები არიან A", "A → B"],
+          ["A არ ხდება B-ს გარეშე", "A → B"],
+          ["A, თუ არა B", "¬B → A"],
+          ["არცერთი A არ არის B", "A → ¬B"],
+          ["A სავალდებულო არ არის B-სთვის", "B → ¬(A სავალდებულოა)"],
+        ],
+        { colW: 270 },
+      ),
+      say: "„მხოლოდ“ ისრის ბოლოს აჩვენებს: „სტიპენდიას მხოლოდ დავალიანების არმქონენი იღებენ“ ნიშნავს $s \\to \\lnot d$, და არა პირიქით. „თუ არა“ (თუ არ) ერთ მხარეს უარყოფს.",
+    },
+    {
+      pic: flow([
+        { boxes: [{ title: "1", text: "სწრაფი ჩამკეტი და სპორტსმენი → გაყინული", f: "s \\land a \\to z", color: C.blue }, { title: "2", text: "გადღაბნილი → არ არის გაყინული", f: "b \\to \\lnot z", color: C.purple }] },
+        { label: "2 ამოვაბრუნოთ", color: C.purple, boxes: [{ title: "2′", text: "გაყინული → არ არის გადღაბნილი", f: "z \\to \\lnot b", color: C.purple }] },
+        { label: "1-ის ბოლო = 2′-ის დასაწყისი", color: C.green, boxes: [{ title: "ჯაჭვი", text: "სწრაფი ჩამკეტი და სპორტსმენი → არ არის გადღაბნილი", f: "s \\land a \\to \\lnot b", color: C.green, mark: "✓" }] },
+      ]),
+      say: "ჯაჭვი: ერთი ისრის ბოლო მეორის დასაწყისი უნდა იყოს. თუ არ ემთხვევა, ერთ-ერთი ამოაბრუნეთ. „თუ s, მაშინ, თუ a, მაშინ z“ იგივეა, რაც $s \\land a \\to z$: ორივე პირობა ისრის წინ დგას.",
+    },
+    {
+      pic: flow([
+        { boxes: [{ title: "ჯაჭვი", text: "მატარებელი იგვიანებს და გადაჯდომაა → სასტუმროს უნაზღაურებენ", f: "l \\land t \\to h", color: C.blue }] },
+        { label: "ამოვაბრუნოთ მხოლოდ t-ის გარშემო", color: C.green, boxes: [{ title: "იგივე წესი", text: "მატარებელი იგვიანებს და სასტუმროს არ უნაზღაურებენ → გადაჯდომა არ ჰქონია", f: "l \\land \\lnot h \\to \\lnot t", color: C.green, mark: "✓" }] },
+      ]),
+      say: "როცა ისრის წინ ორი პირობაა, ამობრუნება ერთ-ერთის გარშემო შეიძლება: ის და ბოლო ადგილს იცვლის, ორივე უარყოფილი, მეორე პირობა კი ადგილზე რჩება. ვარიანტებში ხშირად ზუსტად ეს ფორმა გხვდებათ.",
+    },
+    {
+      pic: flow([
+        { boxes: [{ title: "განცხადება", text: "s: დაარღვია, რადგან სრულად არ მიაწოდა", f: "s \\leftrightarrow (b \\land \\lnot d)", color: C.purple }, { title: "წესი", text: "სრულად არ მიაწოდა → დაარღვია", f: "\\lnot d \\to b", color: C.blue }] },
+        { label: "b ზედმეტია", boxes: [{ text: "განცხადება მართალია ზუსტად მაშინ, როცა სრულად არ მიაწოდა", f: "s \\leftrightarrow \\lnot d", color: C.green }] },
+        { label: "ამოვაბრუნოთ", color: C.green, boxes: [{ text: "განცხადება ტყუილია → სრულად მიაწოდა", f: "\\lnot s \\to d", color: C.green, mark: "✓" }] },
+      ]),
+      say: "„X-ის მტკიცებით, მოხდა A, რადგან B“: განცხადება მართალია, როცა ორივე მართალია. თუ წესი ამბობს, რომ B თავისთავად იწვევს A-ს, A ზედმეტია და განცხადება ზუსტად B-ს ტოლფასია.",
+    },
+    {
+      pic: table(
+        ["წინადადება", "მისი უარყოფა"],
+        [
+          ["ყველა A არის B", "ზოგი A არ არის B"],
+          ["ზოგი A არის B", "არცერთი A არ არის B"],
+          ["თუ A, მაშინ B", "A და არა B"],
+          ["A და B", "არა A ან არა B"],
+        ],
+        { colW: 260 },
+      ),
+      say: "„არ არის მართალი, რომ ყველა…“ არ ნიშნავს „არცერთი“: საკმარისია ერთი გამონაკლისი. ისრის უარყოფა ისარი არ არის: ესაა ერთი შემთხვევა, სადაც A სრულდება, B კი არა.",
+    },
+  ],
+};
+
+export const GUIDES: Readonly<Record<GuideId, Guide>> = { sufficiency: SUFFICIENCY, games: GAMES, conds: CONDS };
 /** A guide in the reader's language: English where written, otherwise the exam's Georgian. */
 export const guideIn = (id: GuideId, lang: string): Guide => (lang === "en" ? GUIDES_EN[id] : undefined) ?? GUIDES[id];
 export const isGuide = (id: string): id is GuideId => id in GUIDES;
 
 /** The guide for an item, from its topic tag. */
 export const guideOf = (topic: string): GuideId | undefined =>
-  topic.includes("საკმარისობა") ? "sufficiency" : /განრიგ|დაჯგუფ|განლაგ|მიმდევრ/.test(topic) ? "games" : undefined;
+  topic.includes("საკმარისობა") ? "sufficiency" : /განრიგ|დაჯგუფ|განლაგ|მიმდევრ/.test(topic) ? "games" : /პირობით|ტოლფას|„თუ/.test(topic) ? "conds" : undefined;
 
 /**
  * Zeno's tools for a topic, as library paths (#/library/<path>): the first rules whose word stem is in the topic tag,

@@ -74,6 +74,7 @@ import { MakeOne } from "./MakeOne";
 import { TileDrop } from "./TileDrop";
 import { DoubleLine } from "./DoubleLine";
 import { RuleBoard } from "./RuleBoard";
+import { CondChain } from "./CondChain";
 import { PizzaSlice } from "./PizzaSlice";
 import { RuleCard } from "./RuleCard";
 import { FracSteps } from "./FracSteps";
@@ -266,6 +267,7 @@ export const PIECES: { [K in LiveKind]: ComponentType<PieceProps<K>> } = {
   tileDrop: TileDrop,
   doubleLine: DoubleLine,
   ruleBoard: RuleBoard,
+  condChain: CondChain,
   pizzaSlice: PizzaSlice,
   ruleCard: RuleCard,
   fracSteps: FracSteps,
