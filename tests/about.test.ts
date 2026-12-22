@@ -9,6 +9,7 @@ import { en } from "../src/locales/en.ts";
 import { ka } from "../src/locales/ka.ts";
 import { ru } from "../src/locales/ru.ts";
 import { across, DEMO_SUMS, judge, plain, readFrac } from "../src/math/fracDemo.ts";
+import { MENUS } from "../src/menus.ts";
 import { MISTAKES } from "../src/math/mistakes.ts";
 import { check, exercise, trapInputs } from "../src/math/practice.ts";
 import { fill } from "../src/math/text.ts";
@@ -17,6 +18,7 @@ import { SHELVES, TOPICS } from "../src/model/topics.ts";
 test("each count on the front page is a floor under the real one, and not far under", () => {
   const real = { skills: TOPICS.flatMap((t) => t.skills).length, topics: TOPICS.length, pieces: LIBRARY.length, mistakes: MISTAKES.length };
   assert.equal(COUNTS.topics, real.topics);
+  assert.equal(COUNTS.categories, MENUS.flatMap((g) => g.sections).filter((s) => s.title).length, "tool categories");
   for (const k of ["skills", "pieces", "mistakes"] as const) {
     assert.ok(COUNTS[k] <= real[k], `${k}: the page says more than ${COUNTS[k]}, there are ${real[k]}`);
     assert.ok(real[k] < COUNTS[k] * 1.25, `${k}: ${real[k]} now, the page still says more than ${COUNTS[k]}`);

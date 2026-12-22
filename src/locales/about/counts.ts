@@ -3,13 +3,15 @@
 // tests/about.test.ts fails when one is above the real count or has fallen far behind it.
 export const COUNTS = {
   /** Practice skills, each with three levels (model/topics.ts). */
-  skills: 250,
+  skills: 300,
   /** Topics on the Learn page. */
   topics: 20,
   /** Tools, hands-on pieces and games in the library (library.ts). */
-  pieces: 220,
+  pieces: 250,
+  /** Headed sections of the tool menus (menus.ts): the categories the tools are sorted into. Exact, like topics. */
+  categories: 39,
   /** Mistakes the checker knows by name (math/mistakes.ts). */
-  mistakes: 2000,
+  mistakes: 2200,
 } as const;
 
 /** The topics of the page's path (the words' `path`), stage by stage in the same order: what each name links to.
