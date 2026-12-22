@@ -77,6 +77,7 @@ import { RuleBoard } from "./RuleBoard";
 import { CondChain } from "./CondChain";
 import { Liars } from "./Liars";
 import { ArgMap } from "./ArgMap";
+import { SetMap } from "./SetMap";
 import { PizzaSlice } from "./PizzaSlice";
 import { RuleCard } from "./RuleCard";
 import { FracSteps } from "./FracSteps";
@@ -272,6 +273,7 @@ export const PIECES: { [K in LiveKind]: ComponentType<PieceProps<K>> } = {
   condChain: CondChain,
   liars: Liars,
   argMap: ArgMap,
+  setMap: SetMap,
   pizzaSlice: PizzaSlice,
   ruleCard: RuleCard,
   fracSteps: FracSteps,

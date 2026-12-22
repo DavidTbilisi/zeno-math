@@ -37,6 +37,7 @@ import type { LiveRuleBoard } from "./ruleBoard";
 import type { LiveCondChain } from "./condChain";
 import type { LiveLiars } from "./liars";
 import type { LiveArgMap } from "./logicArgue";
+import type { LiveSets } from "./sets";
 import { PIZZA_START, type LivePizza } from "./pizzaSlice";
 import { RULE_START, type LiveRuleCard } from "./ruleCard";
 import { FRAC_STEPS_START, type LiveFracSteps } from "./fracSteps";
@@ -678,6 +679,7 @@ export type LiveStates = {
   condChain: LiveCondChain;
   liars: LiveLiars;
   argMap: LiveArgMap;
+  setMap: LiveSets;
   pizzaSlice: LivePizza;
   ruleCard: LiveRuleCard;
   fracSteps: LiveFracSteps;
@@ -900,6 +902,7 @@ export const LIVE_SIZES: Record<LiveKind, [number, number]> = {
   condChain: [760, 520],
   liars: [760, 640],
   argMap: [760, 900],
+  setMap: [760, 920],
   pizzaSlice: [640, 560],
   ruleCard: [680, 920],
   fracSteps: [680, 900],
@@ -1126,6 +1129,7 @@ export function initialLive<K extends LiveKind>(kind: K): LiveStates[K] {
     condChain: { spec: { names: "", rules: "p -> q\nq -> r", claims: "p -> r\nr -> p\n~p -> ~r\n~r -> ~p\nq -> p" }, cards: [{ ifs: [{ v: "p", neg: false }], then: { v: "q", neg: false } }, { ifs: [{ v: "q", neg: false }], then: { v: "r", neg: false } }], test: -1 },
     liars: { spec: { vars: [], lines: [], cases: [] }, at: [], pick: 0, seen: [], test: -1 },
     argMap: { spec: { ask: "strengthen", pattern: "none", legend: "", premises: "", links: "", conclusion: "", options: "" }, on: -1, tried: [], gap: false, answer: false },
+    setMap: { spec: { ask: "follows", legend: "", facts: "", options: "" }, drawn: [], on: -1, tried: [], region: -1, answer: false },
     pizzaSlice: PIZZA_START,
     ruleCard: RULE_START,
     fracSteps: FRAC_STEPS_START,

@@ -4,9 +4,9 @@
 import type { SwSpec } from "../logicArgue";
 import type { BoardSpec } from "../logicPuzzles";
 import { GUIDES_EN } from "./en/guides";
-import { C, flow, numberLine, table, verdicts, type ExamItem, type Step } from "./kit";
+import { C, flow, numberLine, table, venn, verdicts, type ExamItem, type Step } from "./kit";
 
-export type GuideId = "sufficiency" | "games" | "conds" | "liars" | "args";
+export type GuideId = "sufficiency" | "games" | "conds" | "liars" | "args" | "sets";
 export type Guide = { id: GuideId; title: string; lede: string; steps: Step[] };
 
 const SUFFICIENCY: Guide = {
@@ -385,14 +385,69 @@ const ARGS: Guide = {
   ],
 };
 
-export const GUIDES: Readonly<Record<GuideId, Guide>> = { sufficiency: SUFFICIENCY, games: GAMES, conds: CONDS, liars: LIARS, args: ARGS };
+const SETS: Guide = {
+  id: "sets",
+  title: "ყველა, ზოგი, არცერთი: სიმრავლეები წრეებად",
+  lede: "„თითოეული“, „არცერთი“, „ზოგიერთი“, „მხოლოდ“: თითო წრე თითო თვისებაზე. „ყველა“ და „არცერთი“ არეს აშტრიხავს (იქ არაფერია), „ზოგი“ და დასახელებული საგანი ადგილს ითხოვს.",
+  steps: [
+    {
+      pic: table(
+        ["წინადადება", "ნახატზე"],
+        [
+          ["ყველა A არის B", "A-ს ნაწილი B-ს გარეთ დაშტრიხულია"],
+          ["არცერთი A არ არის B", "A-სა და B-ს თანაკვეთა დაშტრიხულია"],
+          ["ზოგიერთი A არის B", "× თანაკვეთაში"],
+          ["მხოლოდ A-ებია B", "= ყველა B არის A"],
+          ["X არის A და არა B", "X დგას A-ში, B-ს გარეთ"],
+        ],
+        { colW: 280 },
+      ),
+      say: "ყოველ თვისებას თავისი წრე აქვს. „ყველა“ და „არცერთი“ ამბობს, სად არაფერია: ის არე დაშტრიხეთ. „ზოგი“ და დასახელებული საგანი (ბეტა-ბლოკატორები, „მთიულა“) ამბობს, სად არის რაღაც.",
+    },
+    {
+      pic: venn({ a: "ISBN", b: "ელექტრონული", onlyA: "▨", both: "", onlyB: "" }),
+      say: "„ყველა ISBN-იან წიგნს აქვს ელექტრონული ვერსია“: ISBN-ის წრის ის ნაწილი, რომელიც ელექტრონულის გარეთაა, ცარიელია. დაშტრიხეთ.",
+    },
+    {
+      pic: verdicts([
+        { l: "1", text: "„თუ X, მაშინ Y“ = ყველა X არის Y: X-ის ნაწილი Y-ის გარეთ უნდა იყოს ცარიელი", tone: "mid" },
+        { l: "✓", text: "ეს არე უკვე დაშტრიხულია: დასკვნა გამომდინარეობს", tone: "ok" },
+        { l: "✗", text: "ერთი ნაწილი მაინც ღიაა: იქ შეიძლება წიგნი იყოს, დასკვნა არ გამომდინარეობს", tone: "bad" },
+      ]),
+      say: "„რომელი დასკვნა გამომდინარეობს“: ჯერ ყველა ფაქტი დახაზეთ. მერე თითო ვარიანტისთვის ჰკითხეთ: არე, რომელიც მან ცარიელი უნდა იყოს, უკვე დაშტრიხულია? ერთი ღია ნაწილიც კონტრმაგალითია.",
+    },
+    {
+      pic: flow([
+        { boxes: [{ title: "ფაქტი", text: "„მთიულა“: არ არის გვალვაგამძლე, მაღალმოსავლიანია", color: C.ink }, { title: "ვარიანტი", text: "ყველა მაღალმოსავლიანს ღრმა ფესვები აქვს", color: C.orange }] },
+        { label: "ერთად", color: C.red, boxes: [{ text: "ღრმა ფესვები → გვალვაგამძლე, მაგრამ „მთიულა“ არ არის: მას ადგილი აღარ დარჩა", color: C.red, mark: "✗" }] },
+      ]),
+      say: "„რომელი ჩამატება გახდის წინააღმდეგობრივს“: ვარიანტიც დახაზეთ. წინააღმდეგობაა, როცა დასახელებულ საგანს ან „ზოგს“ არც ერთი ღია არე აღარ რჩება.",
+    },
+    {
+      pic: table(
+        ["მახე", "სინამდვილეში"],
+        [
+          ["ყველა A არის B ⇒ ყველა B არის A", "არა: B-ში შეიძლება სხვაც იყოს"],
+          ["„მხოლოდ A“", "ყველა B არის A, პირიქით კი არა"],
+          ["ყველა A არის B ⇒ A არსებობს", "არა: „ყველა“ არსებობას არ ამბობს"],
+          ["არა ყველა A არის B", "= ზოგიერთი A არ არის B"],
+          ["არცერთი A არ არის B", "= არცერთი B არ არის A"],
+        ],
+        { colW: 280 },
+      ),
+      say: "ხუთი ხშირი შეცდომა. ეჭვის დროს ნახატს მიენდეთ: თუ ვარიანტის საჭირო არე ღიაა, ის არ გამომდინარეობს, რაც არ უნდა ბუნებრივად ჟღერდეს.",
+    },
+  ],
+};
+
+export const GUIDES: Readonly<Record<GuideId, Guide>> = { sufficiency: SUFFICIENCY, games: GAMES, conds: CONDS, liars: LIARS, args: ARGS, sets: SETS };
 /** A guide in the reader's language: English where written, otherwise the exam's Georgian. */
 export const guideIn = (id: GuideId, lang: string): Guide => (lang === "en" ? GUIDES_EN[id] : undefined) ?? GUIDES[id];
 export const isGuide = (id: string): id is GuideId => id in GUIDES;
 
 /** The guide for an item, from its topic tag. */
 export const guideOf = (topic: string): GuideId | undefined =>
-  topic.includes("საკმარისობა") ? "sufficiency" : /განრიგ|დაჯგუფ|განლაგ|მიმდევრ/.test(topic) ? "games" : /პირობით|ტოლფას|„თუ/.test(topic) ? "conds" : /მატყუარ/.test(topic) ? "liars" : /არგუმენტ|გეგმ|გაძლიერ|შესუსტ/.test(topic) ? "args" : undefined;
+  topic.includes("საკმარისობა") ? "sufficiency" : /განრიგ|დაჯგუფ|განლაგ|მიმდევრ/.test(topic) ? "games" : /პირობით|ტოლფას|„თუ/.test(topic) ? "conds" : /მატყუარ/.test(topic) ? "liars" : /არგუმენტ|გეგმ|გაძლიერ|შესუსტ/.test(topic) ? "args" : /სიმრავლ|წინააღმდეგ/.test(topic) ? "sets" : undefined;
 
 /**
  * Zeno's tools for a topic, as library paths (#/library/<path>): the first rules whose word stem is in the topic tag,
