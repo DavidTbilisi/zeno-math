@@ -13,6 +13,8 @@ import { boardOf, guideIn, guideOf, toolsOf } from "../math/masters/guides";
 import { ruleBoardOf } from "../math/ruleBoard";
 import { condChainOf } from "../math/condChain";
 import { condOf } from "../math/masters/conds";
+import { liarsOf } from "../math/liars";
+import { liarOf } from "../math/masters/liars";
 import { InlinePiece } from "../live/InlinePiece";
 import { entryName, libEntry } from "../library";
 import { svgToDataUrl } from "../math/svg";
@@ -153,6 +155,7 @@ function Item({ paperId, item, chosen, onChoose, exam, reveal, passage }: { pape
   const tools = exam ? [] : toolsOf(topic).flatMap((p) => libEntry(p) ?? []);
   const game = exam ? undefined : boardOf(item);
   const cond = exam ? undefined : condOf(paperId, item.n, lang);
+  const liar = exam ? undefined : liarOf(paperId, item.n, lang, item.options);
   return (
     <article className="ms-item" id={`q${item.n}`}>
       <header className="ms-item-head">
@@ -164,14 +167,14 @@ function Item({ paperId, item, chosen, onChoose, exam, reveal, passage }: { pape
           </a>
         )}
       </header>
-      {(guide || game || cond || tools.length > 0) && (
+      {(guide || game || cond || liar || tools.length > 0) && (
         <p className="ms-help">
           {guide && guideShown === 0 && (
             <button type="button" className="btn small ghost" onClick={() => setGuideShown(1)}>
               {w.howType}
             </button>
           )}
-          {(game || cond) && (
+          {(game || cond || liar) && (
             <button type="button" className="btn small" aria-expanded={hand} onClick={() => setHand(!hand)}>
               🧩 {w.byHand}
             </button>
@@ -193,6 +196,7 @@ function Item({ paperId, item, chosen, onChoose, exam, reveal, passage }: { pape
       )}
       {game && hand && <InlinePiece kind="ruleBoard" label={w.byHand} initial={ruleBoardOf(game)} />}
       {cond && hand && <InlinePiece kind="condChain" label={w.byHand} initial={condChainOf(cond, t.logicWords)} />}
+      {liar && hand && <InlinePiece kind="liars" label={w.byHand} initial={liarsOf(liar)} />}
       <p className="ms-q">
         <MathText s={item.q} />
       </p>

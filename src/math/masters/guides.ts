@@ -5,7 +5,7 @@ import type { BoardSpec } from "../logicPuzzles";
 import { GUIDES_EN } from "./en/guides";
 import { C, flow, numberLine, table, verdicts, type ExamItem, type Step } from "./kit";
 
-export type GuideId = "sufficiency" | "games" | "conds";
+export type GuideId = "sufficiency" | "games" | "conds" | "liars";
 export type Guide = { id: GuideId; title: string; lede: string; steps: Step[] };
 
 const SUFFICIENCY: Guide = {
@@ -258,14 +258,78 @@ const CONDS: Guide = {
   ],
 };
 
-export const GUIDES: Readonly<Record<GuideId, Guide>> = { sufficiency: SUFFICIENCY, games: GAMES, conds: CONDS };
+const LIARS: Guide = {
+  id: "liars",
+  title: "წრფელები და მატყუარები",
+  lede: "კუნძული, საქაღალდეები, ბრალდებული: ყოველთვის ერთი წესია. დაუშვით, ვინ ვინაა, მიჰყევით, რას აიძულებს ნათქვამი, და წინააღმდეგობა დაშვებას გამორიცხავს.",
+  steps: [
+    {
+      pic: table(
+        ["ვინ ამბობს", "ნათქვამი", "შეიძლება?"],
+        [
+          ["წრფელი", "მართალია", "✓"],
+          ["წრფელი", "მცდარია", "✗"],
+          ["მატყუარა", "მართალია", "✗"],
+          ["მატყუარა", "მცდარია", "✓"],
+        ],
+        { mark: (r) => (r === 1 || r === 2 ? C.red : undefined), colW: 150 },
+      ),
+      say: "„X ამბობს S-ს“ ნიშნავს: X წრფელია ზუსტად მაშინ, როცა S მართალია, $X \\leftrightarrow S$. მწვანე საქაღალდე იგივე წრფელია, წითელი იგივე მატყუარა.",
+    },
+    {
+      pic: flow([
+        { boxes: [{ title: "დაუშვით", text: "ლევანი მატყუარაა", color: C.orange }] },
+        { label: "მიჰყევით", boxes: [{ text: "მისი „მაკა მატყუარაა“ ტყუილია ⇒ მაკა წრფელია", color: C.blue }] },
+        { label: "შეამოწმეთ", boxes: [{ text: "მაკას „ორივე წრფელები ვართ“ ტყუილი გამოდის, მაკა კი წრფელია", color: C.red, mark: "✗" }] },
+        { label: "მაშ", boxes: [{ text: "ლევანი წრფელია, მაკა მატყუარა: ორივე წინადადება ჯდება", color: C.green, mark: "✓" }] },
+      ]),
+      say: "ერთი უცნობით დაიწყეთ და ორივე მნიშვნელობა სცადეთ. ყოველი წინადადება ან ჯდება, ან ახალ უცნობს აიძულებს, ან წინააღმდეგობას იძლევა. წინააღმდეგობა დაშვებას და მის ყველა შემთხვევას გამორიცხავს.",
+    },
+    {
+      pic: table(
+        ["წინადადება", "წრფელისგან", "მატყუარისგან"],
+        [
+          ["„მე მატყუარა ვარ“", "✗", "✗"],
+          ["„მე წრფელი ვარ“", "✓", "✓"],
+          ["„ორივე მატყუარები ვართ“", "✗", "✓ (მეორე წრფელია)"],
+          ["„ან A, ან არა A“", "✓", "✗"],
+        ],
+        { colW: 190 },
+      ),
+      say: "„მე მატყუარა ვარ“ ვერავინ იტყვის. „მე წრფელი ვარ“ ყველას შეუძლია, ამიტომ არაფერს ამბობს. ყოველთვის მართალი წინადადება მხოლოდ იმას ამბობს, რომ მთქმელი წრფელია, და სხვა არაფერს.",
+    },
+    {
+      pic: verdicts([
+        { l: "I", text: "„წრფელმა ჩაიდინა“: წრფელი ბიბიც შეიძლება იყოს დამნაშავე", tone: "bad" },
+        { l: "II", text: "„მატყუარამ ჩაიდინა“: წრფელი ბიბი სიმართლეს ამბობს, მატყუარა ბიბი ტყუის, ორივე შემთხვევაში დამნაშავე ბიბის ტიპის არაა", tone: "ok" },
+        { l: "III", text: "„ან წრფელმა, ან მატყუარამ“: ყოველთვის მართალია, ბიბის დანაშაულზე არაფერს ამბობს", tone: "bad" },
+      ]),
+      say: "როცა ამბავში რაღაც ფაქტიცაა (ვინ ჩაიდინა, სად ინახება ხელშეკრულება), ის ცალკე უცნობად ჩაწერეთ და პირობა წესად: „თუ ბიბიმ ჩაიდინა, დამნაშავე ბიბის ტიპისაა“. მერე შეამოწმეთ: არის ჯდომადი შემთხვევა, სადაც ბიბი დამნაშავეა? თუ არაა, წინადადება მის უდანაშაულობას ამტკიცებს.",
+    },
+    {
+      pic: table(
+        ["კითხვა", "რას ეძებთ"],
+        [
+          ["აუცილებლად მართალია", "მართალია ყველა ჯდომად შემთხვევაში"],
+          ["შეიძლება მართალი იყოს", "ერთი ჯდომადი შემთხვევა, სადაც მართალია"],
+          ["დანამდვილებით არ არის", "არცერთ ჯდომად შემთხვევაში"],
+          ["ვერ იარსებებს", "ჯდომადი შემთხვევა არ არის"],
+        ],
+        { colW: 270 },
+      ),
+      say: "ჯერ ყველა ჯდომადი შემთხვევა იპოვეთ (ორ ადამიანზე ოთხია, სამ უცნობზე რვა), მერე ყოველი დებულება მათზე შეამოწმეთ. ხელით სამუშაო ხელსაწყოში ეს ფილებია: ✓ ჯდება, ✗ გამოირიცხა.",
+    },
+  ],
+};
+
+export const GUIDES: Readonly<Record<GuideId, Guide>> = { sufficiency: SUFFICIENCY, games: GAMES, conds: CONDS, liars: LIARS };
 /** A guide in the reader's language: English where written, otherwise the exam's Georgian. */
 export const guideIn = (id: GuideId, lang: string): Guide => (lang === "en" ? GUIDES_EN[id] : undefined) ?? GUIDES[id];
 export const isGuide = (id: string): id is GuideId => id in GUIDES;
 
 /** The guide for an item, from its topic tag. */
 export const guideOf = (topic: string): GuideId | undefined =>
-  topic.includes("საკმარისობა") ? "sufficiency" : /განრიგ|დაჯგუფ|განლაგ|მიმდევრ/.test(topic) ? "games" : /პირობით|ტოლფას|„თუ/.test(topic) ? "conds" : undefined;
+  topic.includes("საკმარისობა") ? "sufficiency" : /განრიგ|დაჯგუფ|განლაგ|მიმდევრ/.test(topic) ? "games" : /პირობით|ტოლფას|„თუ/.test(topic) ? "conds" : /მატყუარ/.test(topic) ? "liars" : undefined;
 
 /**
  * Zeno's tools for a topic, as library paths (#/library/<path>): the first rules whose word stem is in the topic tag,
