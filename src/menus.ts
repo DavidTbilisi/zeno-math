@@ -184,6 +184,7 @@ export const MENUS: MenuGroup[] = [
           { kind: "logic", icon: "∧", label: "logic" },
           { live: "ruleBoard", icon: "🧩" },
           { live: "condChain", icon: "⇒" },
+          { live: "liars", icon: "🎭" },
           { kind: "comb", icon: "ⁿCₖ", label: "comb" },
           { kind: "gt", icon: "⬡", label: "gt" },
         ], shapes: ["venn2", "venn3"],

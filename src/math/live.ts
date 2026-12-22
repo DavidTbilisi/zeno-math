@@ -35,6 +35,7 @@ import { TILE_START, type LiveTileDrop } from "./tileDrop";
 import { DOUBLE_START, type LiveDouble } from "./doubleLine";
 import type { LiveRuleBoard } from "./ruleBoard";
 import type { LiveCondChain } from "./condChain";
+import type { LiveLiars } from "./liars";
 import { PIZZA_START, type LivePizza } from "./pizzaSlice";
 import { RULE_START, type LiveRuleCard } from "./ruleCard";
 import { FRAC_STEPS_START, type LiveFracSteps } from "./fracSteps";
@@ -674,6 +675,7 @@ export type LiveStates = {
   doubleLine: LiveDouble;
   ruleBoard: LiveRuleBoard;
   condChain: LiveCondChain;
+  liars: LiveLiars;
   pizzaSlice: LivePizza;
   ruleCard: LiveRuleCard;
   fracSteps: LiveFracSteps;
@@ -894,6 +896,7 @@ export const LIVE_SIZES: Record<LiveKind, [number, number]> = {
   doubleLine: [680, 580],
   ruleBoard: [760, 480],
   condChain: [760, 520],
+  liars: [760, 640],
   pizzaSlice: [640, 560],
   ruleCard: [680, 920],
   fracSteps: [680, 900],
@@ -1118,6 +1121,7 @@ export function initialLive<K extends LiveKind>(kind: K): LiveStates[K] {
     ruleBoard: { spec: { mode: "slots", places: "5", pool: "A B C D E", rules: "A < B\n[C·D]\nE ∉ 1\nB@5 → E@4", ask: "B@2", options: "" }, pos: [], suppose: false, test: -1 },
     // Letters only: the library's own two-card chain; the exam items come from "Another".
     condChain: { spec: { names: "", rules: "p -> q\nq -> r", claims: "p -> r\nr -> p\n~p -> ~r\n~r -> ~p\nq -> p" }, cards: [{ ifs: [{ v: "p", neg: false }], then: { v: "q", neg: false } }, { ifs: [{ v: "q", neg: false }], then: { v: "r", neg: false } }], test: -1 },
+    liars: { spec: { vars: [], lines: [], cases: [] }, at: [], pick: 0, seen: [], test: -1 },
     pizzaSlice: PIZZA_START,
     ruleCard: RULE_START,
     fracSteps: FRAC_STEPS_START,

@@ -1064,6 +1064,15 @@ function condChainPreview(): Piece[] {
   ];
 }
 
+function liarsPreview(): Piece[] {
+  // Two speakers set truth-teller and liar, a statement that holds and one that cannot.
+  return [
+    rect(10, 10, 110, 34, { ...THIN, color: "#2f9e44" }, true), text(65, 33, "L ✓", 18, "center", "#2f9e44"),
+    rect(140, 10, 110, 34, { ...THIN, color: "#c92a2a" }, true), text(195, 33, "M ✗", 18, "center", "#c92a2a"),
+    text(14, 80, "● L: ¬M", 15, "left", "#2f9e44"), text(14, 112, "● M: L ∧ M", 15, "left", "#2f9e44"),
+  ];
+}
+
 function ruleBoardPreview(): Piece[] {
   // Two group boxes with letters in them, one letter waiting below, and a green and a red rule.
   return [
@@ -3175,6 +3184,7 @@ export const SHAPES: readonly ShapeDef[] = [
   { id: "liveDoubleLine", build: doubleLinePreview, live: "doubleLine" },
   { id: "liveRuleBoard", build: ruleBoardPreview, live: "ruleBoard" },
   { id: "liveCondChain", build: condChainPreview, live: "condChain" },
+  { id: "liveLiars", build: liarsPreview, live: "liars" },
   { id: "livePizzaSlice", build: pizzaSlicePreview, live: "pizzaSlice" },
   { id: "liveRuleCard", build: ruleCardPreview, live: "ruleCard" },
   { id: "liveFracSteps", build: fracStepsPreview, live: "fracSteps" },

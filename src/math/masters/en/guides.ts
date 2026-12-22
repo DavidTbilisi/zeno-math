@@ -252,4 +252,68 @@ const CONDS: Guide = {
   ],
 };
 
-export const GUIDES_EN: Partial<Record<GuideId, Guide>> = { sufficiency: SUFFICIENCY, games: GAMES, conds: CONDS };
+const LIARS: Guide = {
+  id: "liars",
+  title: "Truth-tellers and liars",
+  lede: "An island, folders, a suspect: it is always the same rule. Suppose who is which, follow what the words force, and a contradiction rules the supposition out.",
+  steps: [
+    {
+      pic: table(
+        ["Who says it", "What is said", "Possible?"],
+        [
+          ["truth-teller", "true", "✓"],
+          ["truth-teller", "false", "✗"],
+          ["liar", "true", "✗"],
+          ["liar", "false", "✓"],
+        ],
+        { mark: (r) => (r === 1 || r === 2 ? C.red : undefined), colW: 150 },
+      ),
+      say: "“X says S” means: X is a truth-teller exactly when S is true, $X \\leftrightarrow S$. A green folder is a truth-teller in disguise, a red one a liar.",
+    },
+    {
+      pic: flow([
+        { boxes: [{ title: "Suppose", text: "Levan is a liar", color: C.orange }] },
+        { label: "follow", boxes: [{ text: "his “Maka is a liar” is false ⇒ Maka is a truth-teller", color: C.blue }] },
+        { label: "check", boxes: [{ text: "Maka's “we are both truth-tellers” comes out false, yet Maka tells the truth", color: C.red, mark: "✗" }] },
+        { label: "so", boxes: [{ text: "Levan is a truth-teller, Maka a liar: both statements fit", color: C.green, mark: "✓" }] },
+      ]),
+      say: "Start with one unknown and try both values. Each statement either fits, forces another unknown, or gives a contradiction. A contradiction rules out the supposition and every case under it.",
+    },
+    {
+      pic: table(
+        ["Sentence", "From a truth-teller", "From a liar"],
+        [
+          ["“I am a liar”", "✗", "✗"],
+          ["“I am a truth-teller”", "✓", "✓"],
+          ["“We are both liars”", "✗", "✓ (the other tells the truth)"],
+          ["“Either A or not A”", "✓", "✗"],
+        ],
+        { colW: 190 },
+      ),
+      say: "Nobody can say “I am a liar”. Anybody can say “I am a truth-teller”, so it tells you nothing. A sentence that is always true only tells you the speaker is a truth-teller, and nothing else.",
+    },
+    {
+      pic: verdicts([
+        { l: "I", text: "“A truth-teller did it”: a truth-teller Bibi could still be guilty", tone: "bad" },
+        { l: "II", text: "“A liar did it”: a truth-teller Bibi tells the truth, a liar Bibi lies; either way the culprit is not of Bibi's kind", tone: "ok" },
+        { l: "III", text: "“Either a truth-teller or a liar”: always true, says nothing about Bibi's guilt", tone: "bad" },
+      ]),
+      say: "When the story has a fact too (who did it, where the contract is), write it as an unknown of its own and the condition as a rule: “if Bibi did it, the culprit is of Bibi's kind”. Then check: is there a fitting case where Bibi is guilty? If not, the sentence proves Bibi innocent.",
+    },
+    {
+      pic: table(
+        ["Question", "What to look for"],
+        [
+          ["must be true", "true in every fitting case"],
+          ["could be true", "one fitting case where it is true"],
+          ["certainly not", "true in no fitting case"],
+          ["cannot exist", "no fitting case at all"],
+        ],
+        { colW: 270 },
+      ),
+      say: "First find every fitting case (four for two people, eight for three unknowns), then test each claim on them. In the by-hand tool these are the tiles: ✓ fits, ✗ ruled out.",
+    },
+  ],
+};
+
+export const GUIDES_EN: Partial<Record<GuideId, Guide>> = { sufficiency: SUFFICIENCY, games: GAMES, conds: CONDS, liars: LIARS };
