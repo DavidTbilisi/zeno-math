@@ -191,6 +191,16 @@ export function Landing({ a, bar, ctas, endCta, tutorCtas, topicHref }: LandingP
           <ZenoDemo a={a} />
         </section>
 
+        <ul className="z-stats">
+          {(Object.keys(a.stats) as (keyof About["stats"])[]).map((k) => (
+            <li key={k}>
+              {/* Topics and categories are exact; the rest are floors that grow. */}
+              <strong>{COUNTS[k]}{k === "topics" || k === "categories" ? "" : "+"}</strong>
+              <span>{a.stats[k]}</span>
+            </li>
+          ))}
+        </ul>
+
         <section className="z-section z-mistake">
           <div>
             <h2>{a.mistakeTitle}</h2>
