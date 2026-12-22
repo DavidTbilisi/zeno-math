@@ -297,6 +297,25 @@ export const LOGIC1: Paper = {
           ]),
           say: "The others add nothing or take the old machine's side. Answer: (B).",
         },
+        {
+          pic: { logic: { topic: "strengthen", f: "", g: "", vals: "", tf: true, sw: {
+            ask: "strengthen",
+            pattern: "criterion",
+            legend: L(`r: the new machine is easier to retool
+              l: staff take longer to learn the new machine
+              s: the new machine is better by the criteria of usefulness
+              a: the machine better on more criteria should be installed
+              x: ease of retooling is a sign of being better by the criteria of usefulness
+              g: ease of retooling and speed of learning weigh the same
+              d: the main criterion of usefulness is how fast staff learn
+              e: an important criterion is that the old machine's service life has run out`),
+            premises: "r; l",
+            links: "(r & x) -> s; (d & l) -> ~s",
+            conclusion: "s",
+            options: "(A) a\n(B) x\n(C) g\n(D) d\n(E) e",
+          } } },
+          say: "The Logic tool shows the same: (B) lays the bridge “easy to retool ⇒ better”, while (D) sides with the old machine. Answer (B).",
+        },
       ],
     },
     {
@@ -499,6 +518,25 @@ export const LOGIC1: Paper = {
             { l: "E", text: "Not enough without low fares — weakens", tone: "bad" },
           ]),
           say: "The others either weaken the conclusion or do not touch it. Answer: (C).",
+        },
+        {
+          pic: { logic: { topic: "strengthen", f: "", g: "", vals: "", tf: true, sw: {
+            ask: "strengthen",
+            pattern: "survey",
+            legend: L(`s: passengers choose transport more for safety and punctuality than for low fares
+              b: passenger numbers really follow reliability more than price
+              c: to grow passenger numbers, reliability matters more than low prices
+              a: surveys show passengers see low fares as the most important factor
+              p: lower prices bring more passengers onto public transport
+              q: cutting prices did not grow passenger numbers where transport ran with delays
+              d: passengers name wider service areas, not shorter travel times, as the priority
+              e: improving reliability without low fares will not grow passenger numbers`),
+            premises: "s",
+            links: "b -> c; a -> ~s; p -> ~b; q -> b; e -> ~c",
+            conclusion: "c",
+            options: "(A) a\n(B) p\n(C) q\n(D) d\n(E) e",
+          } } },
+          say: "The Logic tool shows the same: (C) shows passenger numbers follow reliability, and strengthens the conclusion. Answer (C).",
         },
       ],
     },

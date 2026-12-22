@@ -413,6 +413,26 @@ export const LOGIC3: Paper = {
           ]),
           say: "The other options do not touch the plan's weak link. Answer: (B).",
         },
+        {
+          pic: sw({
+            ask: "weaken",
+            pattern: "plan",
+            legend: L(`t: streets with trees are 2–3 degrees cooler in summer
+              p: in spring the city hall plants saplings on every treeless street in the centre
+              c: next summer the centre is less hot
+              m: newly planted saplings cool a street as mature trees do
+              h: trees clean the air of dust and exhaust
+              b: streets are cooled mainly by a mature crown's shade, which a sapling gives only after 10–15 years
+              k: watering and caring for trees costs the city a lot every year
+              o: air temperature also depends on building height and asphalt colour
+              v: the studies were done in cities with different climates and agreed`),
+            premises: "t; p",
+            links: "(t & p & m) -> c; b -> ~m",
+            conclusion: "c",
+            options: "(A) h\n(B) b\n(C) k\n(D) o\n(E) v",
+          }),
+          say: "The Logic tool shows the same: the plan's hidden link is “a sapling cools like a mature tree”, and (B) breaks exactly that. Answer (B).",
+        },
       ],
     },
     {
