@@ -88,19 +88,19 @@ export function composeText(title: string, body: string, bodyH: number, captions
 
 // ---------- the board: places, items, constraints ----------
 
-type Place = { name: string; min: number; max: number; tags: Set<string> };
-type Atom =
+export type Place = { name: string; min: number; max: number; tags: Set<string> };
+export type Atom =
   | { k: "at"; x: number; tag: string }
   | { k: "same"; x: number; y: number }
   | { k: "before"; x: number; y: number }
   | { k: "block"; x: number; y: number }
   | { k: "adj"; x: number; y: number };
-type CNode = { t: "atom"; a: Atom } | { t: "not"; a: CNode } | { t: "and" | "or" | "imp" | "iff"; a: CNode; b: CNode };
-type Board = { mode: BoardMode; places: Place[]; items: string[]; tags: Map<string, string> };
+export type CNode = { t: "atom"; a: Atom } | { t: "not"; a: CNode } | { t: "and" | "or" | "imp" | "iff"; a: CNode; b: CNode };
+export type Board = { mode: BoardMode; places: Place[]; items: string[]; tags: Map<string, string> };
 
-const low = (s: string) => s.trim().toLowerCase();
+export const low = (s: string) => s.trim().toLowerCase();
 
-function readBoard(spec: BoardSpec, w: BoardWords): Board {
+export function readBoard(spec: BoardSpec, w: BoardWords): Board {
   const places: Place[] = [];
   const src = spec.places.trim();
   if (!src) throw new Error(w.noPlaces);
@@ -141,7 +141,7 @@ const CONNECTIVES: [string, "iff" | "imp" | "and" | "or" | "not" | "(" | ")"][] 
   ["&&", "and"], ["&", "and"], ["∧", "and"], ["||", "or"], ["|", "or"], ["∨", "or"], ["¬", "not"], ["~", "not"], ["(", "("], [")", ")"],
 ];
 
-function parseRule(s: string, b: Board, w: BoardWords): CNode {
+export function parseRule(s: string, b: Board, w: BoardWords): CNode {
   type Tok = { k: "iff" | "imp" | "and" | "or" | "not" | "(" | ")" } | { k: "atom"; s: string };
   const toks: Tok[] = [];
   let buf = "";
@@ -237,7 +237,7 @@ function parseAtom(s: string, b: Board, w: BoardWords): CNode {
 }
 
 /** pos[i] is the place index of item i, or −1 when it has none. */
-function holds(n: CNode, pos: number[], b: Board): boolean {
+export function holds(n: CNode, pos: number[], b: Board): boolean {
   switch (n.t) {
     case "not":
       return !holds(n.a, pos, b);
@@ -285,7 +285,7 @@ function negate(n: CNode): CNode {
   }
 }
 
-function show(n: CNode, b: Board, top = true): string {
+export function show(n: CNode, b: Board, top = true): string {
   const it = (i: number) => b.items[i];
   const tagName = (t: string) => b.tags.get(t) ?? t;
   // Letters stay tight (C=G), names get room (Borjomi < Tsqaltubo).
@@ -312,11 +312,11 @@ function show(n: CNode, b: Board, top = true): string {
   return top ? s : `(${s})`;
 }
 
-type Solved = { count: number; possible: boolean[][]; first?: number[] };
+export type Solved = { count: number; possible: boolean[][]; first?: number[] };
 const NODE_LIMIT = 3_000_000;
 
 /** Every arrangement that satisfies the constraints, by backtracking (a constraint is checked as soon as its items are placed). */
-function solve(b: Board, rules: CNode[], w: BoardWords, visit?: (pos: number[]) => void): Solved {
+export function solve(b: Board, rules: CNode[], w: BoardWords, visit?: (pos: number[]) => void): Solved {
   const n = b.items.length;
   const P = b.places.length;
   const due: CNode[][] = Array.from({ length: n }, () => []);
@@ -445,11 +445,11 @@ function drawGrid(b: Board, s: Solved, title: string, base?: Solved): { svg: str
   return left(parts.join(""), total, h);
 }
 
-type Option = { label: string; pos: number[]; text: string };
-type Statement = { label: string; node: CNode };
+export type Option = { label: string; pos: number[]; text: string };
+export type Statement = { label: string; node: CNode };
 
 /** Answer options are either arrangements (swept against the constraints) or statements such as C@Kala (counted). */
-function readOptions(src: string, b: Board, w: BoardWords): { arrangements: Option[]; statements: Statement[] } {
+export function readOptions(src: string, b: Board, w: BoardWords): { arrangements: Option[]; statements: Statement[] } {
   const out: Option[] = [];
   const statements: Statement[] = [];
   let n = 0;

@@ -33,6 +33,7 @@ import { FROG_START, type LiveFrog } from "./frogJumps";
 import { MAKE_START, type LiveMakeOne } from "./makeOne";
 import { TILE_START, type LiveTileDrop } from "./tileDrop";
 import { DOUBLE_START, type LiveDouble } from "./doubleLine";
+import type { LiveRuleBoard } from "./ruleBoard";
 import { PIZZA_START, type LivePizza } from "./pizzaSlice";
 import { RULE_START, type LiveRuleCard } from "./ruleCard";
 import { FRAC_STEPS_START, type LiveFracSteps } from "./fracSteps";
@@ -670,6 +671,7 @@ export type LiveStates = {
   makeOne: LiveMakeOne;
   tileDrop: LiveTileDrop;
   doubleLine: LiveDouble;
+  ruleBoard: LiveRuleBoard;
   pizzaSlice: LivePizza;
   ruleCard: LiveRuleCard;
   fracSteps: LiveFracSteps;
@@ -888,6 +890,7 @@ export const LIVE_SIZES: Record<LiveKind, [number, number]> = {
   makeOne: [640, 560],
   tileDrop: [640, 580],
   doubleLine: [680, 580],
+  ruleBoard: [760, 480],
   pizzaSlice: [640, 560],
   ruleCard: [680, 920],
   fracSteps: [680, 900],
@@ -1108,6 +1111,8 @@ export function initialLive<K extends LiveKind>(kind: K): LiveStates[K] {
     makeOne: MAKE_START,
     tileDrop: TILE_START,
     doubleLine: DOUBLE_START,
+    // A small ordering game to start from, in letters so it reads in every language; "Another board" walks through the exam's ones.
+    ruleBoard: { spec: { mode: "slots", places: "5", pool: "A B C D E", rules: "A < B\n[C·D]\nE ∉ 1\nB@5 → E@4", ask: "B@2", options: "" }, pos: [], suppose: false, test: -1 },
     pizzaSlice: PIZZA_START,
     ruleCard: RULE_START,
     fracSteps: FRAC_STEPS_START,
