@@ -1073,6 +1073,14 @@ function liarsPreview(): Piece[] {
   ];
 }
 
+function setMapPreview(): Piece[] {
+  // Two overlapping circles, one region shaded out, a named thing standing in another.
+  return [
+    ellipse(85, 70, 65, 60, { ...THIN, color: "#1c7ed6" }), ellipse(165, 70, 65, 60, { ...THIN, color: "#e8590c" }),
+    text(60, 78, "▨", 22, "center", "#868e96"), text(162, 78, "B", 18, "center"),
+  ];
+}
+
 function argMapPreview(): Piece[] {
   // A premise, the dashed gap with an option dropped in, and the conclusion.
   return [
@@ -3195,6 +3203,7 @@ export const SHAPES: readonly ShapeDef[] = [
   { id: "liveCondChain", build: condChainPreview, live: "condChain" },
   { id: "liveLiars", build: liarsPreview, live: "liars" },
   { id: "liveArgMap", build: argMapPreview, live: "argMap" },
+  { id: "liveSetMap", build: setMapPreview, live: "setMap" },
   { id: "livePizzaSlice", build: pizzaSlicePreview, live: "pizzaSlice" },
   { id: "liveRuleCard", build: ruleCardPreview, live: "ruleCard" },
   { id: "liveFracSteps", build: fracStepsPreview, live: "fracSteps" },

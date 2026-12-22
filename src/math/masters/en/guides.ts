@@ -1,6 +1,6 @@
 // The question-type guides of guides.ts in English: the same steps and pictures, every word translated.
 import type { Guide, GuideId } from "../guides";
-import { C, flow, numberLine, table, verdicts } from "../kit";
+import { C, flow, numberLine, table, venn, verdicts } from "../kit";
 
 const SUFFICIENCY: Guide = {
   id: "sufficiency",
@@ -378,4 +378,59 @@ const ARGS: Guide = {
   ],
 };
 
-export const GUIDES_EN: Partial<Record<GuideId, Guide>> = { sufficiency: SUFFICIENCY, games: GAMES, conds: CONDS, liars: LIARS, args: ARGS };
+const SETS: Guide = {
+  id: "sets",
+  title: "All, some, no: sets as circles",
+  lede: "“Every”, “no”, “some”, “only”: one circle per property. “All” and “no” shade a region (nothing is there); “some” and a named thing need a place to be.",
+  steps: [
+    {
+      pic: table(
+        ["Sentence", "On the picture"],
+        [
+          ["all A are B", "the part of A outside B is shaded"],
+          ["no A is B", "the overlap of A and B is shaded"],
+          ["some A are B", "× in the overlap"],
+          ["only As are B", "= all B are A"],
+          ["X is A and not B", "X stands in A, outside B"],
+        ],
+        { colW: 280 },
+      ),
+      say: "Every property gets its circle. “All” and “no” say where nothing is: shade that region. “Some” and a named thing (beta-blockers, “Mtiula”) say where something is.",
+    },
+    {
+      pic: venn({ a: "ISBN", b: "electronic", onlyA: "▨", both: "", onlyB: "" }),
+      say: "“Every book with an ISBN has an electronic version”: the part of the ISBN circle outside the electronic one is empty. Shade it.",
+    },
+    {
+      pic: verdicts([
+        { l: "1", text: "“if X, then Y” = all X are Y: the part of X outside Y must be empty", tone: "mid" },
+        { l: "✓", text: "that region is already shaded: the conclusion follows", tone: "ok" },
+        { l: "✗", text: "some part is still open: a book could be there, the conclusion does not follow", tone: "bad" },
+      ]),
+      say: "“Which conclusion follows”: draw every fact first. Then for each option ask: is the region it needs empty already shaded? One open part is a counterexample.",
+    },
+    {
+      pic: flow([
+        { boxes: [{ title: "Fact", text: "“Mtiula”: not drought-resistant, high-yielding", color: C.ink }, { title: "Option", text: "every high-yielding variety has deep roots", color: C.orange }] },
+        { label: "together", color: C.red, boxes: [{ text: "deep roots → drought-resistant, but “Mtiula” is not: it has no place left", color: C.red, mark: "✗" }] },
+      ]),
+      say: "“Adding which makes it contradictory”: draw the option too. It is a contradiction when a named thing, or a “some”, has no open region left.",
+    },
+    {
+      pic: table(
+        ["Trap", "In fact"],
+        [
+          ["all A are B ⇒ all B are A", "no: B can hold other things"],
+          ["“only A”", "all B are A, not the other way"],
+          ["all A are B ⇒ an A exists", "no: “all” does not say anything exists"],
+          ["not all A are B", "= some A are not B"],
+          ["no A is B", "= no B is A"],
+        ],
+        { colW: 280 },
+      ),
+      say: "Five common mistakes. When in doubt, trust the picture: if the region an option needs is open, it does not follow, however natural it sounds.",
+    },
+  ],
+};
+
+export const GUIDES_EN: Partial<Record<GuideId, Guide>> = { sufficiency: SUFFICIENCY, games: GAMES, conds: CONDS, liars: LIARS, args: ARGS, sets: SETS };
