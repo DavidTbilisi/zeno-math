@@ -316,4 +316,66 @@ const LIARS: Guide = {
   ],
 };
 
-export const GUIDES_EN: Partial<Record<GuideId, Guide>> = { sufficiency: SUFFICIENCY, games: GAMES, conds: CONDS, liars: LIARS };
+const ARGS: Guide = {
+  id: "args",
+  title: "Arguments: bridge, strengthen, weaken",
+  lede: "Bridge, criterion, the plan's weak link, strengthen, weaken: it is always the same map. Premises, a gap, and the conclusion. The right answer always touches the gap.",
+  steps: [
+    {
+      pic: flow([
+        { boxes: [{ title: "Premise", text: "streets with trees are 2–3 degrees cooler", color: C.ink }, { title: "Premise", text: "the city hall plants new saplings", color: C.ink }] },
+        { label: "gap", color: C.purple, boxes: [{ text: "does a new sapling cool like a mature tree?", color: C.purple, dashed: true }] },
+        { boxes: [{ title: "Conclusion", text: "next summer the centre will be cooler", color: C.blue }] },
+      ]),
+      say: "Find the conclusion first (“therefore”, “should”, “so”), then the premises (“a study found”, “because”). The gap is the new part that is in the conclusion but not in the premises: here the study is about mature trees, the plan about new saplings.",
+    },
+    {
+      pic: table(
+        ["Question", "What you look for"],
+        [
+          ["bridge, an argument “for”", "closes the gap"],
+          ["criterion", "ties the fact to the criterion"],
+          ["strengthens", "supports the gap"],
+          ["weakens", "attacks the gap"],
+          ["the plan's weak link", "a reason the plan will not work"],
+        ],
+        { colW: 280 },
+      ),
+      say: "Every question is about the gap. Strengthening and bridging fill it; weakening and the plan's weak link break it. The premises are given: you do not argue with them.",
+    },
+    {
+      pic: verdicts([
+        { l: "✓", text: "closes the gap: the conclusion follows in every case", tone: "ok" },
+        { l: "+", text: "strengthens: the conclusion holds more often", tone: "ok" },
+        { l: "−", text: "weakens or defeats it: attacks the gap", tone: "bad" },
+        { l: "0", text: "misses: true, but does not touch the gap", tone: "mid" },
+        { l: "!", text: "denies a premise: changes the question instead of answering it", tone: "mid" },
+      ]),
+      say: "Drop each option into the gap and ask: does the conclusion now follow more often or less often? The answer is the option that moves the conclusion most the asked way.",
+    },
+    {
+      pic: table(
+        ["Kind of argument", "Typical gap"],
+        [
+          ["what people say → what they do", "what they say matches what they do"],
+          ["correlation → cause", "nothing else explains it"],
+          ["sample → everyone", "the sample is representative"],
+          ["plan → goal", "the means really reach the goal"],
+          ["fact → criterion", "the fact counts by the criterion"],
+        ],
+        { colW: 280 },
+      ),
+      say: "The gap is often one of these five. Once you know the kind, you know where to look: a strengthener rules out the other cause, a weakener names it.",
+    },
+    {
+      pic: verdicts([
+        { l: "A", text: "trees clean the air: true, but not about heat", tone: "mid" },
+        { l: "B", text: "a sapling gives shade only after 10–15 years: breaks the gap", tone: "bad" },
+        { l: "D", text: "temperature also depends on other things: does not stop the plan", tone: "mid" },
+      ]),
+      say: "Traps: an outside topic (true, but about something else), “other factors matter too” (does not mean this one fails), and denying a premise. The answer is the option that touches the gap directly: here (B).",
+    },
+  ],
+};
+
+export const GUIDES_EN: Partial<Record<GuideId, Guide>> = { sufficiency: SUFFICIENCY, games: GAMES, conds: CONDS, liars: LIARS, args: ARGS };

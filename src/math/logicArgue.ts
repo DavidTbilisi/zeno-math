@@ -62,8 +62,8 @@ function models(vars: string[], fs: Node[]): Record<string, boolean>[] {
 const entails = (rows: Record<string, boolean>[], f: Node) => rows.every((e) => evalNode(f, e));
 const share = (rows: Record<string, boolean>[], f: Node) => (rows.length ? rows.filter((e) => evalNode(f, e)).length / rows.length : NaN);
 
-type Verdict = keyof SwWords["verdicts"];
-type Judged = { label: string; node: Node; verdict: Verdict; necessary: boolean; before: number; after: number };
+export type Verdict = keyof SwWords["verdicts"];
+export type Judged = { label: string; node: Node; verdict: Verdict; necessary: boolean; before: number; after: number };
 
 function judge(base: Model, concl: Node, x: Node): Omit<Judged, "label" | "node"> {
   const before = share(base.rows, concl);
@@ -185,7 +185,26 @@ const arrow = (x: number, y1: number, y2: number, color = "#868e96") =>
 
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 
-export function renderStrengthen(spec: SwSpec, words: LogicWords): RenderedSvg {
+export type ArgRead = {
+  legend: Map<string, string>;
+  premises: Node[];
+  links: Node[];
+  concl: Node;
+  vars: string[];
+  /** The simplest extra premises that would make the argument valid; empty when it already is or none is found. */
+  bridges: Node[];
+  /** True when the premises and links already give the conclusion. */
+  valid: boolean;
+  judged: Judged[];
+  /** The share of the cases where the conclusion holds, before any option. */
+  before: number;
+  /** The options that move it most the asked way, by label. */
+  winners: string[];
+  say: (n: Node) => string;
+};
+
+/** The argument read and every option judged: what the picture and the by-hand piece both show. */
+export function readArgument(spec: SwSpec, words: LogicWords): ArgRead {
   const w = words.sw;
   const legend = readLegend(spec.legend, w);
   const premises = split(spec.premises).map((s) => parseFormula(s, words));
@@ -204,9 +223,21 @@ export function renderStrengthen(spec: SwSpec, words: LogicWords): RenderedSvg {
   const vars = varsOf([...premises, ...links, concl, ...options.map((o) => o.node)]);
   if (vars.length > 12) throw new Error(fill(w.tooMany, { n: 12 }));
   const base: Model = { vars, rows: models(vars, [...premises, ...links]) };
-  const premiseVars = new Set(varsOf(premises));
-  const conclVars = new Set(varsOf([concl]));
+  const bridgesFound = bridges(base, { vars, rows: models(vars, links) }, concl, new Set(varsOf(premises)), new Set(varsOf([concl])));
+  const judged: Judged[] = options.map((o) => ({ label: o.label, node: o.node, ...judge(base, concl, o.node) }));
+  const usable = judged.filter((j) => !Number.isNaN(j.after));
+  const dir = spec.ask === "strengthen" ? 1 : -1;
+  const best = Math.max(...usable.map((j) => dir * (j.after - j.before)));
+  const winners = best > 1e-9 ? usable.filter((j) => Math.abs(dir * (j.after - j.before) - best) < 1e-9).map((j) => j.label) : [];
+  return {
+    legend, premises, links, concl, vars, bridges: bridgesFound, valid: entails(base.rows, concl), judged,
+    before: share(base.rows, concl), winners, say: (n) => sayIt(n, legend, w),
+  };
+}
 
+export function renderStrengthen(spec: SwSpec, words: LogicWords): RenderedSvg {
+  const w = words.sw;
+  const { legend, premises, links, concl, bridges: br, valid, judged, before, winners } = readArgument(spec, words);
   const parts: string[] = [];
   let y = 0;
   // Premises in a row of boxes.
@@ -231,9 +262,8 @@ export function renderStrengthen(spec: SwSpec, words: LogicWords): RenderedSvg {
   y += 34;
 
   // The gap.
-  const br = bridges(base, { vars, rows: models(vars, links) }, concl, premiseVars, conclVars);
   const gw = W - 96;
-  const gapLines = br.length ? br.map((b) => `${toText(b)} — ${sayIt(b, legend, w)}`) : [entails(base.rows, concl) ? w.noGap : w.noBridge];
+  const gapLines = br.length ? br.map((b) => `${toText(b)} — ${sayIt(b, legend, w)}`) : [valid ? w.noGap : w.noBridge];
   // One line (or more, wrapped) per bridge.
   const gparts: string[] = [];
   let gy = y + 20;
@@ -275,7 +305,6 @@ export function renderStrengthen(spec: SwSpec, words: LogicWords): RenderedSvg {
   }
 
   // The options.
-  const judged: Judged[] = options.map((o) => ({ label: o.label, node: o.node, ...judge(base, concl, o.node) }));
   if (judged.length) {
     parts.push(txt(24, y + 12, w.options, { size: 13, bold: true, color: "#495057" }));
     y += 22;
@@ -317,13 +346,8 @@ export function renderStrengthen(spec: SwSpec, words: LogicWords): RenderedSvg {
 
   // Which option answers the question.
   const caps: Caption[] = [];
-  const before = share(base.rows, concl);
   caps.push({ text: fill(w.baseline, { p: pct(before) }), color: "#495057" });
   if (judged.length) {
-    const usable = judged.filter((j) => !Number.isNaN(j.after));
-    const dir = spec.ask === "strengthen" ? 1 : -1;
-    const best = Math.max(...usable.map((j) => dir * (j.after - j.before)));
-    const winners = best > 1e-9 ? usable.filter((j) => Math.abs(dir * (j.after - j.before) - best) < 1e-9).map((j) => j.label) : [];
     caps.push(winners.length ? { text: fill(w.most[spec.ask], { list: winners.join(", ") }), color: spec.ask === "strengthen" ? C.green : C.red } : { text: w.none[spec.ask], color: "#495057" });
   }
   caps.push({ text: w.info, color: "#495057" });
@@ -410,3 +434,9 @@ export const SW_PRESETS: { label: string; spec: LogicSpec }[] = [
     }),
   },
 ];
+
+// ---------- by hand ----------
+
+/** The argument map piece: the option dropped into the gap, those tried so far, and what is shown. */
+export type LiveArgMap = { spec: SwSpec; on: number; tried: number[]; gap: boolean; answer: boolean };
+export const argMapOf = (spec: SwSpec): LiveArgMap => ({ spec, on: -1, tried: [], gap: false, answer: false });

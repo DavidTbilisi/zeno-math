@@ -36,6 +36,7 @@ import { DOUBLE_START, type LiveDouble } from "./doubleLine";
 import type { LiveRuleBoard } from "./ruleBoard";
 import type { LiveCondChain } from "./condChain";
 import type { LiveLiars } from "./liars";
+import type { LiveArgMap } from "./logicArgue";
 import { PIZZA_START, type LivePizza } from "./pizzaSlice";
 import { RULE_START, type LiveRuleCard } from "./ruleCard";
 import { FRAC_STEPS_START, type LiveFracSteps } from "./fracSteps";
@@ -676,6 +677,7 @@ export type LiveStates = {
   ruleBoard: LiveRuleBoard;
   condChain: LiveCondChain;
   liars: LiveLiars;
+  argMap: LiveArgMap;
   pizzaSlice: LivePizza;
   ruleCard: LiveRuleCard;
   fracSteps: LiveFracSteps;
@@ -897,6 +899,7 @@ export const LIVE_SIZES: Record<LiveKind, [number, number]> = {
   ruleBoard: [760, 480],
   condChain: [760, 520],
   liars: [760, 640],
+  argMap: [760, 900],
   pizzaSlice: [640, 560],
   ruleCard: [680, 920],
   fracSteps: [680, 900],
@@ -1122,6 +1125,7 @@ export function initialLive<K extends LiveKind>(kind: K): LiveStates[K] {
     // Letters only: the library's own two-card chain; the exam items come from "Another".
     condChain: { spec: { names: "", rules: "p -> q\nq -> r", claims: "p -> r\nr -> p\n~p -> ~r\n~r -> ~p\nq -> p" }, cards: [{ ifs: [{ v: "p", neg: false }], then: { v: "q", neg: false } }, { ifs: [{ v: "q", neg: false }], then: { v: "r", neg: false } }], test: -1 },
     liars: { spec: { vars: [], lines: [], cases: [] }, at: [], pick: 0, seen: [], test: -1 },
+    argMap: { spec: { ask: "strengthen", pattern: "none", legend: "", premises: "", links: "", conclusion: "", options: "" }, on: -1, tried: [], gap: false, answer: false },
     pizzaSlice: PIZZA_START,
     ruleCard: RULE_START,
     fracSteps: FRAC_STEPS_START,

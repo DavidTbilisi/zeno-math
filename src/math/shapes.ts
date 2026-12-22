@@ -1073,6 +1073,15 @@ function liarsPreview(): Piece[] {
   ];
 }
 
+function argMapPreview(): Piece[] {
+  // A premise, the dashed gap with an option dropped in, and the conclusion.
+  return [
+    rect(10, 6, 240, 30, THIN, true), text(130, 27, "p", 16),
+    rect(10, 50, 240, 34, { ...THIN, color: "#2f9e44" }, true), text(130, 73, "(B) p → c ✓", 16, "center", "#2f9e44"),
+    rect(10, 98, 240, 30, { ...THIN, color: "#1c7ed6" }, true), text(130, 119, "c", 16, "center", "#1c7ed6"),
+  ];
+}
+
 function ruleBoardPreview(): Piece[] {
   // Two group boxes with letters in them, one letter waiting below, and a green and a red rule.
   return [
@@ -3185,6 +3194,7 @@ export const SHAPES: readonly ShapeDef[] = [
   { id: "liveRuleBoard", build: ruleBoardPreview, live: "ruleBoard" },
   { id: "liveCondChain", build: condChainPreview, live: "condChain" },
   { id: "liveLiars", build: liarsPreview, live: "liars" },
+  { id: "liveArgMap", build: argMapPreview, live: "argMap" },
   { id: "livePizzaSlice", build: pizzaSlicePreview, live: "pizzaSlice" },
   { id: "liveRuleCard", build: ruleCardPreview, live: "ruleCard" },
   { id: "liveFracSteps", build: fracStepsPreview, live: "fracSteps" },

@@ -1,11 +1,12 @@
 // How a kind of exam question works, before it is met in a paper: a guide per question type, in pictures, one short
 // line under each (the papers' own format), and the Zeno tools that fit an item's topic. Both are found from the
 // item's topic tag, so the papers' items need no extra field. In Georgian, the language the exam is sat in.
+import type { SwSpec } from "../logicArgue";
 import type { BoardSpec } from "../logicPuzzles";
 import { GUIDES_EN } from "./en/guides";
 import { C, flow, numberLine, table, verdicts, type ExamItem, type Step } from "./kit";
 
-export type GuideId = "sufficiency" | "games" | "conds" | "liars";
+export type GuideId = "sufficiency" | "games" | "conds" | "liars" | "args";
 export type Guide = { id: GuideId; title: string; lede: string; steps: Step[] };
 
 const SUFFICIENCY: Guide = {
@@ -322,14 +323,76 @@ const LIARS: Guide = {
   ],
 };
 
-export const GUIDES: Readonly<Record<GuideId, Guide>> = { sufficiency: SUFFICIENCY, games: GAMES, conds: CONDS, liars: LIARS };
+const ARGS: Guide = {
+  id: "args",
+  title: "არგუმენტი: ხიდი, გაძლიერება, შესუსტება",
+  lede: "ხიდი, კრიტერიუმი, გეგმის სუსტი რგოლი, გაძლიერება, შესუსტება: ყოველთვის ერთი რუკაა. წანამძღვრები, ხარვეზი და დასკვნა. სწორი პასუხი ყოველთვის ხარვეზს ეხება.",
+  steps: [
+    {
+      pic: flow([
+        { boxes: [{ title: "წანამძღვარი", text: "ხეებიან ქუჩებზე 2–3 გრადუსით გრილა", color: C.ink }, { title: "წანამძღვარი", text: "მერია ახალ ნერგებს დარგავს", color: C.ink }] },
+        { label: "ხარვეზი", color: C.purple, boxes: [{ text: "ახალი ნერგი ისე აგრილებს, როგორც ზრდასრული ხე?", color: C.purple, dashed: true }] },
+        { boxes: [{ title: "დასკვნა", text: "მომავალ ზაფხულს ცენტრი გაგრილდება", color: C.blue }] },
+      ]),
+      say: "ჯერ დასკვნა იპოვეთ („მაშასადამე“, „უნდა“, „ამიტომ“), მერე წანამძღვრები („კვლევით“, „რადგან“). ხარვეზი ის ახალი ნაწილია, რაც დასკვნაშია, წანამძღვრებში კი არა: აქ „ზრდასრული ხე“ ითქვა, „ახალი ნერგი“ კი გეგმაა.",
+    },
+    {
+      pic: table(
+        ["კითხვა", "რას ეძებთ"],
+        [
+          ["ხიდი, არგუმენტი „სასარგებლოდ“", "ხარვეზს ხურავს"],
+          ["კრიტერიუმი", "ფაქტს კრიტერიუმთან აბამს"],
+          ["აძლიერებს", "ხარვეზს უჭერს მხარს"],
+          ["ასუსტებს", "ხარვეზს უტევს"],
+          ["გეგმის სუსტი რგოლი", "მიზეზი, რის გამოც გეგმა ვერ მუშაობს"],
+        ],
+        { colW: 280 },
+      ),
+      say: "ყველა კითხვა ხარვეზზეა. გაძლიერება და ხიდი მას ავსებს, შესუსტება და გეგმის სუსტი რგოლი არღვევს. წანამძღვრები მოცემულია: მათ არ ედავებით.",
+    },
+    {
+      pic: verdicts([
+        { l: "✓", text: "ხურავს ხარვეზს: დასკვნა ყველა შემთხვევაში გამომდინარეობს", tone: "ok" },
+        { l: "+", text: "აძლიერებს: დასკვნა უფრო ხშირად სრულდება", tone: "ok" },
+        { l: "−", text: "ასუსტებს ან არღვევს: ხარვეზს უტევს", tone: "bad" },
+        { l: "0", text: "აცდება: მართალია, მაგრამ ხარვეზს არ ეხება", tone: "mid" },
+        { l: "!", text: "წანამძღვარს უარყოფს: კითხვას ცვლის, არ პასუხობს", tone: "mid" },
+      ]),
+      say: "თითო ვარიანტი ხარვეზში „ჩადეთ“ და ჰკითხეთ: დასკვნა ახლა უფრო ხშირად გამომდინარეობს თუ უფრო იშვიათად? სწორი ის არის, რომელიც ყველაზე მეტად აძრავს დასკვნას საჭირო მიმართულებით.",
+    },
+    {
+      pic: table(
+        ["არგუმენტის ტიპი", "ტიპური ხარვეზი"],
+        [
+          ["რას ამბობენ → რას აკეთებენ", "ნათქვამი ქცევას ემთხვევა"],
+          ["თანხვედრა → მიზეზი", "სხვა მიზეზი არ არის"],
+          ["შერჩევა → ყველა", "შერჩევა წარმომადგენლობითია"],
+          ["გეგმა → მიზანი", "საშუალება მართლა მიზანს აღწევს"],
+          ["ფაქტი → კრიტერიუმი", "ფაქტი კრიტერიუმით ითვლება"],
+        ],
+        { colW: 280 },
+      ),
+      say: "ხარვეზი ხშირად ერთ-ერთი ამ ხუთთაგანია. როცა ტიპს იცნობთ, იცით, სად ეძებოთ: გაძლიერება სხვა მიზეზს გამორიცხავს, შესუსტება მას ასახელებს.",
+    },
+    {
+      pic: verdicts([
+        { l: "ა", text: "ხეები ჰაერს წმენდს: მართალია, მაგრამ სიცხეს არ ეხება", tone: "mid" },
+        { l: "ბ", text: "ნერგი ჩრდილს 10–15 წელიწადში იძლევა: ხარვეზს არღვევს", tone: "bad" },
+        { l: "დ", text: "ტემპერატურა სხვა რამეზეც არის დამოკიდებული: გეგმას არ აჩერებს", tone: "mid" },
+      ]),
+      say: "მახეები: გარე თემა (მართალი, მაგრამ სხვა რამეზე), „სხვა ფაქტორებიც მოქმედებს“ (არ ნიშნავს, რომ ეს არ იმოქმედებს) და წანამძღვრის უარყოფა. პასუხი ის ვარიანტია, რომელიც ხარვეზს პირდაპირ ეხება: აქ (ბ).",
+    },
+  ],
+};
+
+export const GUIDES: Readonly<Record<GuideId, Guide>> = { sufficiency: SUFFICIENCY, games: GAMES, conds: CONDS, liars: LIARS, args: ARGS };
 /** A guide in the reader's language: English where written, otherwise the exam's Georgian. */
 export const guideIn = (id: GuideId, lang: string): Guide => (lang === "en" ? GUIDES_EN[id] : undefined) ?? GUIDES[id];
 export const isGuide = (id: string): id is GuideId => id in GUIDES;
 
 /** The guide for an item, from its topic tag. */
 export const guideOf = (topic: string): GuideId | undefined =>
-  topic.includes("საკმარისობა") ? "sufficiency" : /განრიგ|დაჯგუფ|განლაგ|მიმდევრ/.test(topic) ? "games" : /პირობით|ტოლფას|„თუ/.test(topic) ? "conds" : /მატყუარ/.test(topic) ? "liars" : undefined;
+  topic.includes("საკმარისობა") ? "sufficiency" : /განრიგ|დაჯგუფ|განლაგ|მიმდევრ/.test(topic) ? "games" : /პირობით|ტოლფას|„თუ/.test(topic) ? "conds" : /მატყუარ/.test(topic) ? "liars" : /არგუმენტ|გეგმ|გაძლიერ|შესუსტ/.test(topic) ? "args" : undefined;
 
 /**
  * Zeno's tools for a topic, as library paths (#/library/<path>): the first rules whose word stem is in the topic tag,
@@ -381,6 +444,12 @@ export function boardOf(item: ExamItem): BoardSpec | undefined {
   const size = (b: BoardSpec) => b.rules.split("\n").filter((r) => r.trim()).length;
   const best = specs.reduce((a, b) => (size(b) > size(a) ? b : a));
   return { ...best, ask: best.ask || (specs.find((b) => b.ask)?.ask ?? ""), options: best.options || (specs.find((b) => b.options)?.options ?? "") };
+}
+
+/** The argument an item is about, to work by hand: the strengthen/weaken picture its solution draws. */
+export function argOf(item: ExamItem): SwSpec | undefined {
+  const pics = [item.fig, ...item.steps.map((s) => s.pic)];
+  return pics.flatMap((p) => (p && "logic" in p && p.logic.sw ? [p.logic.sw] : [])).at(-1);
 }
 
 export function toolsOf(topic: string): string[] {
