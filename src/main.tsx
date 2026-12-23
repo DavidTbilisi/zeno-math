@@ -28,6 +28,7 @@ const TodayPage = lazy(() => import("./pages/TodayPage").then((m) => ({ default:
 const ProgressPage = lazy(() => import("./pages/ProgressPage").then((m) => ({ default: m.ProgressPage })));
 const AccountPage = lazy(() => import("./pages/AccountPage").then((m) => ({ default: m.AccountPage })));
 const CoursePage = lazy(() => import("./pages/CoursePage").then((m) => ({ default: m.CoursePage })));
+const SheetsPage = lazy(() => import("./pages/SheetsPage").then((m) => ({ default: m.SheetsPage })));
 const HelpPage = lazy(() => import("./pages/HelpPage").then((m) => ({ default: m.HelpPage })));
 
 function useHashRoute(): string {
@@ -106,6 +107,9 @@ function Pages({ hash }: { hash: string }) {
   if (symbols) return site(<SymbolsPage id={symbols[1]} />);
   const masters = hash.match(/^#\/masters(?:\/(\w+)(\/exam)?)?$/);
   if (masters) return site(<MastersPage key={hash} id={masters[1]} exam={!!masters[2]} />);
+  // Free worksheets (anyone, no account): a grade, then a topic; an unknown one shows the choice above it.
+  const sheets = hash.match(/^#\/sheets(?:\/(\d+)(?:\/(\w+))?)?$/);
+  if (sheets) return site(<SheetsPage key={hash} grade={sheets[1]} skill={sheets[2]} />);
   const library = hash.match(/^#\/library(?:\/((?:live|tool)\/[\w-]+(?:\/[\w.-]+)?))?$/);
   if (library) return site(<LibraryPage key={library[1] ?? ""} path={library[1]} />);
   if (hash === "#/progress") return site(<ProgressPage />);

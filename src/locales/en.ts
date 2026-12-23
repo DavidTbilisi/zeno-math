@@ -26,6 +26,18 @@ export const en = {
   about,
   site,
   symbols,
+  sheets: {
+    title: "Free maths worksheets",
+    lede: "Pick a grade and a topic. Print ten questions, with the answers on a second page. No account needed.",
+    grade: "Grade",
+    topic: "Topic",
+    print: "Print",
+    again: "New sheet",
+    name: "Name",
+    date: "Date",
+    key: "Answers: {topic}",
+    foot: "Made with Zeno. Want it marked for you, with a note to the parent on each mistake? {url}",
+  },
   masters: {
     link: "Master's exam",
     title: "Master's exam: maths, logic, reading, writing",

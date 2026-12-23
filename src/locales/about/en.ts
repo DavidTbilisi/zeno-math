@@ -42,6 +42,7 @@ export const about = {
   ] as [string, string][],
   tutorReport: "See a sample parent report",
   tutorDemo: "Open a demo class",
+  tutorSheets: "Print a free worksheet",
   pathTitle: "One system, from first steps to a degree",
   pathLede: "More than {skills} skills in {topics} topics, each at three levels. A student's record goes with them from one stage to the next, so nobody starts again in a new program.",
   path: [
