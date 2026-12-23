@@ -1099,6 +1099,16 @@ function vennCountPreview(): Piece[] {
   ];
 }
 
+function motionRoadPreview(): Piece[] {
+  // Two graphs crossing where the movers meet, and the road under them.
+  return [
+    arrow([20, 110], [250, 110]), arrow([20, 110], [20, 0]),
+    seg([20, 110], [200, 20], { ...THIN, color: "#1c7ed6" }), seg([20, 20], [230, 110], { ...THIN, color: "#e8590c" }),
+    ellipse(117, 62, 9, 9, { ...THIN, color: "#2f9e44" }), text(132, 50, "60 + 40", 13, "left", "#2f9e44"),
+    seg([20, 140], [250, 140], { ...THIN, color: "#adb5bd" }),
+  ];
+}
+
 function argMapPreview(): Piece[] {
   // A premise, the dashed gap with an option dropped in, and the conclusion.
   return [
@@ -3224,6 +3234,7 @@ export const SHAPES: readonly ShapeDef[] = [
   { id: "liveSetMap", build: setMapPreview, live: "setMap" },
   { id: "liveSuffHunt", build: suffHuntPreview, live: "suffHunt" },
   { id: "liveVennCount", build: vennCountPreview, live: "vennCount" },
+  { id: "liveMotionRoad", build: motionRoadPreview, live: "motionRoad" },
   { id: "livePizzaSlice", build: pizzaSlicePreview, live: "pizzaSlice" },
   { id: "liveRuleCard", build: ruleCardPreview, live: "ruleCard" },
   { id: "liveFracSteps", build: fracStepsPreview, live: "fracSteps" },

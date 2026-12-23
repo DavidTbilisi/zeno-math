@@ -1,6 +1,6 @@
 // The question-type guides of guides.ts in English: the same steps and pictures, every word translated.
 import type { Guide, GuideId } from "../guides";
-import { C, flow, numberLine, table, venn, verdicts } from "../kit";
+import { bars, C, dtGraph, flow, numberLine, table, venn, verdicts } from "../kit";
 
 const SUFFICIENCY: Guide = {
   id: "sufficiency",
@@ -475,4 +475,53 @@ const VENN: Guide = {
   ],
 };
 
-export const GUIDES_EN: Partial<Record<GuideId, Guide>> = { sufficiency: SUFFICIENCY, games: GAMES, conds: CONDS, liars: LIARS, args: ARGS, sets: SETS, venn: VENN };
+const MOTION: Guide = {
+  id: "motion",
+  title: "Motion and speed",
+  lede: "“Find the speed”, “the average speed”, “when do they meet”, “which point can be A”: one formula, a check of the units, and reading a graph.",
+  steps: [
+    {
+      pic: flow([
+        { boxes: [{ title: "Distance", text: "speed · time", color: C.blue }] },
+        { label: "or", boxes: [{ title: "Speed", text: "distance : time", color: C.green }, { title: "Time", text: "distance : speed", color: C.orange }] },
+      ]),
+      say: "One formula in three forms: s = v · t. Check the units first: if the time is in minutes and the speed in km/h, turn the minutes into hours.",
+    },
+    {
+      pic: bars([
+        { name: "10 min", parts: [{ size: 1, label: "12 km", color: C.blue }], under: "12 km in 10 min" },
+        { name: "60 min", parts: Array.from({ length: 6 }, () => ({ size: 1, label: "12 km", color: C.green })), under: "6 · 12 = 72 km in an hour" },
+      ]),
+      say: "From minutes to km/h: how many times do these minutes fit in an hour? 10 minutes fit 6 times, so 12 km in 10 minutes = 72 km/h. Or: distance : minutes · 60.",
+      tex: "\\frac{12}{10}\\cdot 60=72",
+    },
+    {
+      pic: dtGraph({ tMax: 60, dMax: 10, tStep: 10, dStep: 2, time: "time (min)", dist: "distance (km)", lines: [{ pts: [[0, 0], [20, 4], [30, 4], [60, 10]], color: C.blue }], marks: [{ t: 25, d: 4, color: C.red, label: "stop" }] }),
+      say: "On a distance–time graph the slope is the speed: steeper is faster, a flat stretch is a stop, going down is coming back. Each leg's speed: its rise : its run.",
+    },
+    {
+      pic: table(
+        ["Trap", "In fact"],
+        [
+          ["The stop left out", "all the way : all the time"],
+          ["The mean of the speeds", "the slow leg takes longer"],
+          ["Minutes read as hours", "12 km in 10 min = 72 km/h"],
+        ],
+        { colW: 280 },
+      ),
+      say: "Three common mistakes. On the graph above: 10 km in 60 minutes = 10 km/h. Leave out the 10-minute stop and you get 12 km/h, which is wrong.",
+    },
+    {
+      pic: dtGraph({ tMax: 150, dMax: 100, tStep: 30, dStep: 20, time: "time (min)", dist: "from A (km)", lines: [{ pts: [[0, 0], [100, 100]], color: C.blue, label: "60 km/h" }, { pts: [[0, 100], [150, 0]], color: C.orange, label: "40 km/h" }], marks: [{ t: 60, d: 60, color: C.green, label: "60 min, 60 km" }] }),
+      say: "Towards each other: the speeds add. The 100 km gap closes at 60 + 40 = 100 km/h, in 1 hour. They meet where the graphs cross.",
+      tex: "t=\\frac{100}{60+40}=1\\text{ h}",
+    },
+    {
+      pic: dtGraph({ tMax: 120, dMax: 50, tStep: 20, dStep: 10, time: "time (min)", dist: "from the start (km)", lines: [{ pts: [[0, 0], [120, 30]], color: C.blue, label: "15 km/h" }, { pts: [[40, 0], [100, 45]], color: C.orange, label: "45 km/h" }], marks: [{ t: 60, d: 15, color: C.green, label: "60 min, 15 km" }] }),
+      say: "The same way, one catching the other: the speeds take away. In 40 minutes the cyclist rides 10 km; that lead closes at 45 − 15 = 30 km/h, in 20 minutes.",
+      tex: "t=\\frac{10}{45-15}=\\frac13\\text{ h}=20\\text{ min}",
+    },
+  ],
+};
+
+export const GUIDES_EN: Partial<Record<GuideId, Guide>> = { sufficiency: SUFFICIENCY, games: GAMES, conds: CONDS, liars: LIARS, args: ARGS, sets: SETS, venn: VENN, motion: MOTION };
