@@ -83,6 +83,7 @@ import { VennCount } from "./VennCount";
 import { MotionRoad } from "./MotionRoad";
 import { PairBars } from "./PairBars";
 import { PassMark } from "./PassMark";
+import { EssayPlan } from "./EssayPlan";
 import { PizzaSlice } from "./PizzaSlice";
 import { RuleCard } from "./RuleCard";
 import { FracSteps } from "./FracSteps";
@@ -284,6 +285,7 @@ export const PIECES: { [K in LiveKind]: ComponentType<PieceProps<K>> } = {
   motionRoad: MotionRoad,
   pairBars: PairBars,
   passMark: PassMark,
+  essayPlan: EssayPlan,
   pizzaSlice: PizzaSlice,
   ruleCard: RuleCard,
   fracSteps: FracSteps,

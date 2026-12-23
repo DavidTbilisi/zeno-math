@@ -1130,6 +1130,14 @@ function passMarkPreview(): Piece[] {
   ];
 }
 
+function essayPlanPreview(): Piece[] {
+  // The claim tagged orange over a blue fact, then the outline's paragraphs.
+  return [
+    rect(10, 6, 240, 24, { ...THIN, color: "#1971c2" }, true), rect(10, 36, 240, 24, { ...THIN, color: "#e8590c" }, true),
+    text(20, 88, "¶1 ¶2 ¶3 ¶4", 14), rect(10, 104, 240, 22, { ...THIN, color: "#adb5bd" }), text(130, 120, "7' · 23' · 5'", 13, "center"),
+  ];
+}
+
 function argMapPreview(): Piece[] {
   // A premise, the dashed gap with an option dropped in, and the conclusion.
   return [
@@ -3258,6 +3266,7 @@ export const SHAPES: readonly ShapeDef[] = [
   { id: "liveMotionRoad", build: motionRoadPreview, live: "motionRoad" },
   { id: "livePairBars", build: pairBarsPreview, live: "pairBars" },
   { id: "livePassMark", build: passMarkPreview, live: "passMark" },
+  { id: "liveEssayPlan", build: essayPlanPreview, live: "essayPlan" },
   { id: "livePizzaSlice", build: pizzaSlicePreview, live: "pizzaSlice" },
   { id: "liveRuleCard", build: ruleCardPreview, live: "ruleCard" },
   { id: "liveFracSteps", build: fracStepsPreview, live: "fracSteps" },
