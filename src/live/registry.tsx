@@ -80,6 +80,7 @@ import { ArgMap } from "./ArgMap";
 import { SetMap } from "./SetMap";
 import { SuffHunt } from "./SuffHunt";
 import { VennCount } from "./VennCount";
+import { MotionRoad } from "./MotionRoad";
 import { PizzaSlice } from "./PizzaSlice";
 import { RuleCard } from "./RuleCard";
 import { FracSteps } from "./FracSteps";
@@ -278,6 +279,7 @@ export const PIECES: { [K in LiveKind]: ComponentType<PieceProps<K>> } = {
   setMap: SetMap,
   suffHunt: SuffHunt,
   vennCount: VennCount,
+  motionRoad: MotionRoad,
   pizzaSlice: PizzaSlice,
   ruleCard: RuleCard,
   fracSteps: FracSteps,

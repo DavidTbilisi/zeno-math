@@ -117,6 +117,33 @@ export function numberLine(o: { from: number; to: number; step?: number; marks?:
   return svgOf(w, 100, body);
 }
 
+/**
+ * A distance–time graph: lines through (time, distance) corners, marks with a label (a meeting, a point to test), the
+ * axes' names in the reader's language.
+ */
+export function dtGraph(o: {
+  tMax: number; dMax: number; tStep: number; dStep: number; time: string; dist: string;
+  lines: { pts: [number, number][]; color: string; label?: string }[]; marks?: { t: number; d: number; color: string; label: string }[]; w?: number;
+}): RenderedSvg {
+  const w = o.w ?? 520;
+  const [ox, oy, gw, gh] = [60, 250, w - 110, 220];
+  const X = (t: number) => ox + (t / o.tMax) * gw;
+  const Y = (d: number) => oy - (d / o.dMax) * gh;
+  let body = "";
+  for (let t = o.tStep; t <= o.tMax + 1e-9; t += o.tStep) body += `<line x1="${r2(X(t))}" y1="${oy}" x2="${r2(X(t))}" y2="${oy - gh}" stroke="#e9ecef"/>` + txt(X(t), oy + 14, String(t), C.grey, 12, "middle", 400);
+  for (let d = o.dStep; d <= o.dMax + 1e-9; d += o.dStep) body += `<line x1="${ox}" y1="${r2(Y(d))}" x2="${ox + gw}" y2="${r2(Y(d))}" stroke="#e9ecef"/>` + txt(ox - 8, Y(d), String(d), C.grey, 12, "end", 400);
+  body += arrow(ox, oy, ox + gw + 20, oy, C.ink, 1.6) + arrow(ox, oy, ox, oy - gh - 16, C.ink, 1.6);
+  body += txt(ox + gw + 20, oy + 32, o.time, C.ink, 13, "end", 400) + txt(ox + 8, oy - gh - 14, o.dist, C.ink, 13, "start", 400);
+  for (const l of o.lines) {
+    body += `<polyline points="${l.pts.map(([t, d]) => `${r2(X(t))},${r2(Y(d))}`).join(" ")}" fill="none" stroke="${l.color}" stroke-width="3" stroke-linejoin="round"/>`;
+    const [t, d] = l.pts[l.pts.length - 1];
+    // Near the right edge the label goes to the left of the end, so it stays in the picture.
+    if (l.label) body += X(t) > w - 120 ? txt(X(t) - 6, Y(d) - 12, l.label, l.color, 13, "end") : txt(X(t) + 6, Y(d) - 12, l.label, l.color, 13, "start");
+  }
+  for (const m of o.marks ?? []) body += `<circle cx="${r2(X(m.t))}" cy="${r2(Y(m.d))}" r="7" fill="none" stroke="${m.color}" stroke-width="3"/>` + txt(X(m.t) + 12, Y(m.d) + 18, m.label, m.color, 13, "start");
+  return svgOf(w, 290, body);
+}
+
 export type BarPart = { size: number; label?: string; color?: string; hatch?: boolean };
 
 /**

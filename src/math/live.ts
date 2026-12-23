@@ -40,6 +40,7 @@ import type { LiveArgMap } from "./logicArgue";
 import type { LiveSets } from "./sets";
 import type { LiveSuff } from "./suffHunt";
 import type { LiveVenn } from "./vennCount";
+import type { LiveMotion } from "./motion";
 import { PIZZA_START, type LivePizza } from "./pizzaSlice";
 import { RULE_START, type LiveRuleCard } from "./ruleCard";
 import { FRAC_STEPS_START, type LiveFracSteps } from "./fracSteps";
@@ -684,6 +685,7 @@ export type LiveStates = {
   setMap: LiveSets;
   suffHunt: LiveSuff;
   vennCount: LiveVenn;
+  motionRoad: LiveMotion;
   pizzaSlice: LivePizza;
   ruleCard: LiveRuleCard;
   fracSteps: LiveFracSteps;
@@ -909,6 +911,7 @@ export const LIVE_SIZES: Record<LiveKind, [number, number]> = {
   setMap: [760, 920],
   suffHunt: [760, 900],
   vennCount: [760, 1000],
+  motionRoad: [760, 820],
   pizzaSlice: [640, 560],
   ruleCard: [680, 920],
   fracSteps: [680, 900],
@@ -1138,6 +1141,7 @@ export function initialLive<K extends LiveKind>(kind: K): LiveStates[K] {
     setMap: { spec: { ask: "follows", legend: "", facts: "", options: "" }, drawn: [], on: -1, tried: [], region: -1, answer: false },
     suffHunt: { spec: { ask: "", conds: [], rows: [], labels: [], enough: [], why: [], cases: [] }, placed: [], claims: [], sel: -1, note: null, answer: false },
     vennCount: { spec: { ask: "", sets: [], facts: [], tries: [], answer: "" }, vals: [], sel: -1, lit: -1, reached: [], double: false, answer: false },
+    motionRoad: { spec: { ask: "", movers: [], tMax: 1, dMax: 1, tStep: 1, dStep: 1, probes: [], answer: "" }, t: 0, leg: -1, tried: [], avg: false, meet: false, answer: false, ex: 0 },
     pizzaSlice: PIZZA_START,
     ruleCard: RULE_START,
     fracSteps: FRAC_STEPS_START,

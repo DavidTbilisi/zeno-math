@@ -4,9 +4,9 @@
 import type { SwSpec } from "../logicArgue";
 import type { BoardSpec } from "../logicPuzzles";
 import { GUIDES_EN } from "./en/guides";
-import { C, flow, numberLine, table, venn, verdicts, type ExamItem, type Step } from "./kit";
+import { bars, C, dtGraph, flow, numberLine, table, venn, verdicts, type ExamItem, type Step } from "./kit";
 
-export type GuideId = "sufficiency" | "games" | "conds" | "liars" | "args" | "sets" | "venn";
+export type GuideId = "sufficiency" | "games" | "conds" | "liars" | "args" | "sets" | "venn" | "motion";
 export type Guide = { id: GuideId; title: string; lede: string; steps: Step[] };
 
 const SUFFICIENCY: Guide = {
@@ -482,14 +482,63 @@ const VENN: Guide = {
   ],
 };
 
-export const GUIDES: Readonly<Record<GuideId, Guide>> = { sufficiency: SUFFICIENCY, games: GAMES, conds: CONDS, liars: LIARS, args: ARGS, sets: SETS, venn: VENN };
+const MOTION: Guide = {
+  id: "motion",
+  title: "მოძრაობა და სიჩქარე",
+  lede: "„იპოვეთ სიჩქარე“, „საშუალო სიჩქარე“, „როდის შეხვდებიან“, „რომელი წერტილი შეიძლება იყოს A“: ერთი ფორმულა, ერთეულების შემოწმება და გრაფიკის კითხვა.",
+  steps: [
+    {
+      pic: flow([
+        { boxes: [{ title: "მანძილი", text: "სიჩქარე · დრო", color: C.blue }] },
+        { label: "ან", boxes: [{ title: "სიჩქარე", text: "მანძილი : დრო", color: C.green }, { title: "დრო", text: "მანძილი : სიჩქარე", color: C.orange }] },
+      ]),
+      say: "ერთი ფორმულა სამი სახით: s = v · t. ჯერ ერთეულები შეამოწმეთ: თუ დრო წუთებშია, სიჩქარე კი კმ/სთ-ში, წუთები საათად აქციეთ.",
+    },
+    {
+      pic: bars([
+        { name: "10 წთ", parts: [{ size: 1, label: "12 კმ", color: C.blue }], under: "10 წუთში 12 კმ" },
+        { name: "60 წთ", parts: Array.from({ length: 6 }, () => ({ size: 1, label: "12 კმ", color: C.green })), under: "6 · 12 = 72 კმ საათში" },
+      ]),
+      say: "წუთებიდან კმ/სთ-მდე: საათში რამდენჯერ ეტევა ეს წუთები? 10 წუთი 6-ჯერ, ამიტომ 12 კმ 10 წუთში = 72 კმ/სთ. ან: მანძილი : წუთები · 60.",
+      tex: "\\frac{12}{10}\\cdot 60=72",
+    },
+    {
+      pic: dtGraph({ tMax: 60, dMax: 10, tStep: 10, dStep: 2, time: "დრო (წთ)", dist: "მანძილი (კმ)", lines: [{ pts: [[0, 0], [20, 4], [30, 4], [60, 10]], color: C.blue }], marks: [{ t: 25, d: 4, color: C.red, label: "გაჩერება" }] }),
+      say: "მანძილი–დროის გრაფიკზე დახრილობა სიჩქარეა: რაც უფრო ციცაბოა, მით სწრაფია; ჰორიზონტალური მონაკვეთი გაჩერებაა, დაღმავალი კი უკან დაბრუნება. თითო მონაკვეთის სიჩქარე: მისი სიმაღლე : სიგრძე.",
+    },
+    {
+      pic: table(
+        ["მახე", "სინამდვილეში"],
+        [
+          ["გაჩერება არ ითვლება", "მთელი გზა : მთელი დრო"],
+          ["სიჩქარეების საშუალო", "ნელ ნაწილს მეტი დრო აქვს"],
+          ["10 წთ = 1 სთ", "12 კმ 10 წთ-ში = 72 კმ/სთ"],
+        ],
+        { colW: 280 },
+      ),
+      say: "სამი ხშირი შეცდომა. ზემოთ გრაფიკზე: 10 კმ 60 წუთში = 10 კმ/სთ. გაჩერების 10 წუთს თუ გამოვტოვებთ, 12 კმ/სთ გამოვა, ეს შეცდომაა.",
+    },
+    {
+      pic: dtGraph({ tMax: 150, dMax: 100, tStep: 30, dStep: 20, time: "დრო (წთ)", dist: "A-დან (კმ)", lines: [{ pts: [[0, 0], [100, 100]], color: C.blue, label: "60 კმ/სთ" }, { pts: [[0, 100], [150, 0]], color: C.orange, label: "40 კმ/სთ" }], marks: [{ t: 60, d: 60, color: C.green, label: "60 წთ, 60 კმ" }] }),
+      say: "ერთმანეთისკენ: სიჩქარეები იკრიბება. 100 კმ მანძილი 60 + 40 = 100 კმ/სთ-ით 1 საათში იფარება. შეხვედრა იქ არის, სადაც გრაფიკები იკვეთება.",
+      tex: "t=\\frac{100}{60+40}=1\\text{ სთ}",
+    },
+    {
+      pic: dtGraph({ tMax: 120, dMax: 50, tStep: 20, dStep: 10, time: "დრო (წთ)", dist: "სტარტიდან (კმ)", lines: [{ pts: [[0, 0], [120, 30]], color: C.blue, label: "15 კმ/სთ" }, { pts: [[40, 0], [100, 45]], color: C.orange, label: "45 კმ/სთ" }], marks: [{ t: 60, d: 15, color: C.green, label: "60 წთ, 15 კმ" }] }),
+      say: "ერთი მიმართულებით, ერთი მეორის დასაწევად: სიჩქარეები აკლდება. 40 წუთში ველოსიპედისტი 10 კმ-ს გადის; ეს წინსვლა 45 − 15 = 30 კმ/სთ-ით 20 წუთში ქრება.",
+      tex: "t=\\frac{10}{45-15}=\\frac13\\text{ სთ}=20\\text{ წთ}",
+    },
+  ],
+};
+
+export const GUIDES: Readonly<Record<GuideId, Guide>> = { sufficiency: SUFFICIENCY, games: GAMES, conds: CONDS, liars: LIARS, args: ARGS, sets: SETS, venn: VENN, motion: MOTION };
 /** A guide in the reader's language: English where written, otherwise the exam's Georgian. */
 export const guideIn = (id: GuideId, lang: string): Guide => (lang === "en" ? GUIDES_EN[id] : undefined) ?? GUIDES[id];
 export const isGuide = (id: string): id is GuideId => id in GUIDES;
 
 /** The guide for an item, from its topic tag. */
 export const guideOf = (topic: string): GuideId | undefined =>
-  topic.includes("საკმარისობა") ? "sufficiency" : /განრიგ|დაჯგუფ|განლაგ|მიმდევრ/.test(topic) ? "games" : /პირობით|ტოლფას|„თუ/.test(topic) ? "conds" : /მატყუარ/.test(topic) ? "liars" : /ვენ/.test(topic) ? "venn" : /არგუმენტ|გეგმ|გაძლიერ|შესუსტ/.test(topic) ? "args" : /სიმრავლ|წინააღმდეგ/.test(topic) ? "sets" : undefined;
+  topic.includes("საკმარისობა") ? "sufficiency" : /განრიგ|დაჯგუფ|განლაგ|მიმდევრ/.test(topic) ? "games" : /პირობით|ტოლფას|„თუ/.test(topic) ? "conds" : /მატყუარ/.test(topic) ? "liars" : /ვენ/.test(topic) ? "venn" : /არგუმენტ|გეგმ|გაძლიერ|შესუსტ/.test(topic) ? "args" : /სიმრავლ|წინააღმდეგ/.test(topic) ? "sets" : /მოძრაობ|სიჩქარ/.test(topic) ? "motion" : undefined;
 
 /**
  * Zeno's tools for a topic, as library paths (#/library/<path>): the first rules whose word stem is in the topic tag,
@@ -516,8 +565,8 @@ const TOOLS: readonly (readonly [string, readonly string[]])[] = [
   ["განტოლებ", ["live/balance"]],
   ["პროცენტ", ["live/percentHand"]],
   ["საშუალო", ["live/meanBalance"]],
-  ["მოძრაობ", ["live/graphStory"]],
-  ["სიჩქარ", ["live/graphStory"]],
+  ["მოძრაობ", ["live/motionRoad", "live/graphStory"]],
+  ["სიჩქარ", ["live/motionRoad", "live/graphStory"]],
   ["გრაფიკ", ["live/graphStory"]],
   ["ჯერად", ["live/divisible"]],
   ["გაყოფად", ["live/divisible"]],

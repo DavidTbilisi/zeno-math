@@ -20,6 +20,8 @@ import { suffSpecOf } from "../math/masters/suff";
 import { suffOf } from "../math/suffHunt";
 import { vennSpecOf } from "../math/masters/venn";
 import { vennOf } from "../math/vennCount";
+import { motionSpecOf } from "../math/masters/motion";
+import { motionOf } from "../math/motion";
 import { setsOf } from "../math/sets";
 import { liarOf } from "../math/masters/liars";
 import { InlinePiece } from "../live/InlinePiece";
@@ -167,6 +169,7 @@ function Item({ paperId, item, chosen, onChoose, exam, reveal, passage }: { pape
   const sets = exam ? undefined : setOf(paperId, item.n, lang, item.options);
   const suff = exam ? undefined : suffSpecOf(paperId, item.n, lang, item.options, item.answer);
   const vennSpec = exam ? undefined : vennSpecOf(paperId, item.n, lang, item.options, item.answer);
+  const motion = exam ? undefined : motionSpecOf(paperId, item.n, lang, item.options, item.answer);
   return (
     <article className="ms-item" id={`q${item.n}`}>
       <header className="ms-item-head">
@@ -178,14 +181,14 @@ function Item({ paperId, item, chosen, onChoose, exam, reveal, passage }: { pape
           </a>
         )}
       </header>
-      {(guide || game || cond || liar || arg || sets || suff || vennSpec || tools.length > 0) && (
+      {(guide || game || cond || liar || arg || sets || suff || vennSpec || motion || tools.length > 0) && (
         <p className="ms-help">
           {guide && guideShown === 0 && (
             <button type="button" className="btn small ghost" onClick={() => setGuideShown(1)}>
               {w.howType}
             </button>
           )}
-          {(game || cond || liar || arg || sets || suff || vennSpec) && (
+          {(game || cond || liar || arg || sets || suff || vennSpec || motion) && (
             <button type="button" className="btn small" aria-expanded={hand} onClick={() => setHand(!hand)}>
               🧩 {w.byHand}
             </button>
@@ -212,6 +215,7 @@ function Item({ paperId, item, chosen, onChoose, exam, reveal, passage }: { pape
       {sets && hand && <InlinePiece kind="setMap" label={w.byHand} initial={setsOf(sets)} />}
       {suff && hand && <InlinePiece kind="suffHunt" label={w.byHand} initial={suffOf(suff)} />}
       {vennSpec && hand && <InlinePiece kind="vennCount" label={w.byHand} initial={vennOf(vennSpec)} />}
+      {motion && hand && <InlinePiece kind="motionRoad" label={w.byHand} initial={motionOf(motion)} />}
       <p className="ms-q">
         <MathText s={item.q} />
       </p>
