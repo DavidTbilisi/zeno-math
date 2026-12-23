@@ -654,7 +654,7 @@ export const isGuide = (id: string): id is GuideId => id in GUIDES;
 /** The guide for an item, from its topic tag. */
 export const guideOf = (topic: string): GuideId | undefined =>
   topic.includes("საკმარისობა") ? "sufficiency" : /განრიგ|დაჯგუფ|განლაგ|მიმდევრ/.test(topic) ? "games" : /პირობით|ტოლფას|„თუ/.test(topic) ? "conds" : /მატყუარ/.test(topic) ? "liars" : /ვენ/.test(topic) ? "venn" : /არგუმენტ|გეგმ|გაძლიერ|შესუსტ/.test(topic) ? "args" : /სიმრავლ|წინააღმდეგ/.test(topic) ? "sets" : /მოძრაობ|სიჩქარ/.test(topic) ? "motion"
-    : /ტექსტ/.test(topic) ? "words" : /პროცენტ/.test(topic) ? "percent" : /თანაფარდ/.test(topic) ? "ratio" : /ნაშთ|გაყოფად|ჯერად|ლუწ/.test(topic) ? "divide" : /კომბინატ|დირიხლ/.test(topic) ? "counting" : undefined;
+    : /ტექსტურ/.test(topic) ? "words" : /პროცენტ/.test(topic) ? "percent" : /თანაფარდ/.test(topic) ? "ratio" : /ნაშთ|გაყოფად|ჯერად|ლუწ/.test(topic) ? "divide" : /კომბინატ|დირიხლ/.test(topic) ? "counting" : undefined;
 
 /**
  * Zeno's tools for a topic, as library paths (#/library/<path>): the first rules whose word stem is in the topic tag,
@@ -687,7 +687,7 @@ const TOOLS: readonly (readonly [string, readonly string[]])[] = [
   ["ჯერად", ["live/divisible"]],
   ["გაყოფად", ["live/divisible"]],
   ["ლუწობ", ["live/divisible"]],
-  ["ტექსტ", ["live/pairBars", "live/balance"]],
+  ["ტექსტურ", ["live/pairBars", "live/balance"]],
   ["დირიხლ", ["tool/comb"]],
   ["ნაშთ", ["live/divisible"]],
   ["ვენ", ["live/vennCount"]],
