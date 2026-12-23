@@ -56,6 +56,9 @@ test("question-type guides draw, and every topic's tools are real library pages"
   const items = PAPERS.flatMap((p) => p.items);
   // Every data-sufficiency item in the papers opens the guide.
   assert.ok(items.filter((it) => it.options[0]?.startsWith("საკმარისია I")).every((it) => guideOf(it.topic) === "sufficiency"));
+  // A reading tag ("დასკვნა ტექსტიდან") is not a word problem ("ტექსტური ამოცანა").
+  assert.equal(guideOf("დასკვნა ტექსტიდან"), undefined);
+  assert.equal(guideOf("ტექსტური ამოცანა"), "words");
   for (const it of items) for (const p of toolsOf(it.topic)) assert.ok(libEntry(p), `${it.topic}: no library page ${p}`);
   assert.deepEqual(toolsOf("უტოლობები, მთელი რიცხვები"), ["live/ineqFind"], "an inequality is not an equation");
 });

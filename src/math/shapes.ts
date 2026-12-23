@@ -1109,6 +1109,17 @@ function motionRoadPreview(): Piece[] {
   ];
 }
 
+function pairBarsPreview(): Piece[] {
+  // The total as a bar: two extras, then pairs of one of each.
+  return [
+    rect(10, 40, 240, 40, { ...THIN, color: "#adb5bd" }),
+    rect(10, 40, 30, 40, { ...THIN, color: "#e8590c" }), rect(40, 40, 30, 40, { ...THIN, color: "#e8590c" }),
+    rect(70, 40, 30, 40, { ...THIN, color: "#1c7ed6" }), rect(100, 40, 50, 40, { ...THIN, color: "#e8590c" }),
+    rect(150, 40, 30, 40, { ...THIN, color: "#1c7ed6" }), rect(180, 40, 50, 40, { ...THIN, color: "#e8590c" }),
+    text(130, 110, "(T − d·b) : (a + b)", 14, "center"),
+  ];
+}
+
 function argMapPreview(): Piece[] {
   // A premise, the dashed gap with an option dropped in, and the conclusion.
   return [
@@ -3235,6 +3246,7 @@ export const SHAPES: readonly ShapeDef[] = [
   { id: "liveSuffHunt", build: suffHuntPreview, live: "suffHunt" },
   { id: "liveVennCount", build: vennCountPreview, live: "vennCount" },
   { id: "liveMotionRoad", build: motionRoadPreview, live: "motionRoad" },
+  { id: "livePairBars", build: pairBarsPreview, live: "pairBars" },
   { id: "livePizzaSlice", build: pizzaSlicePreview, live: "pizzaSlice" },
   { id: "liveRuleCard", build: ruleCardPreview, live: "ruleCard" },
   { id: "liveFracSteps", build: fracStepsPreview, live: "fracSteps" },

@@ -489,11 +489,11 @@ const MOTION: Guide = {
     },
     {
       pic: bars([
-        { name: "10 min", parts: [{ size: 1, label: "12 km", color: C.blue }], under: "12 km in 10 min" },
-        { name: "60 min", parts: Array.from({ length: 6 }, () => ({ size: 1, label: "12 km", color: C.green })), under: "6 · 12 = 72 km in an hour" },
+        { name: "10 min", parts: [{ size: 1, label: "8 km", color: C.blue }], under: "8 km in 10 min" },
+        { name: "60 min", parts: Array.from({ length: 6 }, () => ({ size: 1, label: "8 km", color: C.green })), under: "6 · 8 = 48 km in an hour" },
       ]),
-      say: "From minutes to km/h: how many times do these minutes fit in an hour? 10 minutes fit 6 times, so 12 km in 10 minutes = 72 km/h. Or: distance : minutes · 60.",
-      tex: "\\frac{12}{10}\\cdot 60=72",
+      say: "From minutes to km/h: how many times do these minutes fit in an hour? 10 minutes fit 6 times, so 8 km in 10 minutes = 48 km/h. Or: distance : minutes · 60.",
+      tex: "\\frac{8}{10}\\cdot 60=48",
     },
     {
       pic: dtGraph({ tMax: 60, dMax: 10, tStep: 10, dStep: 2, time: "time (min)", dist: "distance (km)", lines: [{ pts: [[0, 0], [20, 4], [30, 4], [60, 10]], color: C.blue }], marks: [{ t: 25, d: 4, color: C.red, label: "stop" }] }),
@@ -505,7 +505,7 @@ const MOTION: Guide = {
         [
           ["The stop left out", "all the way : all the time"],
           ["The mean of the speeds", "the slow leg takes longer"],
-          ["Minutes read as hours", "12 km in 10 min = 72 km/h"],
+          ["Minutes read as hours", "8 km in 10 min = 48 km/h"],
         ],
         { colW: 280 },
       ),
@@ -524,4 +524,119 @@ const MOTION: Guide = {
   ],
 };
 
-export const GUIDES_EN: Partial<Record<GuideId, Guide>> = { sufficiency: SUFFICIENCY, games: GAMES, conds: CONDS, liars: LIARS, args: ARGS, sets: SETS, venn: VENN, motion: MOTION };
+const WORDS: Guide = {
+  id: "words",
+  title: "Word problems: two kinds and a total",
+  lede: "“A child's ticket 8 GEL, an adult's 15, 5 more children, 178 in all”: by a bar, in pairs, or with one equation.",
+  steps: [
+    {
+      pic: bars([
+        { name: "total", parts: [{ size: 2, label: "2", color: C.orange }, { size: 2, label: "2", color: C.orange }, ...Array.from({ length: 4 }, () => ({ size: 5, label: "3 + 2", color: C.blue }))], under: "2 extra notebooks, then 4 pairs: 24 GEL" },
+      ]),
+      say: "Pens 3 GEL, notebooks 2, 2 more notebooks, 24 in all. Take the 2 extra notebooks out first: 24 − 2 · 2 = 20. The rest is pairs, “pen + notebook” = 5 GEL: 20 : 5 = 4 pairs. 4 pens, 6 notebooks.",
+      tex: "\\frac{24-2\\cdot 2}{3+2}=4",
+    },
+    {
+      pic: table(["pens x", "notebooks x + 2", "cost"], [["3", "5", "9 + 10 = 19"], ["4", "6", "12 + 12 = 24 ✓"], ["5", "7", "15 + 14 = 29"]], { mark: (r) => (r === 1 ? C.green : undefined), colW: 170 }),
+      say: "The same as an equation: 3x + 2(x + 2) = 24, 5x = 20, x = 4. Or by trying: each step changes the cost by 5, so the right number shows soon.",
+    },
+    {
+      pic: table(["Trap", "In fact"], [["2.2 kg and 200 g together", "one unit: 2200 g"], ["4 GEL 80 tetri", "480 tetri"], ["one count found", "what is asked: one kind or all?"]], { colW: 250 }),
+      say: "Make the units the same first, and read the question again at the end: the options often hold both counts and their sum.",
+    },
+  ],
+};
+const PERCENT: Guide = {
+  id: "percent",
+  title: "Percentages",
+  lede: "“what percentage is”, “by what percentage more”, “by how much must it drop”: always first what it is a percentage of, the base.",
+  steps: [
+    {
+      pic: bars([
+        { name: "old", parts: Array.from({ length: 4 }, () => ({ size: 25, label: "25", color: C.blue })), under: "100 = 100 %" },
+        { name: "new", parts: [...Array.from({ length: 4 }, () => ({ size: 25, label: "25", color: C.blue })), { size: 25, label: "+25", color: C.orange }, { size: 25, label: "+25", color: C.orange }], under: "150: back 50 = 1/3 of 150" },
+      ]),
+      say: "A price went up 50 %: 100 → 150. To get back it must drop 50, but now the base is 150: 50 : 150 = 33⅓ %. 50 % is the trap.",
+      tex: "\\frac{50}{150}=\\frac13",
+    },
+    {
+      pic: table(["Question", "Base", "Sum"], [["9 = ?% of 36", "36", "9 : 36 = 25 %"], ["15 is ?% more than 10", "10", "5 : 10 = 50 %"], ["A = B : 250", "B", "1 : 250 = 0,4 %"]], { colW: 190 }),
+      say: "“how much more than X”: the base is X, what it is compared with. The difference over the base, times 100.",
+    },
+  ],
+};
+const RATIO: Guide = {
+  id: "ratio",
+  title: "Ratio",
+  lede: "“the numbers are in the ratio 5 : 3 : 2 : 4”: each amount is a count of equal parts. Find one part and the rest follows.",
+  steps: [
+    {
+      pic: bars([
+        { name: "A", parts: Array.from({ length: 5 }, () => ({ size: 1, label: "4", color: C.blue })) },
+        { name: "B", parts: Array.from({ length: 3 }, () => ({ size: 1, label: "4", color: C.orange })) },
+        { name: "C", parts: Array.from({ length: 2 }, () => ({ size: 1, label: "4", color: C.green })) },
+        { name: "D", parts: Array.from({ length: 4 }, () => ({ size: 1, label: "4", color: C.purple })) },
+      ]),
+      say: "5 : 3 : 2 : 4 and A − C = 12. A is 5 parts, C is 2: the difference, 3 parts, is 12, so one part is 4. D − B = 1 part = 4; all of it is 14 parts = 56.",
+      tex: "\\frac{12}{5-2}=4",
+    },
+    {
+      pic: table(["Given", "Parts", "One part"], [["A = 900, 3 : 5 : 4", "3", "300"], ["B − C = 300 · (5 − 4)", "1", "300"], ["72 in all, 4 : 3 : 2", "9", "8"]], { colW: 200 }),
+      say: "Whatever is given (one amount, a difference or the total), divide it by the number of parts it stands for. On a chart the parts are the column heights.",
+    },
+  ],
+};
+const DIVIDE: Guide = {
+  id: "divide",
+  title: "Remainders, divisibility, parity",
+  lede: "“leaves a remainder of 1 when divided by 4”, “which could be the total”, “which must be true”: write the number as 4k + 1 and work with remainders.",
+  steps: [
+    {
+      pic: numberLine({ from: 0, to: 14, marks: [1, 5, 9, 13].map((x) => ({ x, color: C.blue, above: "4k + 1" })) }),
+      say: "Remainder 1 on dividing by 4: 1, 5, 9, 13, … = 4k + 1. n + 3 = 4k + 4 is divisible by 4. Remainders add and multiply: 3n leaves 3 · 1 = 3, n² leaves 1 · 1 = 1, 2n + 3 leaves 2 + 3 = 5 → 1.",
+    },
+    {
+      pic: numberLine({ from: 0, to: 100, step: 100, marks: [11, 23, 35, 47, 59, 71, 83, 95].map((x) => ({ x, color: C.green, label: String(x) })) }),
+      say: "Remainder 3 on 4 and 5 on 6: both times 1 short, so n + 1 is divisible by 4 and by 6, so by their LCM, 12. Two-digit: 11, 23, 35, …, 95, eight of them.",
+    },
+    {
+      pic: table(["Fact", "Why"], [["3 · tables + 4 · tables", "7 · tables in all: divisible by 7"], ["multiple of 3 + multiple of 6", "is a multiple of 3"], ["5 people at a round table", "an odd ring: two neighbours share parity"]], { colW: 270 }),
+      say: "“Which could be”: the total is a multiple of one number, so pick the option that divides. “Must be true”: one counterexample rules a statement out.",
+    },
+  ],
+};
+const COUNTING: Guide = {
+  id: "counting",
+  title: "Counting and the pigeonhole principle",
+  lede: "“how many ways to choose”, “how many numbers”, “which must be true”: split into steps and multiply; for “at least one”, take away.",
+  steps: [
+    {
+      pic: flow([
+        { boxes: [{ title: "tall: 2 of 3", text: "3", color: C.blue }, { title: "the rest: 3 of 5", text: "10", color: C.orange }] },
+        { label: "both steps", boxes: [{ title: "3 · 10", text: "30", color: C.green }] },
+      ]),
+      say: "8 players, 3 of them tall; choose 5 with exactly 2 tall. 2 tall of 3: 3 ways. 3 others of 5: 10 ways. One doesn't depend on the other, so 3 · 10 = 30.",
+      tex: "C_3^2\\cdot C_5^3=3\\cdot10=30",
+    },
+    {
+      pic: bars([
+        { name: "all", parts: [{ size: 64, label: "a girl at least 64", color: C.green }, { size: 20, label: "20", color: C.grey }], under: "C(9, 3) = 84" },
+      ]),
+      say: "6 boys and 3 girls, “at least one girl”: take the choices with no girl from all of them. 3 of 9: 84. Boys only, 3 of 6: 20. 84 − 20 = 64.",
+      tex: "C_9^3-C_6^3=84-20=64",
+    },
+    {
+      pic: table(["Digit", "Can be", "How many"], [["first", "1, 4, 9", "3"], ["second", "0, 1, 4, 9", "4"]], { colW: 160 }),
+      say: "Two-digit numbers whose digits are squares: 0, 1, 4, 9. The first digit can't be 0: 3 · 4 = 12. Each further digit multiplies again.",
+    },
+    {
+      pic: verdicts([
+        { l: "A", text: "40 people, 12 months: 12 · 3 = 36 < 40, so some month has 4 or more", tone: "ok" },
+        { l: "B", text: "5 in one month: 12 · 4 = 48 ≥ 40, so not certain", tone: "bad" },
+        { l: "C", text: "two on one day: a year has 365 days, 40 is too few", tone: "bad" },
+      ]),
+      say: "Pigeonhole: more than n · k things in n boxes, and some box has k + 1 or more. “Must” means: even when they are spread as evenly as can be.",
+    },
+  ],
+};
+export const GUIDES_EN: Partial<Record<GuideId, Guide>> = { sufficiency: SUFFICIENCY, games: GAMES, conds: CONDS, liars: LIARS, args: ARGS, sets: SETS, venn: VENN, motion: MOTION, words: WORDS, percent: PERCENT, ratio: RATIO, divide: DIVIDE, counting: COUNTING };

@@ -6,7 +6,7 @@ import type { BoardSpec } from "../logicPuzzles";
 import { GUIDES_EN } from "./en/guides";
 import { bars, C, dtGraph, flow, numberLine, table, venn, verdicts, type ExamItem, type Step } from "./kit";
 
-export type GuideId = "sufficiency" | "games" | "conds" | "liars" | "args" | "sets" | "venn" | "motion";
+export type GuideId = "sufficiency" | "games" | "conds" | "liars" | "args" | "sets" | "venn" | "motion" | "words" | "percent" | "ratio" | "divide" | "counting";
 export type Guide = { id: GuideId; title: string; lede: string; steps: Step[] };
 
 const SUFFICIENCY: Guide = {
@@ -496,11 +496,11 @@ const MOTION: Guide = {
     },
     {
       pic: bars([
-        { name: "10 წთ", parts: [{ size: 1, label: "12 კმ", color: C.blue }], under: "10 წუთში 12 კმ" },
-        { name: "60 წთ", parts: Array.from({ length: 6 }, () => ({ size: 1, label: "12 კმ", color: C.green })), under: "6 · 12 = 72 კმ საათში" },
+        { name: "10 წთ", parts: [{ size: 1, label: "8 კმ", color: C.blue }], under: "10 წუთში 8 კმ" },
+        { name: "60 წთ", parts: Array.from({ length: 6 }, () => ({ size: 1, label: "8 კმ", color: C.green })), under: "6 · 8 = 48 კმ საათში" },
       ]),
-      say: "წუთებიდან კმ/სთ-მდე: საათში რამდენჯერ ეტევა ეს წუთები? 10 წუთი 6-ჯერ, ამიტომ 12 კმ 10 წუთში = 72 კმ/სთ. ან: მანძილი : წუთები · 60.",
-      tex: "\\frac{12}{10}\\cdot 60=72",
+      say: "წუთებიდან კმ/სთ-მდე: საათში რამდენჯერ ეტევა ეს წუთები? 10 წუთი 6-ჯერ, ამიტომ 8 კმ 10 წუთში = 48 კმ/სთ. ან: მანძილი : წუთები · 60.",
+      tex: "\\frac{8}{10}\\cdot 60=48",
     },
     {
       pic: dtGraph({ tMax: 60, dMax: 10, tStep: 10, dStep: 2, time: "დრო (წთ)", dist: "მანძილი (კმ)", lines: [{ pts: [[0, 0], [20, 4], [30, 4], [60, 10]], color: C.blue }], marks: [{ t: 25, d: 4, color: C.red, label: "გაჩერება" }] }),
@@ -512,7 +512,7 @@ const MOTION: Guide = {
         [
           ["გაჩერება არ ითვლება", "მთელი გზა : მთელი დრო"],
           ["სიჩქარეების საშუალო", "ნელ ნაწილს მეტი დრო აქვს"],
-          ["10 წთ = 1 სთ", "12 კმ 10 წთ-ში = 72 კმ/სთ"],
+          ["10 წთ = 1 სთ", "8 კმ 10 წთ-ში = 48 კმ/სთ"],
         ],
         { colW: 280 },
       ),
@@ -531,14 +531,130 @@ const MOTION: Guide = {
   ],
 };
 
-export const GUIDES: Readonly<Record<GuideId, Guide>> = { sufficiency: SUFFICIENCY, games: GAMES, conds: CONDS, liars: LIARS, args: ARGS, sets: SETS, venn: VENN, motion: MOTION };
+const WORDS: Guide = {
+  id: "words",
+  title: "ტექსტური ამოცანა: ორი სახე და ჯამი",
+  lede: "„ბავშვის ბილეთი 8 ლარი, უფროსის 15, ბავშვი 5-ით მეტია, სულ 178“: ზოლით, წყვილებად, ან ერთი განტოლებით.",
+  steps: [
+    {
+      pic: bars([
+        { name: "ჯამი", parts: [{ size: 2, label: "2", color: C.orange }, { size: 2, label: "2", color: C.orange }, ...Array.from({ length: 4 }, () => ({ size: 5, label: "3 + 2", color: C.blue }))], under: "2 ზედმეტი რვეული, მერე 4 წყვილი: 24 ლარი" },
+      ]),
+      say: "კალამი 3 ლარი, რვეული 2, რვეული 2-ით მეტია, სულ 24. ჯერ ზედმეტი 2 რვეული გამოვყოთ: 24 − 2 · 2 = 20. დანარჩენი წყვილებია, „კალამი + რვეული“ = 5 ლარი: 20 : 5 = 4 წყვილი. 4 კალამი, 6 რვეული.",
+      tex: "\\frac{24-2\\cdot 2}{3+2}=4",
+    },
+    {
+      pic: table(["კალამი x", "რვეული x + 2", "ფასი"], [["3", "5", "9 + 10 = 19"], ["4", "6", "12 + 12 = 24 ✓"], ["5", "7", "15 + 14 = 29"]], { mark: (r) => (r === 1 ? C.green : undefined), colW: 170 }),
+      say: "იგივე განტოლებით: 3x + 2(x + 2) = 24, 5x = 20, x = 4. ან ცდით: თითო ნაბიჯი ჯამს 5-ით ცვლის, ამიტომ სწორი რიცხვი მალე ჩანს.",
+    },
+    {
+      pic: table(["მახე", "სინამდვილეში"], [["2,2 კგ და 200 გ ერთად", "ერთ ერთეულზე: 2200 გ"], ["4 ლ 80 თ", "480 თეთრი"], ["ერთი რიცხვი ვიპოვეთ", "რას კითხულობენ: ერთს თუ სულ?"]], { colW: 250 }),
+      say: "ერთეულები ჯერ ერთნაირი გახადეთ, ბოლოს კი კითხვა ხელახლა წაიკითხეთ: ხშირად პასუხებში ორივე რიცხვი და მათი ჯამიცაა.",
+    },
+  ],
+};
+const PERCENT: Guide = {
+  id: "percent",
+  title: "პროცენტები",
+  lede: "„რამდენი პროცენტია“, „რამდენი პროცენტით მეტია“, „რამდენით უნდა დაიკლოს“: ყოველთვის ჯერ ის, რისი პროცენტიც გვინდა — ფუძე.",
+  steps: [
+    {
+      pic: bars([
+        { name: "ძველი", parts: Array.from({ length: 4 }, () => ({ size: 25, label: "25", color: C.blue })), under: "100 = 100 %" },
+        { name: "ახალი", parts: [...Array.from({ length: 4 }, () => ({ size: 25, label: "25", color: C.blue })), { size: 25, label: "+25", color: C.orange }, { size: 25, label: "+25", color: C.orange }], under: "150: უკან 50 = 150-ის 1/3" },
+      ]),
+      say: "ფასი 50 %-ით გაიზარდა: 100 → 150. უკან დასაბრუნებლად 50 უნდა დაიკლოს, მაგრამ ახლა ფუძე 150-ია: 50 : 150 = 33⅓ %. 50 % მახეა.",
+      tex: "\\frac{50}{150}=\\frac13",
+    },
+    {
+      pic: table(["კითხვა", "ფუძე", "გამოთვლა"], [["9 = 36-ის ?%", "36", "9 : 36 = 25 %"], ["15 > 10, ?%-ით", "10", "5 : 10 = 50 %"], ["A = B : 250", "B", "1 : 250 = 0,4 %"]], { colW: 190 }),
+      say: "„რამდენით მეტია X-ზე“ — ფუძე X-ია, ის, რასთანაც ვადარებთ. სხვაობა იყოფა ფუძეზე და მრავლდება 100-ზე.",
+    },
+  ],
+};
+const RATIO: Guide = {
+  id: "ratio",
+  title: "თანაფარდობა",
+  lede: "„რაოდენობები ისე შეეფარდება, როგორც 5 : 3 : 2 : 4“: ყოველი რაოდენობა ნაწილების რიცხვია. ერთი ნაწილი იპოვეთ და დანარჩენი თავისით მოვა.",
+  steps: [
+    {
+      pic: bars([
+        { name: "A", parts: Array.from({ length: 5 }, () => ({ size: 1, label: "4", color: C.blue })) },
+        { name: "B", parts: Array.from({ length: 3 }, () => ({ size: 1, label: "4", color: C.orange })) },
+        { name: "C", parts: Array.from({ length: 2 }, () => ({ size: 1, label: "4", color: C.green })) },
+        { name: "D", parts: Array.from({ length: 4 }, () => ({ size: 1, label: "4", color: C.purple })) },
+      ]),
+      say: "5 : 3 : 2 : 4 და A − C = 12. A 5 ნაწილია, C 2: სხვაობა 3 ნაწილი = 12, ერთი ნაწილი 4. D − B = 1 ნაწილი = 4, სულ 14 ნაწილი = 56.",
+      tex: "\\frac{12}{5-2}=4",
+    },
+    {
+      pic: table(["ცნობილია", "ნაწილები", "ერთი ნაწილი"], [["A = 900, 3 : 5 : 4", "3", "300"], ["B − C = 300 · (5 − 4)", "1", "300"], ["სულ 72, 4 : 3 : 2", "9", "8"]], { colW: 200 }),
+      say: "რაც მოცემულია — ერთი რაოდენობა, სხვაობა თუ ჯამი — იმდენ ნაწილზე გაყავით, რამდენიც მას შეესაბამება. დიაგრამაზე ნაწილები სვეტის სიმაღლეებია.",
+    },
+  ],
+};
+const DIVIDE: Guide = {
+  id: "divide",
+  title: "ნაშთები, გაყოფადობა, ლუწობა",
+  lede: "„4-ზე გაყოფისას ნაშთი 1-ია“, „რომელი შეიძლება იყოს სულ“, „რომელი აუცილებლად მართალია“: რიცხვი ჩაწერეთ ფორმით 4k + 1 და ნაშთებით იანგარიშეთ.",
+  steps: [
+    {
+      pic: numberLine({ from: 0, to: 14, marks: [1, 5, 9, 13].map((x) => ({ x, color: C.blue, above: "4k + 1" })) }),
+      say: "ნაშთი 1 4-ზე: 1, 5, 9, 13, … = 4k + 1. n + 3 = 4k + 4 იყოფა 4-ზე. ნაშთები მრავლდება და იკრიბება: 3n-ის ნაშთი 3 · 1 = 3, n²-ის 1 · 1 = 1, 2n + 3-ის 2 + 3 = 5 → 1.",
+    },
+    {
+      pic: numberLine({ from: 0, to: 100, step: 100, marks: [11, 23, 35, 47, 59, 71, 83, 95].map((x) => ({ x, color: C.green, label: String(x) })) }),
+      say: "ნაშთი 3 4-ზე და 5 6-ზე: ორივეჯერ 1 აკლია, ანუ n + 1 იყოფა 4-ზეც და 6-ზეც, ე.ი. მათ უსჯ-ზე, 12-ზე. ორნიშნა: 11, 23, 35, …, 95 — რვა.",
+    },
+    {
+      pic: table(["ფაქტი", "რატომ"], [["3 · მაგიდა + 4 · მაგიდა", "სულ 7 · მაგიდა: იყოფა 7-ზე"], ["3-ის ჯერადი + 6-ის ჯერადი", "3-ის ჯერადია"], ["5 კაცი მრგვალ მაგიდასთან", "კენტ წრეზე ორი მეზობელი ერთი ლუწობისაა"]], { colW: 270 }),
+      say: "„რომელი შეიძლება იყოს“: ჯამი ერთი რიცხვის ჯერადია — პასუხებიდან ის აირჩიეთ, რომელიც იყოფა. „აუცილებლად მართალია“: ერთი კონტრმაგალითი მცდარს გამორიცხავს.",
+    },
+  ],
+};
+const COUNTING: Guide = {
+  id: "counting",
+  title: "კომბინატორიკა და დირიხლეს პრინციპი",
+  lede: "„რამდენი გზით შეიძლება ამორჩევა“, „რამდენი რიცხვია“, „რომელი აუცილებლად მართალია“: ნაბიჯებად დაყავით და გაამრავლეთ; „ერთი მაინც“ — გამოაკელით.",
+  steps: [
+    {
+      pic: flow([
+        { boxes: [{ title: "მაღალი: 2 3-დან", text: "3", color: C.blue }, { title: "დანარჩენი: 3 5-დან", text: "10", color: C.orange }] },
+        { label: "ორივე ნაბიჯი", boxes: [{ title: "3 · 10", text: "30", color: C.green }] },
+      ]),
+      say: "8 მოთამაშე, 3 მაღალი; ვირჩევთ 5-ს, ზუსტად 2 მაღალს. 2 მაღალი 3-დან: 3 გზა. 3 სხვა 5-დან: 10 გზა. ერთმანეთზე არ არის დამოკიდებული, ამიტომ 3 · 10 = 30.",
+      tex: "C_3^2\\cdot C_5^3=3\\cdot10=30",
+    },
+    {
+      pic: bars([
+        { name: "ყველა", parts: [{ size: 64, label: "ერთი გოგო მაინც 64", color: C.green }, { size: 20, label: "20", color: C.grey }], under: "C(9, 3) = 84" },
+      ]),
+      say: "6 ბიჭი და 3 გოგო, „ერთი გოგო მაინც“: ყველა არჩევანს გამოაკელით უგოგოო. 9-დან 3: 84. მხოლოდ ბიჭები, 6-დან 3: 20. 84 − 20 = 64.",
+      tex: "C_9^3-C_6^3=84-20=64",
+    },
+    {
+      pic: table(["ციფრი", "შესაძლო", "რამდენი"], [["პირველი", "1, 4, 9", "3"], ["მეორე", "0, 1, 4, 9", "4"]], { colW: 160 }),
+      say: "ორნიშნა რიცხვი, ციფრები კვადრატებია: 0, 1, 4, 9. პირველი ციფრი 0 ვერ იქნება: 3 · 4 = 12. ყოველი ახალი ციფრი კიდევ ერთხელ ამრავლებს.",
+    },
+    {
+      pic: verdicts([
+        { l: "ა", text: "40 ადამიანი, 12 თვე: 12 · 3 = 36 < 40, რომელიღაც თვეში 4 მაინც", tone: "ok" },
+        { l: "ბ", text: "5 ერთ თვეში: 12 · 4 = 48 ≥ 40, შეიძლება არც იყოს", tone: "bad" },
+        { l: "გ", text: "ერთ დღეს ორი: წელიწადში 365 დღეა, 40 ცოტაა", tone: "bad" },
+      ]),
+      say: "დირიხლე: n ყუთში n · k-ზე მეტი საგანი — რომელიმე ყუთში k + 1 მაინც. „აუცილებლად“ ნიშნავს: ყველაზე თანაბარი განაწილებისასაც.",
+    },
+  ],
+};
+export const GUIDES: Readonly<Record<GuideId, Guide>> = { sufficiency: SUFFICIENCY, games: GAMES, conds: CONDS, liars: LIARS, args: ARGS, sets: SETS, venn: VENN, motion: MOTION, words: WORDS, percent: PERCENT, ratio: RATIO, divide: DIVIDE, counting: COUNTING };
 /** A guide in the reader's language: English where written, otherwise the exam's Georgian. */
 export const guideIn = (id: GuideId, lang: string): Guide => (lang === "en" ? GUIDES_EN[id] : undefined) ?? GUIDES[id];
 export const isGuide = (id: string): id is GuideId => id in GUIDES;
 
 /** The guide for an item, from its topic tag. */
 export const guideOf = (topic: string): GuideId | undefined =>
-  topic.includes("საკმარისობა") ? "sufficiency" : /განრიგ|დაჯგუფ|განლაგ|მიმდევრ/.test(topic) ? "games" : /პირობით|ტოლფას|„თუ/.test(topic) ? "conds" : /მატყუარ/.test(topic) ? "liars" : /ვენ/.test(topic) ? "venn" : /არგუმენტ|გეგმ|გაძლიერ|შესუსტ/.test(topic) ? "args" : /სიმრავლ|წინააღმდეგ/.test(topic) ? "sets" : /მოძრაობ|სიჩქარ/.test(topic) ? "motion" : undefined;
+  topic.includes("საკმარისობა") ? "sufficiency" : /განრიგ|დაჯგუფ|განლაგ|მიმდევრ/.test(topic) ? "games" : /პირობით|ტოლფას|„თუ/.test(topic) ? "conds" : /მატყუარ/.test(topic) ? "liars" : /ვენ/.test(topic) ? "venn" : /არგუმენტ|გეგმ|გაძლიერ|შესუსტ/.test(topic) ? "args" : /სიმრავლ|წინააღმდეგ/.test(topic) ? "sets" : /მოძრაობ|სიჩქარ/.test(topic) ? "motion"
+    : /ტექსტურ/.test(topic) ? "words" : /პროცენტ/.test(topic) ? "percent" : /თანაფარდ/.test(topic) ? "ratio" : /ნაშთ|გაყოფად|ჯერად|ლუწ/.test(topic) ? "divide" : /კომბინატ|დირიხლ/.test(topic) ? "counting" : undefined;
 
 /**
  * Zeno's tools for a topic, as library paths (#/library/<path>): the first rules whose word stem is in the topic tag,
@@ -571,6 +687,9 @@ const TOOLS: readonly (readonly [string, readonly string[]])[] = [
   ["ჯერად", ["live/divisible"]],
   ["გაყოფად", ["live/divisible"]],
   ["ლუწობ", ["live/divisible"]],
+  ["ტექსტურ", ["live/pairBars", "live/balance"]],
+  ["დირიხლ", ["tool/comb"]],
+  ["ნაშთ", ["live/divisible"]],
   ["ვენ", ["live/vennCount"]],
   ["სიმრავლ", ["tool/logic"]],
   ["პირობით", ["tool/logic"]],
