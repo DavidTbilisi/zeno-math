@@ -9,10 +9,17 @@ import type { Dict } from "../locales/en";
 import { fill } from "../math/text";
 import { latexToSvg } from "../math/latex";
 import { shuffled } from "../math/mulDivKit";
-import { areaOf, exercise, renderPractice, type PracticeWords } from "../math/practice";
+import { areaOf, exercise, renderPractice, type Level, type PracticeWords, type SkillId } from "../math/practice";
 import { rngOf } from "../math/practiceKit";
 import { svgToDataUrl } from "../math/svg";
 import { SpokenMath } from "./SpokenMath";
+
+/** One question on paper: its card as drawn on the sheet, and its answer for the key (also used by the free sheets). */
+export function printItem(skill: SkillId, level: Level, seed: number, pw: PracticeWords) {
+  const ex = exercise(skill, level, seed, pw);
+  const card = renderPractice({ area: areaOf(skill), skill, level, seed, count: 1, answers: false }, pw).svg;
+  return { ex, card: svgToDataUrl(card), answer: svgToDataUrl(latexToSvg(ex.show).svg) };
+}
 
 export function PrintableHomework({ klass, rows, nameOf, w, pw, back }: {
   klass: ClassSummary;
@@ -27,11 +34,7 @@ export function PrintableHomework({ klass, rows, nameOf, w, pw, back }: {
   const sheets = useMemo(
     () =>
       rows.map((r) => {
-        const items = r.items.map((it) => {
-          const ex = exercise(it.skill, it.level, it.seed, pw);
-          const card = renderPractice({ area: areaOf(it.skill), skill: it.skill, level: it.level, seed: it.seed, count: 1, answers: false }, pw).svg;
-          return { ex, card: svgToDataUrl(card), answer: svgToDataUrl(latexToSvg(ex.show).svg) };
-        });
+        const items = r.items.map((it) => printItem(it.skill, it.level, it.seed, pw));
         // Seeded by the questions, so a reprint mixes the bank the same way.
         const bank = shuffled(rngOf(r.items.reduce((a, it) => a + it.seed, 0)), items);
         return { student: r.student, items, bank };

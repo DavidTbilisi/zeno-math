@@ -30,6 +30,7 @@ export function AboutPage() {
         <>
           <a className="z-btn z-btn-ink" href={to("#/teacher/demo/report/s3/print")}>{a.tutorReport}</a>
           <a className="z-btn z-btn-line" href={to("#/teacher/demo")}>{a.tutorDemo}</a>
+          <a className="z-btn z-btn-line" href={to("#/sheets/6")}>{a.tutorSheets}</a>
         </>
       }
       topicHref={(id) => to(`#/learn/${id}`)}
