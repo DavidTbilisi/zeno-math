@@ -82,6 +82,7 @@ import { SuffHunt } from "./SuffHunt";
 import { VennCount } from "./VennCount";
 import { MotionRoad } from "./MotionRoad";
 import { PairBars } from "./PairBars";
+import { PassMark } from "./PassMark";
 import { PizzaSlice } from "./PizzaSlice";
 import { RuleCard } from "./RuleCard";
 import { FracSteps } from "./FracSteps";
@@ -282,6 +283,7 @@ export const PIECES: { [K in LiveKind]: ComponentType<PieceProps<K>> } = {
   vennCount: VennCount,
   motionRoad: MotionRoad,
   pairBars: PairBars,
+  passMark: PassMark,
   pizzaSlice: PizzaSlice,
   ruleCard: RuleCard,
   fracSteps: FracSteps,

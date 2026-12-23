@@ -47,7 +47,7 @@ export const GRADE_BANDS: Readonly<Record<string, Band>> = {
   quickLook: [1, 2], estimate: [1, 7], closerTo: [1, 5], target: [1, 6], kakooma: [1, 4],
   // facts by heart
   rainPlus: [1, 4], rainTimes: [2, 7], runPlus: [1, 4], runTimes: [2, 7], joinSum: [1, 5], joinProduct: [3, 7],
-  growing: [2, 7], machine: [3, 8], divisible: [4, 7], primeVenn: [5, 8], primeSlice: [4, 7], doubleLine: [5, 8], ruleBoard: [8, 13], condChain: [8, 13], liars: [6, 13], argMap: [8, 13], setMap: [7, 13], suffHunt: [8, 13], vennCount: [6, 13], motionRoad: [6, 13], pairBars: [4, 13],
+  growing: [2, 7], machine: [3, 8], divisible: [4, 7], primeVenn: [5, 8], primeSlice: [4, 7], doubleLine: [5, 8], ruleBoard: [8, 13], condChain: [8, 13], liars: [6, 13], argMap: [8, 13], setMap: [7, 13], suffHunt: [8, 13], vennCount: [6, 13], motionRoad: [6, 13], pairBars: [4, 13], passMark: [7, 13],
   // fraction sense
   shadeFrac: [2, 5], fractionWall: [2, 6], equivMatch: [3, 6], fracOrder: [3, 7], stripes: [3, 6], foldStrip: [3, 6],
   fitTiles: [5, 7], equalBars: [3, 6], findWhole: [3, 6], overflowBars: [4, 6], shareBags: [4, 6], frogJumps: [3, 6], makeOne: [3, 6],

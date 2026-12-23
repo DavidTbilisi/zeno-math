@@ -1,6 +1,6 @@
 // The question-type guides of guides.ts in English: the same steps and pictures, every word translated.
 import type { Guide, GuideId } from "../guides";
-import { bars, C, dtGraph, flow, numberLine, table, venn, verdicts } from "../kit";
+import { bars, C, dtGraph, flow, numberLine, paraMap, table, venn, verdicts } from "../kit";
 
 const SUFFICIENCY: Guide = {
   id: "sufficiency",
@@ -639,4 +639,70 @@ const COUNTING: Guide = {
     },
   ],
 };
-export const GUIDES_EN: Partial<Record<GuideId, Guide>> = { sufficiency: SUFFICIENCY, games: GAMES, conds: CONDS, liars: LIARS, args: ARGS, sets: SETS, venn: VENN, motion: MOTION, words: WORDS, percent: PERCENT, ratio: RATIO, divide: DIVIDE, counting: COUNTING };
+const READING: Guide = {
+  id: "reading",
+  title: "Reading comprehension",
+  lede: "Main idea, what follows, a word's meaning, a paragraph's role, the author's view, “which is not true”: every answer has a sentence in the text that proves it. Find it first, then choose.",
+  steps: [
+    {
+      pic: paraMap(
+        [
+          { label: "¶1", gist: "the old view: sleep is rest" },
+          { label: "¶2", gist: "new studies: the brain sorts the day" },
+          { label: "¶3", gist: "an experiment with students" },
+          { label: "¶4", gist: "so sleep is part of learning" },
+        ],
+        { mark: [0, 1, 2, 3], links: [{ from: 0, to: 1, word: "“but”" }] },
+      ),
+      say: "Main idea or purpose: give every paragraph a one-line gist. The right option covers all the parts; a wrong one fits only one paragraph or adds a word the text doesn't say (“best”, “only”).",
+    },
+    {
+      pic: flow([
+        { boxes: [{ title: "the text says", text: "those who slept after the lesson remembered more", color: C.blue }] },
+        {
+          label: "does it follow?",
+          boxes: [
+            { text: "sleep after a lesson helps memory", color: C.green, mark: "✓" },
+            { text: "those who don't sleep forget everything", color: C.red, dashed: true, mark: "✗" },
+          ],
+        },
+      ]),
+      say: "“What follows from the text”: a conclusion needs a sentence under it; mark that sentence. All, always, never, only, or a comparison the text doesn't make go beyond it.",
+    },
+    {
+      pic: verdicts([
+        { l: "A", text: "“a striking result” → a remarkable result", tone: "ok" },
+        { l: "B", text: "“a hitting result”: the meaning is gone", tone: "bad" },
+        { l: "C", text: "“a result on strike”: something else", tone: "bad" },
+      ]),
+      say: "A word in context: put each option in the word's place and read the sentence again. The right one keeps the meaning; the word's first dictionary sense is often the trap.",
+    },
+    {
+      pic: table(["signal", "role"], [["for example, say", "example"], ["but, however, yet", "contrast"], ["because, the reason is", "explains why"], ["so, thus, therefore", "sums up"]], { colW: 220 }),
+      say: "A paragraph's role: ask what it does for the whole text, not what it says. Does it give an example, push against, explain, or sum up? Signal words are the hint.",
+    },
+    {
+      pic: flow([
+        {
+          boxes: [
+            { title: "the author's words", text: "“unfortunately”, “wrongly” → against", color: C.red },
+            { title: "someone else's view", text: "“many think”, “studies show” → not the author's view", color: C.grey },
+            { title: "the author's words", text: "“rightly”, “luckily” → for", color: C.green },
+          ],
+        },
+      ]),
+      say: "The author's attitude: look for the author's own judging words. Reporting what others think is not the author's position. Passages are measured: “critical” or “cautiously positive” is likelier than “hostile” or “enthusiastic”.",
+    },
+    {
+      pic: verdicts([
+        { l: "A", text: "said in ¶2", tone: "bad" },
+        { l: "B", text: "said in ¶3", tone: "bad" },
+        { l: "C", text: "no sentence says it → the answer", tone: "ok" },
+        { l: "D", text: "said in ¶1", tone: "bad" },
+      ]),
+      say: "“Which is not true” or “what does not follow”: find each option's sentence in the text. Four have one; the answer is the one that has none, or whose sentence says the opposite.",
+    },
+  ],
+};
+
+export const GUIDES_EN: Partial<Record<GuideId, Guide>> = { sufficiency: SUFFICIENCY, games: GAMES, conds: CONDS, liars: LIARS, args: ARGS, sets: SETS, venn: VENN, motion: MOTION, words: WORDS, percent: PERCENT, ratio: RATIO, divide: DIVIDE, counting: COUNTING, reading: READING };
