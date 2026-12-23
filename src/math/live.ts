@@ -43,6 +43,7 @@ import type { LiveVenn } from "./vennCount";
 import type { LiveMotion } from "./motion";
 import type { LivePair } from "./pairBars";
 import type { LivePass } from "./passMark";
+import type { LiveEssay } from "./essayPlan";
 import { PIZZA_START, type LivePizza } from "./pizzaSlice";
 import { RULE_START, type LiveRuleCard } from "./ruleCard";
 import { FRAC_STEPS_START, type LiveFracSteps } from "./fracSteps";
@@ -690,6 +691,7 @@ export type LiveStates = {
   motionRoad: LiveMotion;
   pairBars: LivePair;
   passMark: LivePass;
+  essayPlan: LiveEssay;
   pizzaSlice: LivePizza;
   ruleCard: LiveRuleCard;
   fracSteps: LiveFracSteps;
@@ -918,6 +920,7 @@ export const LIVE_SIZES: Record<LiveKind, [number, number]> = {
   motionRoad: [760, 820],
   pairBars: [760, 520],
   passMark: [760, 640],
+  essayPlan: [760, 560],
   pizzaSlice: [640, 560],
   ruleCard: [680, 920],
   fracSteps: [680, 900],
@@ -1150,6 +1153,7 @@ export function initialLive<K extends LiveKind>(kind: K): LiveStates[K] {
     motionRoad: { spec: { ask: "", movers: [], tMax: 1, dMax: 1, tStep: 1, dStep: 1, probes: [], answer: "" }, t: 0, leg: -1, tried: [], avg: false, meet: false, answer: false, ex: 0 },
     pairBars: { spec: { ask: "", kinds: [], more: 0, d: 0, total: 0, unit: "", asked: -1, answer: "" }, extra: 0, pairs: 0, work: false, answer: false },
     passMark: { spec: { ask: "", paras: [], keys: [], answer: "" }, roles: [], marked: [], checked: false, answer: false },
+    essayPlan: { spec: { arg: true, paras: [], flaws: [], words: 100 }, tags: {}, picked: [], stance: -1, checked: false, start: 0 },
     pizzaSlice: PIZZA_START,
     ruleCard: RULE_START,
     fracSteps: FRAC_STEPS_START,

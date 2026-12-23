@@ -25,6 +25,8 @@ import { motionOf } from "../math/motion";
 import { pairSpecOf } from "../math/masters/pairs";
 import { pairsOf } from "../math/pairBars";
 import { passOf } from "../math/passMark";
+import { essayOf } from "../math/essayPlan";
+import { essaySpecOf } from "../math/masters/plans";
 import { setsOf } from "../math/sets";
 import { liarOf } from "../math/masters/liars";
 import { InlinePiece } from "../live/InlinePiece";
@@ -433,11 +435,12 @@ type Texts = Record<number, string>;
  * One writing task: the prompt, a box to write in with a word count, then the guide (pictures, a step at a time), a
  * model answer and a list to check one's own text against. `locked`: a mock exam is running, so no guide yet.
  */
-function EssayCard({ essay, text, onText, locked, readOnly }: { essay: Essay; text: string; onText: (s: string) => void; locked?: boolean; readOnly?: boolean }) {
+function EssayCard({ paperId, essay, text, onText, locked, readOnly }: { paperId: PaperId; essay: Essay; text: string; onText: (s: string) => void; locked?: boolean; readOnly?: boolean }) {
   const { t } = useI18n();
   const w = t.masters;
   const [shown, setShown] = useState(0);
   const [model, setModel] = useState(false);
+  const [hand, setHand] = useState(false);
   const words = wordCount(text);
   return (
     <article className="ms-item" id={`q${essay.n}`}>
@@ -447,6 +450,14 @@ function EssayCard({ essay, text, onText, locked, readOnly }: { essay: Essay; te
       </header>
       <blockquote className="ms-prompt">{essay.prompt}</blockquote>
       <p className="ms-q">{essay.task}</p>
+      {!locked && (
+        <p className="ms-help">
+          <button type="button" className="btn small" aria-expanded={hand} onClick={() => setHand(!hand)}>
+            🧩 {w.planByHand}
+          </button>
+        </p>
+      )}
+      {!locked && hand && <InlinePiece kind="essayPlan" label={w.planByHand} initial={essayOf(essaySpecOf(paperId, essay))} />}
       <textarea className="ms-essay" rows={12} value={text} readOnly={readOnly} placeholder={w.writeHere} aria-label={w.writeHere} onChange={(e) => onText(e.target.value)} />
       <p className={`ms-words${words < essay.minWords ? " short" : ""}`} role="status">
         {fill(w.words, { w: words, m: essay.minWords })}
@@ -499,7 +510,7 @@ function WritingView({ paper }: { paper: Paper }) {
         </a>
       </p>
       {(paper.essays ?? []).map((e) => (
-        <EssayCard key={e.n} essay={e} text={texts[e.n] ?? ""} onText={(s) => save({ ...texts, [e.n]: s })} />
+        <EssayCard key={e.n} paperId={paper.id} essay={e} text={texts[e.n] ?? ""} onText={(s) => save({ ...texts, [e.n]: s })} />
       ))}
     </>
   );
@@ -547,7 +558,7 @@ function WritingExam({ paper }: { paper: Paper }) {
             </button>
           </div>
           {essays.map((e) => (
-            <EssayCard key={e.n} essay={e} locked text={mock.texts[e.n] ?? ""} onText={(s) => save({ ...mock, texts: { ...mock.texts, [e.n]: s } })} />
+            <EssayCard key={e.n} paperId={paper.id} essay={e} locked text={mock.texts[e.n] ?? ""} onText={(s) => save({ ...mock, texts: { ...mock.texts, [e.n]: s } })} />
           ))}
         </>
       ) : (
@@ -560,7 +571,7 @@ function WritingExam({ paper }: { paper: Paper }) {
             </button>
           </div>
           {essays.map((e) => (
-            <EssayCard key={e.n} essay={e} readOnly text={mock.texts[e.n] ?? ""} onText={() => {}} />
+            <EssayCard key={e.n} paperId={paper.id} essay={e} readOnly text={mock.texts[e.n] ?? ""} onText={() => {}} />
           ))}
         </>
       )}
