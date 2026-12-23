@@ -4,9 +4,9 @@
 import type { SwSpec } from "../logicArgue";
 import type { BoardSpec } from "../logicPuzzles";
 import { GUIDES_EN } from "./en/guides";
-import { bars, C, dtGraph, flow, numberLine, table, venn, verdicts, type ExamItem, type Step } from "./kit";
+import { bars, C, dtGraph, flow, numberLine, paraMap, table, venn, verdicts, type ExamItem, type Step } from "./kit";
 
-export type GuideId = "sufficiency" | "games" | "conds" | "liars" | "args" | "sets" | "venn" | "motion" | "words" | "percent" | "ratio" | "divide" | "counting";
+export type GuideId = "sufficiency" | "games" | "conds" | "liars" | "args" | "sets" | "venn" | "motion" | "words" | "percent" | "ratio" | "divide" | "counting" | "reading";
 export type Guide = { id: GuideId; title: string; lede: string; steps: Step[] };
 
 const SUFFICIENCY: Guide = {
@@ -646,7 +646,73 @@ const COUNTING: Guide = {
     },
   ],
 };
-export const GUIDES: Readonly<Record<GuideId, Guide>> = { sufficiency: SUFFICIENCY, games: GAMES, conds: CONDS, liars: LIARS, args: ARGS, sets: SETS, venn: VENN, motion: MOTION, words: WORDS, percent: PERCENT, ratio: RATIO, divide: DIVIDE, counting: COUNTING };
+const READING: Guide = {
+  id: "reading",
+  title: "ტექსტის გააზრება",
+  lede: "მთავარი აზრი, რა გამომდინარეობს, სიტყვის მნიშვნელობა, აბზაცის როლი, ავტორის დამოკიდებულება, „რომელია მცდარი“: ყოველ პასუხს ტექსტში წინადადება ამტკიცებს. ჯერ ის იპოვეთ, მერე აირჩიეთ.",
+  steps: [
+    {
+      pic: paraMap(
+        [
+          { label: "¶1", gist: "ძველი შეხედულება: ძილი დასვენებაა" },
+          { label: "¶2", gist: "ახალი კვლევები: ტვინი დღეს ალაგებს" },
+          { label: "¶3", gist: "ცდა მოსწავლეებზე" },
+          { label: "¶4", gist: "მაშასადამე, ძილი სწავლის ნაწილია" },
+        ],
+        { mark: [0, 1, 2, 3], links: [{ from: 0, to: 1, word: "„მაგრამ“" }] },
+      ),
+      say: "მთავარი აზრი ან მიზანი: ყოველ აბზაცს ერთი ხაზით აღწერეთ, რას ამბობს. სწორი პასუხი ყველა ნაწილს ფარავს; მცდარი მხოლოდ ერთ აბზაცს ერგება ან ამატებს სიტყვას, რომელსაც ტექსტი არ ამბობს („საუკეთესო“, „მხოლოდ“).",
+    },
+    {
+      pic: flow([
+        { boxes: [{ title: "ტექსტი ამბობს", text: "ვინც გაკვეთილის შემდეგ დაიძინა, მეტი ახსოვდა", color: C.blue }] },
+        {
+          label: "გამომდინარეობს?",
+          boxes: [
+            { text: "ძილი გაკვეთილის შემდეგ მეხსიერებას ეხმარება", color: C.green, mark: "✓" },
+            { text: "ვისაც არ სძინავს, ყველაფერი ავიწყდება", color: C.red, dashed: true, mark: "✗" },
+          ],
+        },
+      ]),
+      say: "„რა გამომდინარეობს ტექსტიდან“: დასკვნას წინადადება უნდა ედოს საფუძვლად; მონიშნეთ ის. ყველა, ყოველთვის, არასდროს, მხოლოდ ან შედარება, რომელსაც ტექსტი არ აკეთებს, ტექსტს სცდება.",
+    },
+    {
+      pic: verdicts([
+        { l: "ა", text: "„მკვეთრი ცვლილება“ → აშკარა, დიდი ცვლილება", tone: "ok" },
+        { l: "ბ", text: "„ბასრი ცვლილება“: აზრი დაიკარგა", tone: "bad" },
+        { l: "გ", text: "„უხეში ცვლილება“: სხვა რამეს ნიშნავს", tone: "bad" },
+      ]),
+      say: "სიტყვის მნიშვნელობა კონტექსტში: ყოველი პასუხი სიტყვის ადგილას ჩასვით და წინადადება ხელახლა წაიკითხეთ. სწორია ის, რომელიც აზრს ინარჩუნებს, ლექსიკონის პირველი მნიშვნელობა კი ხშირად მახეა.",
+    },
+    {
+      pic: table(["სიგნალი", "როლი"], [["მაგალითად, ვთქვათ", "მაგალითი"], ["მაგრამ, თუმცა, პირიქით", "კონტრასტი"], ["რადგან, მიზეზი ის არის", "ხსნის, რატომ"], ["მაშასადამე, ამრიგად", "აჯამებს"]], { colW: 220 }),
+      say: "აბზაცის როლი: იკითხეთ, რას აკეთებს ის მთელი ტექსტისთვის და არა რას ამბობს. მაგალითს მოჰყავს, ეწინააღმდეგება, ხსნის თუ აჯამებს? სიგნალი სიტყვები მინიშნებაა.",
+    },
+    {
+      pic: flow([
+        {
+          boxes: [
+            { title: "ავტორის სიტყვები", text: "„სამწუხაროდ“, „მცდარად“ → წინააღმდეგ", color: C.red },
+            { title: "სხვისი აზრი", text: "„ბევრს ჰგონია“, „კვლევები აჩვენებს“ → ავტორის აზრი არ არის", color: C.grey },
+            { title: "ავტორის სიტყვები", text: "„სამართლიანად“, „საბედნიეროდ“ → მომხრე", color: C.green },
+          ],
+        },
+      ]),
+      say: "ავტორის დამოკიდებულება: მოძებნეთ ავტორის საკუთარი შემფასებელი სიტყვები. სხვისი აზრის გადმოცემა ავტორის პოზიცია არ არის. ტექსტები ზომიერია: „კრიტიკული“ ან „ფრთხილად დადებითი“ უფრო ხშირია, ვიდრე „მტრული“ ან „აღფრთოვანებული“.",
+    },
+    {
+      pic: verdicts([
+        { l: "ა", text: "¶2-ში წერია", tone: "bad" },
+        { l: "ბ", text: "¶3-ში წერია", tone: "bad" },
+        { l: "გ", text: "არცერთი წინადადება ამას არ ამბობს → პასუხი", tone: "ok" },
+        { l: "დ", text: "¶1-ში წერია", tone: "bad" },
+      ]),
+      say: "„რომელია მცდარი“ ან „რა არ გამომდინარეობს“: ყოველი პასუხისთვის ტექსტში წინადადება მოძებნეთ. ოთხს ექნება; პასუხი ისაა, რომელსაც არ აქვს ან რომლის წინადადებაც საპირისპიროს ამბობს.",
+    },
+  ],
+};
+
+export const GUIDES: Readonly<Record<GuideId, Guide>> = { sufficiency: SUFFICIENCY, games: GAMES, conds: CONDS, liars: LIARS, args: ARGS, sets: SETS, venn: VENN, motion: MOTION, words: WORDS, percent: PERCENT, ratio: RATIO, divide: DIVIDE, counting: COUNTING, reading: READING };
 /** A guide in the reader's language: English where written, otherwise the exam's Georgian. */
 export const guideIn = (id: GuideId, lang: string): Guide => (lang === "en" ? GUIDES_EN[id] : undefined) ?? GUIDES[id];
 export const isGuide = (id: string): id is GuideId => id in GUIDES;

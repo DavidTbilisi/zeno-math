@@ -1120,6 +1120,16 @@ function pairBarsPreview(): Piece[] {
   ];
 }
 
+function passMarkPreview(): Piece[] {
+  // A ¶ chip with its tag beside three sentence rows, the middle one marked as proof.
+  return [
+    rect(10, 10, 50, 110, { ...THIN, color: "#1971c2" }, true), text(35, 32, "¶1", 14, "center", "#1971c2"),
+    rect(70, 10, 180, 30, { ...THIN, color: "#adb5bd" }, true),
+    rect(70, 50, 180, 30, { ...THIN, color: "#2f9e44" }, true), text(240, 72, "✓", 16, "center", "#2f9e44"),
+    rect(70, 90, 180, 30, { ...THIN, color: "#adb5bd" }, true),
+  ];
+}
+
 function argMapPreview(): Piece[] {
   // A premise, the dashed gap with an option dropped in, and the conclusion.
   return [
@@ -3247,6 +3257,7 @@ export const SHAPES: readonly ShapeDef[] = [
   { id: "liveVennCount", build: vennCountPreview, live: "vennCount" },
   { id: "liveMotionRoad", build: motionRoadPreview, live: "motionRoad" },
   { id: "livePairBars", build: pairBarsPreview, live: "pairBars" },
+  { id: "livePassMark", build: passMarkPreview, live: "passMark" },
   { id: "livePizzaSlice", build: pizzaSlicePreview, live: "pizzaSlice" },
   { id: "liveRuleCard", build: ruleCardPreview, live: "ruleCard" },
   { id: "liveFracSteps", build: fracStepsPreview, live: "fracSteps" },

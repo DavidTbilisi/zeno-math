@@ -24,6 +24,7 @@ import { motionSpecOf } from "../math/masters/motion";
 import { motionOf } from "../math/motion";
 import { pairSpecOf } from "../math/masters/pairs";
 import { pairsOf } from "../math/pairBars";
+import { passOf } from "../math/passMark";
 import { setsOf } from "../math/sets";
 import { liarOf } from "../math/masters/liars";
 import { InlinePiece } from "../live/InlinePiece";
@@ -161,7 +162,8 @@ function Item({ paperId, item, chosen, onChoose, exam, reveal, passage }: { pape
   const [hand, setHand] = useState(false);
   const done = !exam && (chosen !== undefined || !!reveal);
   // Not while the clock runs: the guide and the tools would tell more than the exam does.
-  const guideId = exam ? undefined : guideOf(topic);
+  // Every reading item shares one guide: its tags ("თანმიმდევრობა") would otherwise catch a logic or maths guide.
+  const guideId = exam ? undefined : paperId.startsWith("read") ? "reading" : guideOf(topic);
   const guide = guideId && guideIn(guideId, lang);
   const tools = exam ? [] : toolsOf(topic).flatMap((p) => libEntry(p) ?? []);
   const game = exam ? undefined : boardOf(item);
@@ -173,6 +175,8 @@ function Item({ paperId, item, chosen, onChoose, exam, reveal, passage }: { pape
   const vennSpec = exam ? undefined : vennSpecOf(paperId, item.n, lang, item.options, item.answer);
   const motion = exam ? undefined : motionSpecOf(paperId, item.n, lang, item.options, item.answer);
   const pairSpec = exam ? undefined : pairSpecOf(paperId, item.n, lang, item.options, item.answer);
+  const keys = item.steps.flatMap((s) => (s.quote ? [s.quote] : []));
+  const passSpec = exam || !passage || !keys.length ? undefined : { ask: item.q, paras: passage.paras, keys, answer: `(${LETTERS[item.answer]}) ${item.options[item.answer]}` };
   return (
     <article className="ms-item" id={`q${item.n}`}>
       <header className="ms-item-head">
@@ -184,14 +188,14 @@ function Item({ paperId, item, chosen, onChoose, exam, reveal, passage }: { pape
           </a>
         )}
       </header>
-      {(guide || game || cond || liar || arg || sets || suff || vennSpec || motion || pairSpec || tools.length > 0) && (
+      {(guide || game || cond || liar || arg || sets || suff || vennSpec || motion || pairSpec || passSpec || tools.length > 0) && (
         <p className="ms-help">
           {guide && guideShown === 0 && (
             <button type="button" className="btn small ghost" onClick={() => setGuideShown(1)}>
               {w.howType}
             </button>
           )}
-          {(game || cond || liar || arg || sets || suff || vennSpec || motion || pairSpec) && (
+          {(game || cond || liar || arg || sets || suff || vennSpec || motion || pairSpec || passSpec) && (
             <button type="button" className="btn small" aria-expanded={hand} onClick={() => setHand(!hand)}>
               🧩 {w.byHand}
             </button>
@@ -220,6 +224,7 @@ function Item({ paperId, item, chosen, onChoose, exam, reveal, passage }: { pape
       {vennSpec && hand && <InlinePiece kind="vennCount" label={w.byHand} initial={vennOf(vennSpec)} />}
       {motion && hand && <InlinePiece kind="motionRoad" label={w.byHand} initial={motionOf(motion)} />}
       {pairSpec && hand && <InlinePiece kind="pairBars" label={w.byHand} initial={pairsOf(pairSpec)} />}
+      {passSpec && hand && <InlinePiece kind="passMark" label={w.byHand} initial={passOf(passSpec)} />}
       <p className="ms-q">
         <MathText s={item.q} />
       </p>

@@ -191,6 +191,7 @@ export const MENUS: MenuGroup[] = [
           { live: "vennCount", icon: "◎" },
           { live: "motionRoad", icon: "🚗" },
           { live: "pairBars", icon: "▭" },
+          { live: "passMark", icon: "¶" },
           { kind: "comb", icon: "ⁿCₖ", label: "comb" },
           { kind: "gt", icon: "⬡", label: "gt" },
         ], shapes: ["venn2", "venn3"],
