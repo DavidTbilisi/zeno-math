@@ -433,4 +433,46 @@ const SETS: Guide = {
   ],
 };
 
-export const GUIDES_EN: Partial<Record<GuideId, Guide>> = { sufficiency: SUFFICIENCY, games: GAMES, conds: CONDS, liars: LIARS, args: ARGS, sets: SETS };
+const VENN: Guide = {
+  id: "venn",
+  title: "Counting with a Venn diagram",
+  lede: "“How many take both”, “how many take neither”, “how many can there be in all”: one circle per group, one number per region. Every person stands in exactly one region.",
+  steps: [
+    {
+      pic: venn({ a: "A", b: "B", onlyA: "?", both: "?", onlyB: "?", outside: "neither ?" }),
+      say: "Two circles make four regions: only A, both, only B, and outside, neither. Each region is counted once. The numbers a question gives are often sums of several regions.",
+    },
+    {
+      pic: venn({ a: "football 18", b: "basketball 15", onlyA: "11", both: "7", onlyB: "8", outside: "neither 4" }),
+      say: "30 children: 18 play football, 15 basketball, 7 both. Start in the middle: 7. Only football 18 − 7 = 11, only basketball 15 − 7 = 8. That is 26 inside the circles, so 30 − 26 = 4 play neither.",
+    },
+    {
+      pic: table(
+        ["Trap", "In fact"],
+        [
+          ["18 + 15 = 33 children", "the 7 who play both are counted twice: 33 − 7 = 26"],
+          ["“18 play football” = only football", "no: the 18 include those who play both"],
+          ["those outside are forgotten", "total = inside the circles + neither"],
+          ["“5 take two subjects”", "the 5 include those who take all three: middle first"],
+        ],
+        { colW: 280 },
+      ),
+      say: "Four common mistakes, all the same one: a region counted twice or not at all. When unsure, write the numbers in the regions and check each fact.",
+    },
+    {
+      pic: flow([
+        { boxes: [{ title: "1. Middle", text: "all three together", color: C.purple }] },
+        { label: "then", boxes: [{ title: "2. Pairs", text: "pair − middle", color: C.blue }] },
+        { label: "then", boxes: [{ title: "3. Each circle", text: "circle − its three inner regions", color: C.orange }] },
+        { label: "last", boxes: [{ title: "4. Outside", text: "total − inside the circles", color: C.green }] },
+      ]),
+      say: "Three circles make eight regions. Fill them from the inside out. The same as a formula: |A∪B∪C| = |A| + |B| + |C| − |A∩B| − |B∩C| − |A∩C| + |A∩B∩C|.",
+    },
+    {
+      pic: numberLine({ from: 14, to: 24, spans: [{ a: 15, b: 23, color: C.green, label: "possible totals" }], marks: [15, 23].map((x) => ({ x, color: C.green, label: String(x) })) }),
+      say: "When the overlap is unknown: the biggest overlap gives the smallest total (15 and 8: 15 in all), an overlap of 0 the biggest (15 + 8 = 23). Every number in between can be made.",
+    },
+  ],
+};
+
+export const GUIDES_EN: Partial<Record<GuideId, Guide>> = { sufficiency: SUFFICIENCY, games: GAMES, conds: CONDS, liars: LIARS, args: ARGS, sets: SETS, venn: VENN };
