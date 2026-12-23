@@ -6,7 +6,7 @@ import type { BoardSpec } from "../logicPuzzles";
 import { GUIDES_EN } from "./en/guides";
 import { C, flow, numberLine, table, venn, verdicts, type ExamItem, type Step } from "./kit";
 
-export type GuideId = "sufficiency" | "games" | "conds" | "liars" | "args" | "sets";
+export type GuideId = "sufficiency" | "games" | "conds" | "liars" | "args" | "sets" | "venn";
 export type Guide = { id: GuideId; title: string; lede: string; steps: Step[] };
 
 const SUFFICIENCY: Guide = {
@@ -440,14 +440,56 @@ const SETS: Guide = {
   ],
 };
 
-export const GUIDES: Readonly<Record<GuideId, Guide>> = { sufficiency: SUFFICIENCY, games: GAMES, conds: CONDS, liars: LIARS, args: ARGS, sets: SETS };
+const VENN: Guide = {
+  id: "venn",
+  title: "ვენის დიაგრამით თვლა",
+  lede: "„რამდენი სწავლობს ორივეს“, „რამდენი არცერთს“, „რამდენი შეიძლება იყოს სულ“: თითო წრე თითო ჯგუფზე, რიცხვი თითო არეში. ყოველი ადამიანი ზუსტად ერთ არეშია.",
+  steps: [
+    {
+      pic: venn({ a: "A", b: "B", onlyA: "?", both: "?", onlyB: "?", outside: "არცერთი ?" }),
+      say: "ორი წრე ოთხ არეს ქმნის: მხოლოდ A, ორივე, მხოლოდ B და გარეთ, არცერთი. თითო არე ერთხელ ითვლება. ამოცანაში მოცემული რიცხვები ხშირად რამდენიმე არის ჯამია.",
+    },
+    {
+      pic: venn({ a: "ფეხბურთი 18", b: "კალათბურთი 15", onlyA: "11", both: "7", onlyB: "8", outside: "არცერთი 4" }),
+      say: "30 ბავშვი: 18 თამაშობს ფეხბურთს, 15 კალათბურთს, 7 ორივეს. დაიწყეთ შუიდან: 7. მხოლოდ ფეხბურთი 18 − 7 = 11, მხოლოდ კალათბურთი 15 − 7 = 8. წრეებში 26-ია, არცერთს 30 − 26 = 4.",
+    },
+    {
+      pic: table(
+        ["მახე", "სინამდვილეში"],
+        [
+          ["18 + 15 = 33 ბავშვი", "ორივეს მოთამაშე 7 ორჯერ ითვლება: 33 − 7 = 26"],
+          ["„ფეხბურთს 18“ = მხოლოდ ფეხბურთი", "არა: 18-ში ორივეს მოთამაშეებიც არიან"],
+          ["გარეთ დარჩენილები დავიწყებულია", "სულ = წრეების შიგნით + არცერთი"],
+          ["„ორ საგანს სწავლობს 5“", "5-ში სამივეს მოსწავლეებიც არიან: ჯერ შუა"],
+        ],
+        { colW: 280 },
+      ),
+      say: "ოთხი ხშირი შეცდომა. ყველა ერთიდაიგივეა: არე ორჯერ ითვლება ან საერთოდ არ ითვლება. ეჭვის დროს რიცხვები არეებში ჩაწერეთ და თითო ფაქტი შეამოწმეთ.",
+    },
+    {
+      pic: flow([
+        { boxes: [{ title: "1. შუა", text: "სამივე ერთად", color: C.purple }] },
+        { label: "მერე", boxes: [{ title: "2. წყვილები", text: "წყვილი − შუა", color: C.blue }] },
+        { label: "მერე", boxes: [{ title: "3. თითო წრე", text: "წრე − მისი შიდა სამი არე", color: C.orange }] },
+        { label: "ბოლოს", boxes: [{ title: "4. გარეთ", text: "სულ − წრეების შიგნით", color: C.green }] },
+      ]),
+      say: "სამი წრე რვა არეს ქმნის. შიგნიდან გარეთ შეავსეთ. იგივე ფორმულით: |A∪B∪C| = |A| + |B| + |C| − |A∩B| − |B∩C| − |A∩C| + |A∩B∩C|.",
+    },
+    {
+      pic: numberLine({ from: 14, to: 24, spans: [{ a: 15, b: 23, color: C.green, label: "შესაძლო ჯამები" }], marks: [15, 23].map((x) => ({ x, color: C.green, label: String(x) })) }),
+      say: "თუ თანაკვეთა უცნობია: ყველაზე დიდი თანაკვეთა ყველაზე პატარა ჯამს იძლევა (15 და 8: სულ 15), თანაკვეთა 0 ყველაზე დიდს (15 + 8 = 23). შუაში ყოველი რიცხვი მიიღება.",
+    },
+  ],
+};
+
+export const GUIDES: Readonly<Record<GuideId, Guide>> = { sufficiency: SUFFICIENCY, games: GAMES, conds: CONDS, liars: LIARS, args: ARGS, sets: SETS, venn: VENN };
 /** A guide in the reader's language: English where written, otherwise the exam's Georgian. */
 export const guideIn = (id: GuideId, lang: string): Guide => (lang === "en" ? GUIDES_EN[id] : undefined) ?? GUIDES[id];
 export const isGuide = (id: string): id is GuideId => id in GUIDES;
 
 /** The guide for an item, from its topic tag. */
 export const guideOf = (topic: string): GuideId | undefined =>
-  topic.includes("საკმარისობა") ? "sufficiency" : /განრიგ|დაჯგუფ|განლაგ|მიმდევრ/.test(topic) ? "games" : /პირობით|ტოლფას|„თუ/.test(topic) ? "conds" : /მატყუარ/.test(topic) ? "liars" : /არგუმენტ|გეგმ|გაძლიერ|შესუსტ/.test(topic) ? "args" : /სიმრავლ|წინააღმდეგ/.test(topic) ? "sets" : undefined;
+  topic.includes("საკმარისობა") ? "sufficiency" : /განრიგ|დაჯგუფ|განლაგ|მიმდევრ/.test(topic) ? "games" : /პირობით|ტოლფას|„თუ/.test(topic) ? "conds" : /მატყუარ/.test(topic) ? "liars" : /ვენ/.test(topic) ? "venn" : /არგუმენტ|გეგმ|გაძლიერ|შესუსტ/.test(topic) ? "args" : /სიმრავლ|წინააღმდეგ/.test(topic) ? "sets" : undefined;
 
 /**
  * Zeno's tools for a topic, as library paths (#/library/<path>): the first rules whose word stem is in the topic tag,
@@ -480,6 +522,7 @@ const TOOLS: readonly (readonly [string, readonly string[]])[] = [
   ["ჯერად", ["live/divisible"]],
   ["გაყოფად", ["live/divisible"]],
   ["ლუწობ", ["live/divisible"]],
+  ["ვენ", ["live/vennCount"]],
   ["სიმრავლ", ["tool/logic"]],
   ["პირობით", ["tool/logic"]],
   ["მსჯელობ", ["tool/logic"]],

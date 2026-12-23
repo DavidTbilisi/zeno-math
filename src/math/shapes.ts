@@ -1090,6 +1090,15 @@ function suffHuntPreview(): Piece[] {
   ];
 }
 
+function vennCountPreview(): Piece[] {
+  // Two circles with a number in each region, the overlap marked as counted twice.
+  return [
+    ellipse(85, 70, 65, 60, { ...THIN, color: "#1c7ed6" }), ellipse(165, 70, 65, 60, { ...THIN, color: "#e8590c" }),
+    text(55, 78, "7", 20, "center"), text(125, 78, "8", 20, "center", "#7048e8"), text(195, 78, "0", 20, "center"),
+    text(140, 40, "×2", 13, "left", "#7048e8"), text(30, 140, "15 + 8 − 8 = 15", 14, "left"),
+  ];
+}
+
 function argMapPreview(): Piece[] {
   // A premise, the dashed gap with an option dropped in, and the conclusion.
   return [
@@ -3214,6 +3223,7 @@ export const SHAPES: readonly ShapeDef[] = [
   { id: "liveArgMap", build: argMapPreview, live: "argMap" },
   { id: "liveSetMap", build: setMapPreview, live: "setMap" },
   { id: "liveSuffHunt", build: suffHuntPreview, live: "suffHunt" },
+  { id: "liveVennCount", build: vennCountPreview, live: "vennCount" },
   { id: "livePizzaSlice", build: pizzaSlicePreview, live: "pizzaSlice" },
   { id: "liveRuleCard", build: ruleCardPreview, live: "ruleCard" },
   { id: "liveFracSteps", build: fracStepsPreview, live: "fracSteps" },
