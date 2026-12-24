@@ -792,6 +792,16 @@ export function renderPractice(spec: PracticeSpec, w: PracticeWords): RenderedSv
       parts.push(pic.svg(x0 + 10, y));
       y += pic.h;
     }
+    // On paper there are no buttons to pick from, so the options are printed under the question, lettered, unless the
+    // prompt already lists them ("nearest: 90°, 135°, 180°").
+    const options = ex.answer.k === "pick" || ex.answer.k === "near" ? ex.answer.options : [];
+    if (!spec.screen && !options.every((o) => ex.prompt.includes(o.text)))
+      options.forEach((o, j) => {
+        wrap(`${String.fromCharCode(65 + j)}. ${o.text}`, single ? 66 : 62).forEach((l, n) => {
+          parts.push(line(x0 + (n ? 26 : 8), y + 15, l));
+          y += 21;
+        });
+      });
     if (single && spec.answers) {
       parts.push(line(x0, y + 18, w.answer + ":", { bold: true, color: C.green }));
       const a = placeTex(ex.show, x0 + 80, y + 4, W - x0 - 100, C.green);
