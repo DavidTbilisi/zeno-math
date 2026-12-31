@@ -6,6 +6,7 @@ import {
   cellKey, cellsOf, currentGrade, GRADE_DONE, gradeProgress, isSecure, MAX_PLACEMENT, PER_PROBE, placedGrade, placementStep, probe, recordCell, SECURE_RUN, startPlacement,
   type Cells, type Placement,
 } from "../src/model/placement.ts";
+import { standing } from "../src/model/course.ts";
 
 /** A learner who answers right exactly the grades up to `knows`. */
 function place(knows: Grade) {
@@ -70,4 +71,28 @@ test("practice moves the learner past a grade once most of its levels are secure
   // University is the last stage: it is never moved past.
   for (const c of cellsOf(13)) cells[cellKey(c)] = secure;
   assert.equal(currentGrade(13, cells), 13);
+});
+
+test("covering any grade takes the grades below it as known, without making them secure", () => {
+  GRADES.forEach((g, i) => {
+    const cells: Cells = {};
+    for (const c of cellsOf(g)) cells[cellKey(c)] = { seen: 3, right: 3, run: 3 };
+    const next = GRADES[Math.min(i + 1, GRADES.length - 1)];
+    assert.equal(currentGrade(null, cells), next, `grade ${g}`);
+    assert.equal(currentGrade(1, cells), next, `grade ${g}, placed in grade 1`);
+    const s = standing(cells, null);
+    for (const below of GRADES.slice(0, i)) for (const c of cellsOf(below)) assert.equal(s.level(c.skill, c.level), "behind");
+  });
+});
+
+test("a covered grade that slips is worked on again, not the grades below it", () => {
+  const three = cellsOf(3);
+  const cells: Cells = {};
+  for (const c of three.slice(0, Math.ceil(GRADE_DONE * three.length))) cells[cellKey(c)] = { seen: 3, right: 3, run: 3 };
+  assert.equal(currentGrade(null, cells), 4);
+  const key = cellKey(three[0]);
+  cells[key] = recordCell(cells[key], false);
+  assert.equal(currentGrade(null, cells), 3);
+  for (let i = 0; i < SECURE_RUN; i++) cells[key] = recordCell(cells[key], true);
+  assert.equal(currentGrade(null, cells), 4);
 });
