@@ -1744,6 +1744,11 @@ span.board-home:hover { background: none; }
 .chip-move { transition: transform 0.28s ease-out; }
 .hand-pic [role]:focus { outline: none; }
 .hand-pic [role]:focus-visible { outline: 2px solid #1971c2; outline-offset: 2px; }
+/* Why 0.1 is 1/10 (live/Tenths.tsx): three short reasons side by side under the picture. */
+.tenths-why { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 4px 24px 8px; font-size: 13px; line-height: 1.4; color: #495057; }
+.tenths-why > div { display: flex; flex-direction: column; gap: 2px; }
+.tenths-why b { font-size: 18px; color: #1971c2; }
+.tenths-why strong { color: #1e1e1e; }
 .live-steps { display: block; margin: 2px auto; max-width: 100%; touch-action: none; }
 .live-steps + .live-note { display: block; text-align: center; }
 .chip-pop { transform-box: fill-box; transform-origin: center; animation: chip-pop 0.55s ease-in forwards; pointer-events: none; }

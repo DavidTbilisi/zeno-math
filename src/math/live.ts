@@ -58,6 +58,7 @@ import type { PlaceValueSpec } from "./placeValue";
 import { CUBES_START, type LiveCubes } from "./cubes";
 import { REKENREK_START, type LiveRekenrek } from "./rekenrek";
 import { RODS_START, type LiveRods } from "./rods";
+import { TENTHS_START, type LiveTenths } from "./tenths";
 import { DEC_GRID_START, type LiveDecGrid } from "./decGrid";
 import { MEASURE_HAND_START, type LiveMeasureHand } from "./measureHand";
 import { PERCENT_HAND_START, type LivePercentHand } from "./percentHand";
@@ -706,6 +707,7 @@ export type LiveStates = {
   cubes: LiveCubes;
   rekenrek: LiveRekenrek;
   rods: LiveRods;
+  tenths: LiveTenths;
   decGrid: LiveDecGrid;
   measureHand: LiveMeasureHand;
   percentHand: LivePercentHand;
@@ -935,6 +937,7 @@ export const LIVE_SIZES: Record<LiveKind, [number, number]> = {
   cubes: [720, 700],
   rekenrek: [660, 590],
   rods: [720, 520],
+  tenths: [720, 660],
   decGrid: [720, 560],
   measureHand: [740, 640],
   percentHand: [740, 520],
@@ -1168,6 +1171,7 @@ export function initialLive<K extends LiveKind>(kind: K): LiveStates[K] {
     cubes: CUBES_START,
     rekenrek: REKENREK_START,
     rods: RODS_START,
+    tenths: TENTHS_START,
     decGrid: DEC_GRID_START,
     measureHand: MEASURE_HAND_START,
     percentHand: PERCENT_HAND_START,

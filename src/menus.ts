@@ -64,6 +64,7 @@ export const MENUS: MenuGroup[] = [
           { live: "compareFractions", icon: "½" },
           { live: "ruleCard", icon: "🃏" },
           { live: "fracSteps", icon: "½=" },
+          { live: "tenths", icon: "⅒" },
           { live: "decGrid", icon: "▦" },
           { live: "twoChanges", icon: "%" },
           { live: "percentHand", icon: "▭" },
