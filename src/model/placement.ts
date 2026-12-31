@@ -11,6 +11,8 @@ export type CellStat = {
   seen: number; right: number; run: number;
   /** Made secure by a claim the learner proved (claim.ts, #823), not by three right in a row. */
   proved?: true;
+  /** Was secure before a miss: a slip doesn't undo having covered its grade. */
+  once?: true;
 };
 export type Cells = Partial<Record<string, CellStat>>;
 export const cellKey = (c: Cell) => `${c.skill}.${c.level}`;
@@ -30,6 +32,7 @@ export const recordCell = (s: CellStat | undefined, firstTry: boolean): CellStat
   right: (s?.right ?? 0) + (firstTry ? 1 : 0),
   run: firstTry ? (s?.run ?? 0) + 1 : 0,
   ...(s?.proved && firstTry ? { proved: true as const } : {}),
+  ...(s?.once || (!firstTry && isSecure(s)) ? { once: true as const } : {}),
 });
 
 export function gradeProgress(grade: Grade, cells: Cells) {
@@ -40,9 +43,18 @@ const done = (grade: Grade, cells: Cells) => {
   const p = gradeProgress(grade, cells);
   return p.secure >= GRADE_DONE * p.total;
 };
-/** The grade being worked on: the placed one (or grade 1), moved past every grade whose levels are mostly secure. */
+/** Whether most of a grade's levels are secure or once were. */
+const covered = (grade: Grade, cells: Cells) => {
+  const all = cellsOf(grade);
+  return all.filter((c) => cells[cellKey(c)]?.once || isSecure(cells[cellKey(c)])).length >= GRADE_DONE * all.length;
+};
+/**
+ * The grade being worked on: the placed one or the highest one covered, whichever is later (else grade 1), moved past
+ * every grade whose levels are mostly secure. Covering a grade takes the grades below it as known, since it builds on
+ * them; one that slips afterwards is itself worked on again, not the grades below it.
+ */
 export function currentGrade(placed: Grade | null, cells: Cells): Grade {
-  let i = Math.max(0, GRADES.indexOf(placed ?? GRADES[0]));
+  let i = Math.max(0, GRADES.indexOf(placed ?? GRADES[0]), GRADES.findLastIndex((g) => covered(g, cells)));
   while (i < GRADES.length - 1 && done(GRADES[i], cells)) i++;
   return GRADES[i];
 }
