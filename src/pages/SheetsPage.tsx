@@ -1,6 +1,8 @@
 // Free worksheets for tutors (#/sheets/<grade>/<skill>): ten questions and an answer key to print, no account. The
 // sheet's foot points back to Zeno, so a printed sheet that goes home is how a tutor hears of the marked homework.
+// Published on its own (sheets-site.tsx) its links, and the printed one, lead to the front page beside it.
 import { useMemo, useState } from "react";
+import { BrandBar } from "../components/BrandBar";
 import { gradeName } from "../components/GradeCard";
 import { printItem } from "../components/PrintableHomework";
 import { SiteBar, SiteFoot } from "../components/SiteBar";
@@ -12,7 +14,7 @@ import { seen } from "../usage";
 import { GRADES } from "../model/curriculum";
 import { sheetItems, sheetTopics } from "../model/sheets";
 
-export function SheetsPage({ grade: asked, skill }: { grade?: string; skill?: string }) {
+export function SheetsPage({ grade: asked, skill, standalone }: { grade?: string; skill?: string; standalone?: boolean }) {
   const { t } = useI18n();
   const grade = GRADES.find((g) => String(g) === asked);
   const w = t.sheets;
@@ -25,7 +27,8 @@ export function SheetsPage({ grade: asked, skill }: { grade?: string; skill?: st
     [topic, seed, pw],
   );
   const lang = pageLang();
-  const url = `${location.origin}/about${lang ? `?lang=${lang}` : ""}`;
+  const front = `${standalone ? "../" : "/about"}${lang ? `?lang=${lang}` : ""}`;
+  const url = new URL(front, location.href).href;
   const title = topic && grade ? `${pw.skills[topic.skill]} · ${gradeName(grade, pw.grades)}` : "";
   const print = () => {
     seen("tool", "sheet");
@@ -34,7 +37,7 @@ export function SheetsPage({ grade: asked, skill }: { grade?: string; skill?: st
 
   return (
     <div className="z site">
-      <SiteBar />
+      {standalone ? <BrandBar home={front}><a href={front}>{t.aboutLink}</a></BrandBar> : <SiteBar />}
       <main className="z-page">
         <h1 className="z-page-title">{w.title}</h1>
         <p className="course-lede">{w.lede}</p>
@@ -88,7 +91,7 @@ export function SheetsPage({ grade: asked, skill }: { grade?: string; skill?: st
           </div>
         )}
       </main>
-      <SiteFoot />
+      {!standalone && <SiteFoot />}
     </div>
   );
 }

@@ -171,8 +171,8 @@ type LandingProps = {
   /** The hero's buttons, and the one at the foot of the page. */
   ctas: ReactNode;
   endCta: ReactNode;
-  /** The tutors' buttons, a sample report and the demo class: only the app has those pages. */
-  tutorCtas?: ReactNode;
+  /** The tutors' buttons: a sample report and the worksheets, and in the app the demo class too. */
+  tutorCtas: ReactNode;
   /** Where a topic of the path leads: its page in the app, or the one published beside the front page. */
   topicHref: (id: string) => string;
 };
@@ -221,7 +221,7 @@ export function Landing({ a, bar, ctas, endCta, tutorCtas, topicHref }: LandingP
               </div>
             ))}
           </dl>
-          {tutorCtas && <div className="z-ctas">{tutorCtas}</div>}
+          <div className="z-ctas">{tutorCtas}</div>
         </section>
 
         <section className="z-section">
