@@ -20495,6 +20495,10 @@ export const en = {
       notIneq: "Write the answer as an inequality, e.g. x > 3.",
       notStandard: "Right value — now write it in standard form: a number from 1 to 10 times a power of 10.",
       notSign: "Type one sign: <, = or >.",
+      wayOff: {
+        tooBig: "That's far too big. Guess roughly how big the answer should be, then work it out again.",
+        tooSmall: "That's far too small. Guess roughly how big the answer should be, then work it out again.",
+      },
       shape: {
         unreadable: "Couldn't read that shape.",
         few: "Tap at least three dots to make a shape.",

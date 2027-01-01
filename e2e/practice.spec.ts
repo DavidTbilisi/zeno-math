@@ -35,6 +35,19 @@ async function practise(page: Page, request: APIRequestContext, area: string, sk
   await pickTopic(page, skill);
 }
 
+test("an answer far too big or too small is told so, not only marked wrong", async ({ page, request }) => {
+  const { r, ex } = questionWith("times", (e) => e.answer.k === "num" && !check(e, `${e.plain}0`, w).mistake && Number(e.plain) > 20);
+  await practise(page, request, "Number", w.skills.times, r);
+  const answer = page.getByLabel("Your answer");
+  await answer.fill(`${ex.plain}0`);
+  await page.getByRole("button", { name: "Check" }).click();
+  await expect(page.locator(".practice-verdict.bad")).toContainText("Not quite — try again.");
+  await expect(page.locator(".practice-hint")).toHaveText(w.reasons.wayOff.tooBig);
+  await answer.fill(ex.plain);
+  await page.getByRole("button", { name: "Check" }).click();
+  await expect(page.locator(".practice-verdict.ok")).toBeVisible();
+});
+
 test("a known mistake is named, still counts as a miss, and the question is then worked in steps", async ({ page, request }) => {
   const { r, ex } = questionWith("fractions", (e) => trapInputs(e).some((t) => t.id === "addAcross"));
   const typed = trapInputs(ex).find((t) => t.id === "addAcross")!.input;
