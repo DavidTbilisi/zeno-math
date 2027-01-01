@@ -41,11 +41,11 @@ test("a level is secure after a run at the first try, behind when its grade is b
 
 test("a level waits only for the levels of its prerequisites taught by its grade or earlier", () => {
   const s = standing({}, null);
-  // The times tables need comparing whole numbers, not comparing negative ones (grade 7).
+  // Place value needs comparing whole numbers, not comparing negative ones (grade 7).
   assert.equal(gradeOf("compare", 3), 7);
-  assert.equal(s.ready("times", 1), false);
+  assert.equal(s.ready("placeValue", 1), false);
   const cells: Cells = { [cellKey({ skill: "compare", level: 1 })]: secure, [cellKey({ skill: "compare", level: 2 })]: secure };
-  assert.equal(standing(cells, null).ready("times", 1), true);
+  assert.equal(standing(cells, null).ready("placeValue", 1), true);
   // Gradient descent waits for stationary points, all of them taught by grade 10.
   assert.equal(standing({}, 12).ready("descent", 1), true);
   assert.equal(standing({}, 8).ready("descent", 1), false);

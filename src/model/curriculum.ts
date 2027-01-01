@@ -15,13 +15,17 @@ export const CURRICULUM: readonly SkillId[] = [
   "linearProgramming", "simplex", "convex", "normalForm", "mixedNash", "backwardInduction", "descent", "backprop", "softmax", "overfitting", "precision", "clustering",
 ];
 
-/** The skills each skill builds on directly. */
+/**
+ * The skills each skill builds on directly. Number sense is the base: seeing how many without counting comes before
+ * adding, the place of a digit and adding in the head before multiplying past the tables, and the place of a digit and
+ * the nearest benchmark (is 0.48 near 0, a half or 1?) before decimals.
+ */
 export const PREREQUISITES: Readonly<Partial<Record<SkillId, readonly SkillId[]>>> = {
   placeValue: ["compare"],
-  addSubtract: ["compare"],
+  addSubtract: ["quickLook", "compare"],
   tables: ["addSubtract"],
   divide: ["tables"],
-  times: ["compare"],
+  times: ["compare", "placeValue", "addSubtract"],
   estimateLine: ["compare"],
   closerTo: ["estimateLine"],
   shapeArea: ["times"],
@@ -63,7 +67,7 @@ export const PREREQUISITES: Readonly<Partial<Record<SkillId, readonly SkillId[]>
   measure: ["times"],
   fractions: ["times"],
   fractionSums: ["makeWhole", "equivalent"],
-  decimals: ["fractions", "money"],
+  decimals: ["placeValue", "closerTo", "fractions", "money"],
   decimalTimes: ["decimals", "times"],
   percent: ["fractions"],
   convert: ["decimals", "percent"],
