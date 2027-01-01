@@ -138,6 +138,7 @@ scripts/rating-check.ts   `npm run ratings`: how each question felt to the stude
 scripts/thesis-figures.ts `npm run figures`: the thesis figures (diagrams, calibration, screenshots) made again from the code
 scripts/dashboard.ts      `npm run dashboard`: the results dashboard's data: chapter 3's tables, the simulation CSVs, verdicts, learning profiles
 src/math/mistakes.ts      the mistakes the checker names (each question lists the answers they would give)
+src/math/wayOff.ts        when a wrong number is far too big or too small to be right, and the skills it is said on
 docs/study.md             the class study in full: protocol, analysis, learner model, simulations, dry run, checker
 docs/architecture.md      design, diagrams (context, building blocks, data model, a question end to end), decisions
 docs/api.md               every HTTP route (checked against the server by tests/api-docs.test.ts)

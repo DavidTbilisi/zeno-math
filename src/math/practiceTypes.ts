@@ -961,6 +961,8 @@ export type PracticeWords = {
     notIneq: string;
     notStandard: string;
     notSign: string;
+    /** A number far too big or too small to be right, with no mistake to name (wayOff.ts). */
+    wayOff: { tooBig: string; tooSmall: string };
     shape: Record<PolyProblem, string>;
     pin: { unreadable: string; offLine: string; left: string; right: string };
     target: { unreadable: string; other: string; notAll: string; op: string; divZero: string; makes: string };

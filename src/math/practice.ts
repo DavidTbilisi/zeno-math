@@ -20,6 +20,7 @@ import { type Area, AREAS, type SkillId, SKILLS } from "./practiceSkills";
 import { encodeShade, judgeShade } from "./shadeFrac";
 import { judgeTarget, parseSum, qText, valueOf } from "./target";
 import { clock12, clock24, DAY, HALF_DAY, readClock, readDuration } from "./timePics";
+import { SIZED, wayOff } from "./wayOff";
 import { CLAIMS, linesText, readLines, testObject, type ClaimKind } from "./proofs";
 import { looksPolar, readCx, sameList } from "./complexPractice";
 import { LEVELS, type Answer, type Bound, type CxVal, type Exercise, type Level, type PracticeWords, type StepForm, type Trap } from "./practiceTypes";
@@ -382,7 +383,17 @@ export function check(ex: Exercise, input: string, w: PracticeWords): Verdict {
   // A form message or a near miss says more than naming a mistake would.
   if (v.ok || v.why || v.close) return v;
   for (const t of trapsOf(ex.answer)) if (judge(t.a, src, w).ok) return { ok: false, mistake: t.id, hint: fill(w.mistakes[t.id], t.vars ?? {}) };
-  return v;
+  const off = v.hint ? null : sizeOff(ex, src);
+  return off ? { ...v, hint: w.reasons.wayOff[off] } : v;
+}
+
+/** Which way a wrong number is way off, on a skill whose answers are sizes. */
+function sizeOff(ex: Exercise, src: string) {
+  const a = ex.answer;
+  if (a.k !== "num" || !SIZED.has(ex.skill)) return null;
+  // "50%" for 1/2 is read as 50, but it isn't too big.
+  if (src.includes("%") && !ex.plain.includes("%")) return null;
+  return wayOff(value(a.std ? stdText(src) : src), a.v);
 }
 
 /** "5.64 m" → "5.64" when the answer may carry a unit; only a unit straight after a number is taken off. */
