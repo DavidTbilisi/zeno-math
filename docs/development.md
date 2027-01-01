@@ -172,6 +172,7 @@ src/math/soroban.ts       the soroban: digits on the rods, bead clicks, and sums
                           and 10
 src/math/rekenrek.ts      the rekenrek: beads that slide in groups, what a rack says, a dealt sum's two steps
 src/math/rods.ts          number rods: rows of rods, moves between rows, equal rows and gaps as sentences
+src/math/tenths.ts        a square in tenths or hundredths: the fraction, its decimal, the same amount cut again
 src/math/decGrid.ts       the hundredths grid: squares shaded, the amounts asked, the rules found so far
 src/math/measureHand.ts   ruler and scale by hand: the pencil's ends on a moved ruler, the needle, the tiles
 src/math/areaBlocks.ts    the block area model: a × b cut into tens and ones parts, filled by a tap or an answer

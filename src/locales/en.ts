@@ -5491,6 +5491,7 @@ export const en = {
       liveCubes: "Linking cubes",
       liveRekenrek: "Rekenrek: a counting rack",
       liveRods: "Number rods",
+      liveTenths: "Tenths and hundredths: one amount as a fraction and a decimal",
       liveDecGrid: "Hundredths grid: find what a square is worth",
       liveMeasureHand: "Ruler and scale: measure by hand",
       liveSimHand: "Similar triangles: stretch the copy by hand",
@@ -7426,6 +7427,24 @@ export const en = {
       says: {
         empty: "No rods: drag one in from the tray.",
         one: "One rod: {n}",
+      },
+    },
+    tenths: {
+      title: "The square is one whole",
+      square: "The square: drag across it to shade it. Arrow keys shade one part more or fewer, with Shift a whole tenth",
+      cut10: "10 tenths",
+      cut100: "100 hundredths",
+      whole: "That is one whole",
+      tenthsOnly: "Tenths shaded: {t}",
+      same: "The same amount as {t}/10 = {d}",
+      both: "Tenths: {t}, hundredths: {h}",
+      tries: "Try these:",
+      rounded: "{n}/100 is not an exact number of tenths, so it was rounded.",
+      hint: "Drag across the square or move the dot along the line: the fraction, the decimal and both pictures change together.",
+      why: {
+        place: { title: "The place tells you", text: "The first digit after the decimal point counts tenths. A 1 there means one tenth." },
+        division: { title: "A fraction is a division", text: "1/10 means 1 shared into 10 equal parts. Each part is 0.1." },
+        ten: { title: "Ten of them make a whole", text: "Ten lots of 1/10 also make 1, so each piece must be the same size." },
       },
     },
     decGrid: {

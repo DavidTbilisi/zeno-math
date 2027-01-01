@@ -2701,6 +2701,13 @@ function rodsPreview(): Piece[] {
   ];
 }
 
+function tenthsPreview(): Piece[] {
+  // A square cut into ten columns, the first one shaded: 1/10 = 0.1.
+  const c = 7;
+  const cols = Array.from({ length: 10 }, (_, i) => rect(i * c, 0, c, 10 * c, { fill: i ? "#ffffff" : "#74c0fc", color: "#868e96", width: 0.8 }));
+  return [...cols, rect(0, 0, 10 * c, 10 * c, { color: "#1e1e1e", width: 1.5 }), text(5 * c, 10 * c + 14, "1/10 = 0.1", 13)];
+}
+
 function decGridPreview(): Piece[] {
   // A hundredths grid with 0.47 shaded: four full columns and seven squares of the fifth.
   const c = 7;
@@ -3281,6 +3288,7 @@ export const SHAPES: readonly ShapeDef[] = [
   { id: "liveCubes", build: cubesPreview, live: "cubes" },
   { id: "liveRekenrek", build: rekenrekPreview, live: "rekenrek" },
   { id: "liveRods", build: rodsPreview, live: "rods" },
+  { id: "liveTenths", build: tenthsPreview, live: "tenths" },
   { id: "liveDecGrid", build: decGridPreview, live: "decGrid" },
   { id: "liveMeasureHand", build: measureHandPreview, live: "measureHand" },
   { id: "livePercentHand", build: percentHandPreview, live: "percentHand" },

@@ -98,6 +98,7 @@ import { BaseTen } from "./BaseTen";
 import { Cubes } from "./Cubes";
 import { Rekenrek } from "./Rekenrek";
 import { Rods } from "./Rods";
+import { Tenths } from "./Tenths";
 import { DecGrid } from "./DecGrid";
 import { MeasureHand } from "./MeasureHand";
 import { PercentHand } from "./PercentHand";
@@ -300,6 +301,7 @@ export const PIECES: { [K in LiveKind]: ComponentType<PieceProps<K>> } = {
   cubes: Cubes,
   rekenrek: Rekenrek,
   rods: Rods,
+  tenths: Tenths,
   decGrid: DecGrid,
   measureHand: MeasureHand,
   percentHand: PercentHand,
