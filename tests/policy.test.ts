@@ -35,13 +35,32 @@ test("the adaptive choice reaches every skill, each once what it builds on is ma
   }
   // The longest chain runs from comparing numbers to the singular value decomposition, through vectors, matrices,
   // elimination, eigenvalues and diagonalisation; backpropagation, on descent, is a round before eigenvalues.
-  assert.equal(rounds.length, 15);
+  assert.equal(rounds.length, 16);
   // operator norms and Hilbert spaces, on norms (inner products and convergence theorems), close it with svd
   assert.deepEqual(rounds.at(-1), ["svd", "operatorNorms", "hilbertSpaces"]);
   // the residue theorem, at the end of complex analysis (analytic → contour → laurent → residueCalc), and Galois groups,
   // at the end of rings and fields (rings → polyRings → fieldExt → finiteFields → galois), open with spectral and norms
   assert.deepEqual(rounds.at(-2), ["galois", "residueCalc", "spectral", "norms"]);
-  assert.ok(rounds[9].includes("backprop") && rounds[10].includes("eigen"));
+  assert.ok(rounds[10].includes("backprop") && rounds[11].includes("eigen"));
+});
+
+test("number sense is the base: most of the curriculum stands on it, and a weakness there holds back what needs it", () => {
+  const standsOn = (k: SkillId, seen = new Set<SkillId>()): Set<SkillId> => {
+    for (const pre of PREREQUISITES[k] ?? []) if (!seen.has(pre)) standsOn(pre, seen.add(pre));
+    return seen;
+  };
+  for (const base of ["quickLook", "compare", "placeValue", "addSubtract"] as const)
+    assert.ok(CURRICULUM.filter((k) => standsOn(k).has(base)).length > 0.9 * CURRICULUM.length, `too little stands on ${base}`);
+  assert.ok(standsOn("decimals").has("closerTo"));
+  // A new student has everything open; one shown weak at a base skill waits for it only in what builds on it directly.
+  const weakAt = (weak: SkillId | null): ChanceModel => ({ predictAt: (_student, skill) => (skill === weak ? 0.3 : 0.5) });
+  assert.deepEqual(openSkills(weakAt(null), "s", CURRICULUM), CURRICULUM);
+  const held = (weak: SkillId) => CURRICULUM.filter((k) => !openSkills(weakAt(weak), "s", CURRICULUM).includes(k));
+  assert.deepEqual(held("quickLook"), ["addSubtract"]);
+  assert.deepEqual(held("closerTo"), ["decimals"]);
+  assert.ok(held("placeValue").includes("times") && held("placeValue").includes("decimals"));
+  // A class that practises only multiplication is not held back by what it does not practise.
+  assert.deepEqual(openSkills(weakAt("placeValue"), "s", ["times"]), ["times"]);
 });
 
 test("skills are tagged with the years of the primary syllabus their levels belong to", () => {
