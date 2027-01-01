@@ -9,7 +9,7 @@ import { ru } from "../src/locales/ru.ts";
 import { ALL_SKILLS } from "../src/math/practiceSkills.ts";
 import { EXPLAINERS } from "../src/model/explainers.ts";
 import { SHELVES, TOPICS } from "../src/model/topics.ts";
-import { frontPath, learnPath, practicePath, SITE_URL } from "../src/sitePaths.ts";
+import { frontPath, learnPath, practicePath, reportPath, sheetsPath, SITE_URL } from "../src/sitePaths.ts";
 import { pageSets, sitemap, SITE_LANGS, TOPIC_IDS } from "../src/topicSite.ts";
 
 test("English is at the root, the other languages under their code or behind ?lang=", () => {
@@ -17,6 +17,12 @@ test("English is at the root, the other languages under their code or behind ?la
   assert.equal(frontPath("ka"), "?lang=ka");
   assert.equal(practicePath("en"), "practice/");
   assert.equal(practicePath("ru", "fractions"), "practice/?lang=ru#/practice/fractions.1");
+  // the report prints the practice at the level the child is weak on
+  assert.equal(practicePath("en", "fractions", 3), "practice/#/practice/fractions.3");
+  assert.equal(reportPath("en"), "report/");
+  assert.equal(reportPath("ka"), "report/?lang=ka");
+  assert.equal(sheetsPath("en"), "worksheets/");
+  assert.equal(sheetsPath("ka", 6), "worksheets/?lang=ka#/sheets/6");
   assert.equal(learnPath("en"), "learn/");
   assert.equal(learnPath("en", "fractions"), "learn/fractions/");
   assert.equal(learnPath("ka", "fractions"), "ka/learn/fractions/");
@@ -24,7 +30,7 @@ test("English is at the root, the other languages under their code or behind ?la
 
 test("every page has an address of its own in every language", () => {
   const sets = pageSets();
-  assert.equal(sets.length, 3 + TOPICS.length);
+  assert.equal(sets.length, 5 + TOPICS.length);
   const all = sets.flatMap((s) => SITE_LANGS.map((l) => s[l]));
   assert.equal(new Set(all).size, all.length);
 });

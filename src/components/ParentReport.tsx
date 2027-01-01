@@ -17,6 +17,9 @@ import type { Example } from "../model/stuckList";
 import { gradeName } from "./GradeCard";
 import { SpokenMath } from "./SpokenMath";
 
+/** Practice in the app, at whatever address it is served from. */
+const appPractice = (k: SkillId, level: Level) => new URL(`#/practice/${k}.${level}`, location.href).href;
+
 /** A mistake the child repeats, on the latest question that had it, rebuilt from its seed in the page's language. */
 function RepeatedMistake({ example, w, pw }: { example: Example; w: Dict["teacher"]; pw: PracticeWords }) {
   const { skill, seed, input } = example;
@@ -55,7 +58,7 @@ function RepeatedMistake({ example, w, pw }: { example: Example; w: Dict["teache
   );
 }
 
-export function ParentReport({ klass, student, name, w, pw, lang, back }: {
+export function ParentReport({ klass, student, name, w, pw, lang, back, backWord = w.close, practiceAt = appPractice }: {
   klass: ClassSummary;
   student: Dashboard["students"][number];
   /** The child's name as the teacher's page shows it. */
@@ -65,15 +68,17 @@ export function ParentReport({ klass, student, name, w, pw, lang, back }: {
   lang: string;
   /** Where its Back link goes (the browser's Back does the same). */
   back: string;
+  /** What that link says, when it doesn't go back to a class. */
+  backWord?: string;
+  /** The address the child opens practice at, printed in full so a parent can type it. */
+  practiceAt?: (skill: SkillId, level: Level) => string;
 }) {
   const weak = weakestSkills(student.mastery, klass.skills);
-  // The address the child opens practice at, printed in full so a parent can type it.
-  const practiceAt = (k: SkillId, level: number) => new URL(`#/practice/${k}.${level}`, location.href).href;
   return (
     <main className="print-view" aria-label={w.parentReport}>
       <div className="print-actions field-row">
         <button className="btn primary" onClick={() => window.print()}>🖨 {w.print}</button>
-        <a className="btn" href={back}>{w.close}</a>
+        <a className="btn" href={back}>{backWord}</a>
       </div>
       <div className="print-sheet">
         <section className="print-page parent-report" data-student={student.id}>

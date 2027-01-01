@@ -7,8 +7,8 @@
 import type { UsageKind } from "../server/usage";
 import { detectLang } from "./langs";
 
-/** Which site this is: the app on its server, or the front page, the practice and a topic's page published on their own. */
-export type Site = "app" | "front page" | "practice page" | "topic page";
+/** Which site this is: the app on its server, or one of the pages published on their own. */
+export type Site = "app" | "front page" | "practice page" | "topic page" | "report page" | "worksheet page";
 
 const WAIT_MS = 3000;
 const BATCH = 40;

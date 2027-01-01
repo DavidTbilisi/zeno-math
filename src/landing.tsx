@@ -1,6 +1,7 @@
 // The front page for schools and universities published on its own (GitHub Pages, vite.landing.config.ts): the landing
 // with only its own words in three languages, no server and no app. Its buttons lead to the practice published beside
-// it (practice-site.tsx), to the topic pages (topic-prerender.tsx) and to installing Zeno.
+// it (practice-site.tsx), to a sample parent report (report-site.tsx), to the worksheets (sheets-site.tsx), to the topic
+// pages (topic-prerender.tsx) and to installing Zeno.
 import { StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Landing } from "./components/Landing";
@@ -9,7 +10,7 @@ import { detectLang, dropAddressLang, LANGS, type Lang } from "./langs";
 import { about as en } from "./locales/about/en";
 import { about as ka } from "./locales/about/ka";
 import { about as ru } from "./locales/about/ru";
-import { learnPath, practicePath } from "./sitePaths";
+import { learnPath, practicePath, reportPath, sheetsPath } from "./sitePaths";
 import { seen, startUsage } from "./usage";
 import "./styles.css";
 
@@ -57,6 +58,12 @@ function Page() {
         </>
       }
       endCta={tryPractice}
+      tutorCtas={
+        <>
+          <a className="z-btn z-btn-ink" href={reportPath(lang)} onClick={() => seen("step", "sample report")}>{a.tutorReport}</a>
+          <a className="z-btn z-btn-line" href={sheetsPath(lang, 6)} onClick={() => seen("step", "worksheets")}>{a.tutorSheets}</a>
+        </>
+      }
       topicHref={(id) => learnPath(lang, id)}
     />
   );
